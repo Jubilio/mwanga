@@ -4,19 +4,11 @@ const {
   generateAuthenticationOptions,
   verifyAuthenticationResponse
 } = require('@simplewebauthn/server');
-const jwt = require('jsonwebtoken');
-const { JWT_SECRET } = require('../middleware/auth.middleware');
+const { createSessionToken } = require('../services/auth.service');
 const { db } = require('../config/db');
 const { redis } = require('../config/redis');
 const { logAction } = require('../utils/audit');
 const logger = require('../utils/logger');
-
-const createSessionToken = (user) =>
-  jwt.sign(
-    { id: user.id, householdId: user.householdId, role: user.role },
-    JWT_SECRET,
-    { expiresIn: '7d' }
-  );
 
 // The Relying Party ID is usually the domain name of the origin
 const rpID = process.env.RP_ID || 'localhost';
@@ -212,7 +204,7 @@ const verifyAuthentication = async (req, res, next) => {
       await logAction(userId, 'LOGIN_PASSKEY', 'SECURITY', userId);
 
       const safeUser = { id: user.id, email: user.email, name: user.name, householdId: user.household_id, role: user.role };
-      const token = createSessionToken(safeUser);
+      const token = createSessionToken(safeUser, user.session_version);
 
       // Async gamification
       const { evaluateUserBadges } = require('../services/gamificationEngine.service');

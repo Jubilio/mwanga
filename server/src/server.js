@@ -11,6 +11,7 @@ const { startNotificationEventEngine } = require('./services/notificationEventEn
 const { startNotificationScheduler } = require('./services/notificationScheduler.service');
 const { startAdvisorScheduler } = require('./services/advisor/advisorSweep');
 const { resumePendingCampaigns } = require('./services/emailCampaign.service');
+const { initAuthSchema } = require('./services/auth.service');
 
 const PORT = process.env.PORT || 3001;
 // Render waits 30s after SIGTERM before killing the process.
@@ -66,6 +67,7 @@ async function startServer() {
     logger.info('Starting Mwanga server initialization...');
 
     await initDb();
+    await initAuthSchema();
     logger.info('Database connection verified.');
 
     try {

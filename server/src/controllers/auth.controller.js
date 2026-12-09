@@ -8,6 +8,7 @@ const {
   registerSchema, 
   loginSchema, 
   updateProfileSchema, 
+  changePasswordSchema,
   forgotPasswordSchema, 
   resetPasswordSchema 
 } = require('../schemas/auth.schema');
@@ -57,14 +58,7 @@ const getMe = async (req, res) => {
   }
 };
 
-const refresh = async (req, res) => {
-  try {
-    res.json(await authService.refreshSession(req.user.id));
-  } catch (error) {
-    if (error.message === 'USER_NOT_FOUND') return res.status(401).json({ error: 'Sessão inválida.' });
-    res.status(500).json({ error: 'Failed to refresh session' });
-  }
-};
+const refresh = (req, res) => res.json(authService.refreshSession(req.user));
 
 const updateProfile = async (req, res, next) => {
   try {
@@ -75,6 +69,18 @@ const updateProfile = async (req, res, next) => {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json(getValidationErrorPayload(error));
+    }
+    next(error);
+  }
+};
+
+const changePassword = async (req, res, next) => {
+  try {
+    res.json(await authService.changePassword(req.user.id, changePasswordSchema.parse(req.body)));
+  } catch (error) {
+    if (error instanceof z.ZodError) return res.status(400).json(getValidationErrorPayload(error));
+    if (error.message === 'CURRENT_PASSWORD_INVALID') {
+      return res.status(403).json({ error: 'A senha actual está incorrecta.', code: 'CURRENT_PASSWORD_INVALID' });
     }
     next(error);
   }
@@ -143,7 +149,7 @@ const googleLogin = async (req, res) => {
     if (!user) return res.status(500).json({ error: 'Nao foi possivel concluir a autenticacao com Google' });
 
     const userData = { id: user.id, name: user.name, email: user.email, householdId: user.household_id, role: user.role || 'user' };
-    res.json({ user: userData, token: authService.createSessionToken(userData), created });
+    res.json({ user: userData, token: authService.createSessionToken(userData, user.session_version), created });
   } catch (error) {
     console.error('[Google Login Error]', error);
     res.status(401).json({ error: 'Falha na autenticacao com o Google' });
@@ -199,7 +205,7 @@ const googleAccessTokenLogin = async (req, res) => {
     }
 
     const userData = { id: user.id, name: user.name, email: user.email, householdId: user.household_id, role: user.role || 'user' };
-    res.json({ user: userData, token: authService.createSessionToken(userData), created });
+    res.json({ user: userData, token: authService.createSessionToken(userData, user.session_version), created });
   } catch (error) {
     console.error('[Google Access Token Login Error]', error);
     res.status(500).json({ error: 'Erro interno ao processar login com Google' });
@@ -232,4 +238,4 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
-module.exports = { register, login, refresh, getMe, updateProfile, googleLogin, googleAccessTokenLogin, forgotPassword, resetPassword };
+module.exports = { register, login, refresh, getMe, updateProfile, changePassword, googleLogin, googleAccessTokenLogin, forgotPassword, resetPassword };

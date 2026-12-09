@@ -1,4 +1,3 @@
-/* eslint-env node */
 const jwt = require('jsonwebtoken');
 const logger = require('../utils/logger');
 const { db } = require('../config/db');
@@ -18,40 +17,9 @@ const authenticate = async (req, res, next) => {
     return res.status(401).json({ error: 'Sessão em falta. Faça login.', code: 'AUTH_TOKEN_MISSING' });
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded;
-
-    // Normalização rigorosa de chaves
-    req.user.id = Number(req.user.id || req.user.userId || req.user.user_id);
-    req.user.householdId = Number(req.user.householdId || req.user.household_id);
-
-    // Validação estrita de Tenancy (Isolamento de Dados)
-    if (!req.user.id) {
-       logger.error(`Tentativa de acesso com token sem ID de utilizador válido.`);
-       return res.status(401).json({ error: 'Sessão inválida. Faça login novamente.', code: 'AUTH_TOKEN_INVALID' });
-    }
-
-    if (!req.user.householdId || isNaN(req.user.householdId)) {
-      // Patch de fallback para sessões muito antigas. Em produção estrita, isso deve ser removido.
-      try {
-        const userResult = await db.execute({
-          sql: 'SELECT household_id FROM users WHERE id = ?',
-          args: [req.user.id]
-        });
-        
-        if (userResult.rows[0] && userResult.rows[0].household_id) {
-          req.user.householdId = Number(userResult.rows[0].household_id);
-        } else {
-          throw new Error('Household ID não encontrado na base de dados.');
-        }
-      } catch (dbError) {
-        logger.error(`Falha ao recuperar householdId para user ${req.user.id}: ${dbError.message}`);
-        return res.status(403).json({ error: 'Acesso negado: utilizador não pertence a nenhum agregado familiar.', code: 'NO_HOUSEHOLD' });
-      }
-    }
-
-    next();
+    decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ error: 'Sessão expirada. Por favor, faça login novamente.', code: 'AUTH_SESSION_EXPIRED' });
@@ -59,6 +27,34 @@ const authenticate = async (req, res, next) => {
     logger.warn(`Tentativa de uso de token inválido: ${error.message}`);
     return res.status(401).json({ error: 'Sessão inválida ou expirada. Faça login novamente.', code: 'AUTH_TOKEN_INVALID' });
   }
+
+  const id = Number(decoded.id || decoded.userId || decoded.user_id);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(401).json({ error: 'Sessão inválida. Faça login novamente.', code: 'AUTH_TOKEN_INVALID' });
+  }
+
+  let account;
+  try {
+    const result = await db.execute({ sql: 'SELECT household_id, role, session_version FROM users WHERE id = ?', args: [id] });
+    account = result.rows[0];
+  } catch (error) {
+    logger.error({ err: error.message }, 'Falha ao verificar a sessão');
+    return res.status(503).json({ error: 'Não foi possível verificar a sessão. Tente novamente.', code: 'AUTH_UNAVAILABLE' });
+  }
+
+  // Sessions issued before versioning start at zero and are revoked on the first password change.
+  const sessionVersion = decoded.sessionVersion ?? 0;
+  const householdId = Number(account?.household_id);
+  const tokenHousehold = decoded.householdId ?? decoded.household_id;
+  if (!account || sessionVersion !== account.session_version ||
+      (tokenHousehold != null && Number(tokenHousehold) !== householdId)) {
+    return res.status(401).json({ error: 'A sessão terminou. Faça login novamente.', code: 'AUTH_SESSION_REVOKED' });
+  }
+  if (!Number.isSafeInteger(householdId) || householdId < 1) {
+    return res.status(403).json({ error: 'Acesso negado: utilizador não pertence a nenhum agregado familiar.', code: 'NO_HOUSEHOLD' });
+  }
+  req.user = { ...decoded, id, householdId, role: account.role || 'user', sessionVersion };
+  next();
 };
 
 // O papel é lido da base de dados em cada pedido: o valor dentro do token

@@ -311,8 +311,10 @@ export async function apiCall(endpoint, method = 'GET', body = null, headers = {
   });
 
   if (response.status === 401) {
-    clearToken();
-    window.location.reload();
+    if (getToken() === token) {
+      clearToken();
+      window.location.reload();
+    }
     throw new Error('Unauthorized');
   }
 

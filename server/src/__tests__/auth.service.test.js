@@ -131,6 +131,7 @@ describe('Auth Service', () => {
           password_hash: 'hashed_password123',
           name: 'John',
           household_id: 99,
+          session_version: 2,
           role: 'admin'
         }] 
       });
@@ -145,7 +146,7 @@ describe('Auth Service', () => {
         householdId: 99,
         role: 'admin'
       });
-      expect(result.token).toBeDefined();
+      expect(jwt.verify(result.token, 'test_secret_123').sessionVersion).toBe(2);
     });
   });
 
@@ -158,6 +159,8 @@ describe('Auth Service', () => {
           password_hash: 'hashed_pw',
           name: 'John',
           household_id: 99,
+          session_version: 2,
+          reset_password_code_hash: 'recovery-hash',
           national_id: 'encrypted_123456789'
         }] 
       });
@@ -174,6 +177,28 @@ describe('Auth Service', () => {
         role: 'user'
       });
       expect(result.password_hash).toBeUndefined(); // Should omit password hash
+    });
+  });
+
+  describe('changePassword', () => {
+    it('requires the current password before writing anything', async () => {
+      db.execute.mockResolvedValueOnce({ rows: [{ password_hash: 'hashed_original' }] });
+      await expect(authService.changePassword(42, { currentPassword: 'different', password: 'newpass12' }))
+        .rejects.toThrow('CURRENT_PASSWORD_INVALID');
+      expect(db.execute).toHaveBeenCalledTimes(1);
+      expect(logAction).not.toHaveBeenCalled();
+    });
+
+    it('rotates the session and returns a fresh token to the device that confirmed the password', async () => {
+      db.execute.mockResolvedValueOnce({ rows: [{ password_hash: 'hashed_original' }] })
+        .mockResolvedValueOnce({ rows: [{ id: 42, household_id: 99, role: 'user', session_version: 3 }] });
+      const { token } = await authService.changePassword(42, { currentPassword: 'original', password: 'newpass12' });
+      expect(jwt.verify(token, 'test_secret_123')).toMatchObject({ id: 42, sessionVersion: 3 });
+      expect(db.execute).toHaveBeenNthCalledWith(2, {
+        sql: expect.stringContaining('session_version = session_version + 1'),
+        args: ['hashed_newpass12', 42, 'hashed_original'],
+      });
+      expect(logAction).toHaveBeenCalledWith(42, 'CHANGE_PASSWORD', 'USER', 42);
     });
   });
 
@@ -227,14 +252,14 @@ describe('Auth Service', () => {
       const [, storedCode] = db.execute.mock.calls[1][0].args;
 
       db.execute.mockResolvedValueOnce({ rows: [{ id: 42, reset_password_code_hash: storedCode, reset_password_attempts: 0 }] });
-      db.execute.mockResolvedValueOnce({});
+      db.execute.mockResolvedValueOnce({ rows: [{ id: 42 }] });
       await expect(authService.completePasswordResetWithCode('John@Test.com', sentCode, 'newpass12')).resolves.toEqual({ success: true });
       expect(db.execute.mock.calls[3][0].sql).toContain('UPDATE users SET password_hash');
     });
 
     it('a wrong code counts an attempt and is refused', async () => {
       db.execute.mockResolvedValueOnce({ rows: [{ id: 42, reset_password_code_hash: 'abc', reset_password_attempts: 1 }] });
-      db.execute.mockResolvedValueOnce({});
+      db.execute.mockResolvedValueOnce({ rows: [{ reset_password_attempts: 2 }] });
       await expect(authService.completePasswordResetWithCode('john@test.com', '123456', 'newpass12')).rejects.toThrow('INVALID_CODE');
       expect(db.execute.mock.calls[1][0].sql).toContain('reset_password_attempts + 1');
     });
@@ -253,30 +278,30 @@ describe('Auth Service', () => {
 
     it('completePasswordReset should update password and clear token', async () => {
       db.execute.mockResolvedValueOnce({ rows: [{ id: 42 }] });
-      db.execute.mockResolvedValueOnce({});
+      db.execute.mockResolvedValueOnce({ rows: [{ id: 42 }] });
 
       const result = await authService.completePasswordReset('good_token', 'newpass');
 
       expect(result).toEqual({ success: true });
       expect(db.execute).toHaveBeenNthCalledWith(2, {
         sql: expect.stringContaining('UPDATE users SET password_hash'),
-        args: ['hashed_newpass', 42]
+        args: ['hashed_newpass', 42, expect.any(String), null, 5]
       });
       expect(logAction).toHaveBeenCalledWith(42, 'RESET_PASSWORD', 'USER', 42);
+    });
+
+    it('rejects a reset if another request consumed the proof before the update', async () => {
+      db.execute.mockResolvedValueOnce({ rows: [{ id: 42 }] }).mockResolvedValueOnce({ rows: [] });
+      await expect(authService.completePasswordReset('already-consumed', 'newpass')).rejects.toThrow('INVALID_TOKEN');
+      expect(logAction).not.toHaveBeenCalled();
     });
   });
 });
 
 describe('refreshSession', () => {
-  it('issues a new token with the role and household from the database', async () => {
-    db.execute.mockResolvedValueOnce({ rows: [{ id: 5, household_id: 9, role: 'admin' }] });
-    const { token } = await authService.refreshSession(5);
+  it('keeps the authenticated version and household on refresh', () => {
+    const { token } = authService.refreshSession({ id: 5, householdId: 9, role: 'admin', sessionVersion: 2 });
     const decoded = jwt.verify(token, 'test_secret_123');
-    expect(decoded).toMatchObject({ id: 5, householdId: 9, role: 'admin' });
-  });
-
-  it('rejects a user that no longer exists', async () => {
-    db.execute.mockResolvedValueOnce({ rows: [] });
-    await expect(authService.refreshSession(5)).rejects.toThrow('USER_NOT_FOUND');
+    expect(decoded).toMatchObject({ id: 5, householdId: 9, role: 'admin', sessionVersion: 2 });
   });
 });

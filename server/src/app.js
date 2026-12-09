@@ -41,7 +41,6 @@ initFeedbackTable();
 initHouseholdExtras();
 initWhatsAppSchema();
 initEmailCampaignSchema();
-require('./services/auth.service').initPasswordResetSchema();
 initSecureFilesSchema();
 initCreditSchema();
 initIdempotencySchema();
@@ -120,6 +119,7 @@ const authLimiter = rateLimit({
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 app.use('/api/auth/account', authLimiter);
+app.use('/api/auth/password', authLimiter);
 app.use('/api/auth/webauthn/verify-authentication', authLimiter);
 
 // Recuperação de password: cada pedido envia um email, por isso o limite é baixo.

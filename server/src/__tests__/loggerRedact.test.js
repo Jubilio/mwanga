@@ -10,11 +10,11 @@ function logLine(payload) {
 
 test('production logs are JSON and never contain secrets', () => {
   const line = logLine({
-    req: { headers: { authorization: 'Bearer secret-jwt', cookie: 'sid=1' }, body: { password: 'p', apiKey: 'sk-or-1' } },
+    req: { headers: { authorization: 'Bearer secret-jwt', cookie: 'sid=1' }, body: { password: 'p', currentPassword: 'previous-password', apiKey: 'sk-or-1' } },
     apiKey: 'sk-live', user: { password: 'x', token: 't', name: 'Ana' }, refresh_token: 'r',
   });
   const text = JSON.stringify(line);
-  for (const secret of ['secret-jwt', 'sid=1', 'sk-or-1', 'sk-live', '"x"', '"t"', '"r"']) expect(text).not.toContain(secret);
+  for (const secret of ['secret-jwt', 'sid=1', 'previous-password', 'sk-or-1', 'sk-live', '"x"', '"t"', '"r"']) expect(text).not.toContain(secret);
   expect(line.user.name).toBe('Ana');
   expect(line.service).toBe('mwanga-api');
 });
