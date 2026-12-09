@@ -7,9 +7,9 @@ const emailService = require('../services/email.service');
 const { logAction } = require('../utils/audit');
 const cryptoService = require('../utils/crypto.service');
 
-const createSessionToken = (user) =>
+const createSessionToken = (user, sessionVersion = 0) =>
   jwt.sign(
-    { id: user.id, householdId: user.householdId, role: user.role },
+    { id: user.id, householdId: user.householdId, role: user.role, sessionVersion },
     JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -94,7 +94,7 @@ const authenticateUser = async (email, password) => {
   const { evaluateUserBadges } = require('./gamificationEngine.service');
   evaluateUserBadges(user.id, user.household_id).catch(() => {});
   
-  return { user: userData, token: createSessionToken(userData) };
+  return { user: userData, token: createSessionToken(userData, user.session_version) };
 };
 
 const getUserProfile = async (userId) => {
@@ -108,7 +108,13 @@ const getUserProfile = async (userId) => {
     throw new Error('USER_NOT_FOUND');
   }
 
-  const { password_hash, household_id, ...data } = user;
+  const { household_id, ...data } = user;
+  delete data.password_hash;
+  delete data.session_version;
+  delete data.reset_password_token;
+  delete data.reset_password_code_hash;
+  delete data.reset_password_attempts;
+  delete data.reset_password_expires;
   
   const nationalIdRaw = data.nationalId || data.national_id;
   if (nationalIdRaw) {
@@ -120,7 +126,7 @@ const getUserProfile = async (userId) => {
 };
 
 const updateProfile = async (userId, data) => {
-  const { name, nationalId, whatsapp_number, password } = data;
+  const { name, nationalId, whatsapp_number } = data;
 
   let updates = [];
   let args = [];
@@ -141,13 +147,6 @@ const updateProfile = async (userId, data) => {
     args.push(whatsapp_number ? whatsapp_number.replace(/\D/g, '') : null);
   }
 
-  if (password) {
-    const salt = bcrypt.genSaltSync(10);
-    const hash = bcrypt.hashSync(password, salt);
-    updates.push(`password_hash = $${paramCount++}`);
-    args.push(hash);
-  }
-
   if (updates.length > 0) {
     args.push(userId);
     await db.execute({
@@ -166,22 +165,40 @@ const updateProfile = async (userId, data) => {
 const RESET_TTL_MS = 60 * 60 * 1000;
 const ADMIN_RESET_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_CODE_ATTEMPTS = 5;
+const CLEAR_RECOVERY = 'reset_password_token = NULL, reset_password_code_hash = NULL, reset_password_attempts = 0, reset_password_expires = NULL';
+
+const changePassword = async (userId, { currentPassword, password }) => {
+  const current = await db.execute({ sql: 'SELECT password_hash FROM users WHERE id = $1', args: [userId] });
+  const previousHash = current.rows[0]?.password_hash;
+  if (!currentPassword || !previousHash || !bcrypt.compareSync(currentPassword, previousHash)) {
+    throw new Error('CURRENT_PASSWORD_INVALID');
+  }
+  const hash = bcrypt.hashSync(password, bcrypt.genSaltSync(10));
+  const saved = await db.execute({
+    sql: `UPDATE users SET password_hash = $1, session_version = session_version + 1, ${CLEAR_RECOVERY}
+          WHERE id = $2 AND password_hash = $3 RETURNING id, household_id, role, session_version`,
+    args: [hash, userId, previousHash]
+  });
+  const account = saved.rows[0];
+  if (!account) throw new Error('CURRENT_PASSWORD_INVALID');
+  await logAction(userId, 'CHANGE_PASSWORD', 'USER', userId);
+  return {
+    success: true,
+    token: createSessionToken({ id: account.id, householdId: account.household_id, role: account.role }, account.session_version),
+  };
+};
 
 const hashResetToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 const hashResetCode = (userId, code) =>
   crypto.createHmac('sha256', JWT_SECRET).update(`reset:${Number(userId)}:${String(code)}`).digest('hex');
 
-const initPasswordResetSchema = async () => {
-  const statements = [
-    'ALTER TABLE public.users ADD COLUMN IF NOT EXISTS reset_password_code_hash TEXT',
-    'ALTER TABLE public.users ADD COLUMN IF NOT EXISTS reset_password_attempts INTEGER NOT NULL DEFAULT 0',
-  ];
-  try {
-    for (const sql of statements) await db.execute({ sql, args: [] });
-  } catch (error) {
-    console.warn(`[auth] Failed to prepare password reset columns: ${error.message}`);
-  }
-};
+const initAuthSchema = () => db.execute({
+  sql: `ALTER TABLE public.users
+        ADD COLUMN IF NOT EXISTS reset_password_code_hash TEXT,
+        ADD COLUMN IF NOT EXISTS reset_password_attempts INTEGER NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0`,
+  args: [],
+});
 
 const issuePasswordReset = async (userId, ttlMs = RESET_TTL_MS) => {
   const token = crypto.randomBytes(32).toString('hex');
@@ -228,23 +245,28 @@ const createAdminPasswordReset = async (userId, adminId) => {
   };
 };
 
-const setNewPassword = async (userId, password) => {
+const resetWithProof = async (userId, password, { tokenHash = null, codeHash = null }) => {
   const salt = bcrypt.genSaltSync(10);
   const hash = bcrypt.hashSync(password, salt);
 
-  await db.execute({
-    sql: 'UPDATE users SET password_hash = $1, reset_password_token = NULL, reset_password_code_hash = NULL, reset_password_attempts = 0, reset_password_expires = NULL WHERE id = $2',
-    args: [hash, userId]
+  const saved = await db.execute({
+    sql: `UPDATE users SET password_hash = $1, session_version = session_version + 1, ${CLEAR_RECOVERY}
+          WHERE id = $2 AND reset_password_expires > NOW()
+            AND (reset_password_token = $3 OR (reset_password_code_hash = $4 AND reset_password_attempts < $5))
+          RETURNING id`,
+    args: [hash, userId, tokenHash, codeHash, MAX_CODE_ATTEMPTS]
   });
 
+  if (!saved.rows[0]) throw new Error(tokenHash ? 'INVALID_TOKEN' : 'INVALID_CODE');
   await logAction(userId, 'RESET_PASSWORD', 'USER', userId);
   return { success: true };
 };
 
 const completePasswordReset = async (token, password) => {
+  const tokenHash = hashResetToken(token);
   const result = await db.execute({
-    sql: 'SELECT * FROM users WHERE reset_password_token = $1 AND reset_password_expires > NOW()',
-    args: [hashResetToken(token)]
+    sql: 'SELECT id FROM users WHERE reset_password_token = $1 AND reset_password_expires > NOW()',
+    args: [tokenHash]
   });
   const user = result.rows[0];
 
@@ -252,12 +274,12 @@ const completePasswordReset = async (token, password) => {
     throw new Error('INVALID_TOKEN');
   }
 
-  return setNewPassword(user.id, password);
+  return resetWithProof(user.id, password, { tokenHash });
 };
 
 const completePasswordResetWithCode = async (email, code, password) => {
   const result = await db.execute({
-    sql: 'SELECT * FROM users WHERE email = $1 AND reset_password_code_hash IS NOT NULL AND reset_password_expires > NOW()',
+    sql: 'SELECT id, reset_password_code_hash, reset_password_attempts FROM users WHERE email = $1 AND reset_password_code_hash IS NOT NULL AND reset_password_expires > NOW()',
     args: [String(email).trim().toLowerCase()]
   });
   const user = result.rows[0];
@@ -268,35 +290,28 @@ const completePasswordResetWithCode = async (email, code, password) => {
   }
 
   const expected = Buffer.from(String(user.reset_password_code_hash));
-  const given = Buffer.from(hashResetCode(user.id, String(code).trim()));
+  const codeHash = hashResetCode(user.id, String(code).trim());
+  const given = Buffer.from(codeHash);
   if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) {
-    await db.execute({
-      sql: 'UPDATE users SET reset_password_attempts = reset_password_attempts + 1 WHERE id = $1',
-      args: [user.id]
+    const counted = await db.execute({
+      sql: `UPDATE users SET reset_password_attempts = reset_password_attempts + 1
+            WHERE id = $1 AND reset_password_code_hash = $2 AND reset_password_expires > NOW()
+              AND reset_password_attempts < $3 RETURNING reset_password_attempts`,
+      args: [user.id, user.reset_password_code_hash, MAX_CODE_ATTEMPTS]
     });
-    throw new Error(Number(user.reset_password_attempts || 0) + 1 >= MAX_CODE_ATTEMPTS ? 'TOO_MANY_ATTEMPTS' : 'INVALID_CODE');
+    throw new Error(counted.rows[0]?.reset_password_attempts >= MAX_CODE_ATTEMPTS ? 'TOO_MANY_ATTEMPTS' : 'INVALID_CODE');
   }
 
-  return setNewPassword(user.id, password);
+  return resetWithProof(user.id, password, { codeHash });
 };
 
-// Issues a fresh session token for a still-valid one, so the Android app keeps a
-// returning user signed in. Role and household come from the database, not the old token.
-const refreshSession = async (userId) => {
-  const result = await db.execute({
-    sql: 'SELECT id, household_id, role FROM users WHERE id = $1',
-    args: [userId]
-  });
-  const user = result.rows[0];
-  if (!user) throw new Error('USER_NOT_FOUND');
-  return {
-    token: createSessionToken({ id: user.id, householdId: user.household_id, role: user.role || 'user' })
-  };
-};
+// Keep the authenticated version even when a password change races the refresh.
+const refreshSession = (user) => ({ token: createSessionToken(user, user.sessionVersion) });
 
 module.exports = {
   registerUser,
   refreshSession,
+  changePassword,
   authenticateUser,
   getUserProfile,
   updateProfile,
@@ -304,7 +319,7 @@ module.exports = {
   completePasswordReset,
   completePasswordResetWithCode,
   createAdminPasswordReset,
-  initPasswordResetSchema,
+  initAuthSchema,
   createSessionToken,
   createGooglePasswordHash
 };

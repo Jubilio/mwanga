@@ -17,8 +17,13 @@ const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   nationalId: z.string().trim().max(50).optional(),
   whatsapp_number: z.string().trim().max(20).optional().or(z.literal('')),
-  password: z.string().min(8).max(100).optional()
+  password: z.never().optional()
 });
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(100),
+  password: z.string().min(8).max(100)
+}).strict();
 
 const forgotPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email()
@@ -38,6 +43,7 @@ module.exports = {
   registerSchema,
   loginSchema,
   updateProfileSchema,
+  changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema
 };

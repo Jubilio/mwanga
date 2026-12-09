@@ -7,6 +7,7 @@ jest.mock('../utils/sentry', () => ({ captureException: jest.fn() }));
 const { rateLimitKey } = require('../utils/rateLimitKey');
 const errorHandler = require('../middleware/error.middleware');
 const { corsOptions } = require('../config/cors');
+const { updateProfileSchema, changePasswordSchema } = require('../schemas/auth.schema');
 
 function runHandler(err) {
   let status; let body;
@@ -52,4 +53,10 @@ describe('CORS', () => {
   it('lets the web app read the request id and rate limit headers', () => {
     expect(corsOptions.exposedHeaders).toEqual(expect.arrayContaining(['X-Request-Id', 'Retry-After', 'RateLimit-Remaining', 'Idempotent-Replayed']));
   });
+});
+
+test('changing a password requires proof from the current password', () => {
+  expect(updateProfileSchema.safeParse({ password: 'new-password' }).success).toBe(false);
+  expect(changePasswordSchema.safeParse({ password: 'new-password' }).success).toBe(false);
+  expect(changePasswordSchema.safeParse({ currentPassword: 'previous-password', password: 'new-password' }).success).toBe(true);
 });

@@ -5,9 +5,11 @@ import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 import { FinanceContext } from '../hooks/FinanceContext';
+import { apiCall } from '../services/finance.service';
 import Settings from './Settings';
 vi.mock('../hooks/usePushNotifications', () => ({ usePushNotifications: () => ({ isSupported: false, isSubscribed: false, isLoading: false, permission: 'default' }) }));
 vi.mock('../hooks/useSmsSync', () => ({ useSmsSync: () => ({ syncSms: vi.fn() }) }));
+vi.mock('../services/finance.service', async importOriginal => ({ ...await importOriginal(), apiCall: vi.fn() }));
 let root, host, request, latest;
 const initial = () => ({ user: { id: 1, name: 'Jubilio', whatsapp_number: '' }, settings: { household_name: 'Family', user_salary: 0, default_rent: 0, cash_balance: 0, financial_month_start_day: 25, subscription_tier: 'free' }, contas: [], darkMode: false });
 function Fixture() {
@@ -22,10 +24,12 @@ function Fixture() {
 beforeEach(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   await i18n.changeLanguage('en'); request = vi.fn().mockResolvedValue(undefined);
+  apiCall.mockReset().mockResolvedValue({ success: true, token: 'renewed-session' });
+  localStorage.setItem('mwanga-token', 'starting-session');
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
   await act(async () => root.render(<Fixture />));
 });
-afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); await i18n.changeLanguage('pt'); });
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); localStorage.clear(); vi.useRealTimers(); await i18n.changeLanguage('pt'); });
 async function change(id, value) {
   const element = host.querySelector(`#${id}`);
   const prototype = element.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
@@ -33,17 +37,25 @@ async function change(id, value) {
 }
 const button = text => [...host.querySelectorAll('button')].find(element => element.textContent.trim() === text);
 async function click(text) { await act(async () => button(text).click()); }
-it('requires explicit password confirmation and never auto-saves while typing', async () => {
+it('requires the current and matching new passwords, then renews this device session', async () => {
   vi.useFakeTimers();
+  const submitPassword = async () => {
+    await act(async () => host.querySelector('#settings-password').closest('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+  };
   await change('settings-password', 'long-password');
   await act(async () => vi.advanceTimersByTimeAsync(2000));
-  expect(request).not.toHaveBeenCalled();
+  expect(apiCall).not.toHaveBeenCalled();
+  await submitPassword();
+  expect(host.textContent).toContain('Enter your current password.');
+  await change('settings-password-current', 'the-current-password');
   await change('settings-password-confirm', 'other-password');
-  await act(async () => host.querySelector('#settings-password').closest('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-  expect(request).not.toHaveBeenCalled(); expect(host.textContent).toContain('The passwords do not match.');
+  await submitPassword();
+  expect(apiCall).not.toHaveBeenCalled(); expect(host.textContent).toContain('The passwords do not match.');
   await change('settings-password-confirm', 'long-password');
-  await act(async () => host.querySelector('#settings-password').closest('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-  expect(request).toHaveBeenCalledWith({ type: 'UPDATE_USER', payload: { password: 'long-password' } });
+  await submitPassword();
+  expect(apiCall).toHaveBeenCalledWith('auth/password', 'PUT', { currentPassword: 'the-current-password', password: 'long-password' });
+  expect(request).not.toHaveBeenCalled();
+  expect(localStorage.getItem('mwanga-token')).toBe('renewed-session');
   expect(host.querySelector('#settings-password').value).toBe('');
 });
 it('keeps a failed cycle save pending and retries the actual financial month key', async () => {

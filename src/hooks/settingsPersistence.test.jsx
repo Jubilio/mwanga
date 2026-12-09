@@ -43,11 +43,12 @@ it('leaves profile and financial values unchanged when requests fail', async () 
   expect(context.state.user).not.toHaveProperty('password');
   expect(db.settings.update).not.toHaveBeenCalled();
 });
-it('sends a confirmed password only to the API and never to state or offline cache', async () => {
-  await act(async () => context.dispatch({ type: 'UPDATE_USER', payload: { name: 'Confirmed', password: 'secret-password' } }));
-  expect(apiCall).toHaveBeenCalledWith('auth/profile', 'PUT', { name: 'Confirmed', password: 'secret-password' });
+it('keeps passwords out of ordinary profile requests and cached data', async () => {
+  await act(async () => context.dispatch({ type: 'UPDATE_USER', payload: { name: 'Confirmed', password: 'secret-password', currentPassword: 'previous-password' } }));
+  expect(apiCall).toHaveBeenCalledWith('auth/profile', 'PUT', { name: 'Confirmed' });
   expect(context.state.user.name).toBe('Confirmed');
   expect(context.state.user).not.toHaveProperty('password');
+  expect(context.state.user).not.toHaveProperty('currentPassword');
   expect(db.settings.update).toHaveBeenCalledWith('user_profile', { name: 'Confirmed' });
   expect(JSON.stringify(db.settings.update.mock.calls)).not.toContain('secret-password');
 });

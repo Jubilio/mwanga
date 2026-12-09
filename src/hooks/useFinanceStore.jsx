@@ -217,7 +217,7 @@ function reducer(state, action) {
     case 'JOURNEY_SAVED': return { ...state, settings: { ...state.settings, [JOURNEY_SETTING_KEY]: action.payload } };
     case 'UPDATE_HOUSEHOLD': return { ...state, settings: { ...state.settings, household_name: action.payload.name ?? state.settings.household_name, cash_balance: action.payload.cash_balance ?? state.settings.cash_balance } };
     case 'UPDATE_USER': {
-      const { password: _password, ...publicProfile } = action.payload;
+      const { password: _password, currentPassword: _currentPassword, ...publicProfile } = action.payload;
       return { ...state, user: { ...state.user, ...publicProfile } };
     }
     case 'ADD_ASSET': return { ...state, activos: [...state.activos, action.payload] };
@@ -473,8 +473,8 @@ export function FinanceProvider({ children }) {
         return;
       }
       case 'UPDATE_USER': {
-        await apiCall('auth/profile', 'PUT', payload);
-        const { password: _password, ...publicProfile } = payload;
+        const { password: _password, currentPassword: _currentPassword, ...publicProfile } = payload;
+        await apiCall('auth/profile', 'PUT', publicProfile);
         dispatch({ type: 'UPDATE_USER', payload: publicProfile });
         try { await db.settings.update('user_profile', publicProfile); } catch { /* Server save already succeeded. */ }
         return;

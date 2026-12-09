@@ -3,13 +3,13 @@ const pino = require('pino');
 // Secrets never reach the logs, whatever object is passed in. Covers request
 // headers, the body of auth calls and personal AI keys.
 const REDACT_PATHS = [
-  'authorization', 'cookie', 'password', 'token', 'apiKey', 'api_key', 'secret',
+  'authorization', 'cookie', 'password', 'currentPassword', 'token', 'apiKey', 'api_key', 'secret',
   'accessToken', 'refreshToken', 'refresh_token', 'access_token', 'code_verifier',
-  '*.authorization', '*.Authorization', '*.cookie', '*.password', '*.token',
+  '*.authorization', '*.Authorization', '*.cookie', '*.password', '*.currentPassword', '*.token',
   '*.apiKey', '*.api_key', '*.secret', '*.accessToken', '*.refreshToken',
   '*.refresh_token', '*.access_token', '*.code_verifier', '*.password_hash',
   'req.headers.authorization', 'req.headers.cookie', 'headers.authorization', 'headers.cookie',
-  'req.body.password', 'req.body.apiKey', 'req.body.token',
+  'req.body.password', 'req.body.currentPassword', 'req.body.apiKey', 'req.body.token',
 ];
 
 // Production writes one JSON object per line (searchable in the Render log

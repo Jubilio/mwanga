@@ -111,6 +111,10 @@ describe('public unsubscribe routes', () => {
 describe('admin email routes', () => {
   let server;
   const token = (id) => `Bearer ${jwt.sign({ id, householdId: 1 }, process.env.JWT_SECRET)}`;
+  function accountRole(role) {
+    db.execute.mockResolvedValueOnce({ rows: [{ role, household_id: 1, session_version: 0 }] })
+      .mockResolvedValueOnce({ rows: [{ role }] });
+  }
   beforeAll(async () => {
     const app = express();
     app.use(express.json());
@@ -120,7 +124,7 @@ describe('admin email routes', () => {
   afterAll(() => server.close());
 
   test('a non-admin cannot send', async () => {
-    db.execute.mockResolvedValueOnce({ rows: [{ role: 'user' }] });
+    accountRole('user');
     const res = await request(server, 'POST', '/api/admin/emails/campaigns', {
       headers: { Authorization: token(9) }, body: { subject: 'Oi', body: 'Teste' },
     });
@@ -129,9 +133,8 @@ describe('admin email routes', () => {
   });
 
   test('refuses a second campaign while one is sending', async () => {
-    db.execute
-      .mockResolvedValueOnce({ rows: [{ role: 'admin' }] })
-      .mockResolvedValueOnce({ rows: [{ id: 3 }] });
+    accountRole('admin');
+    db.execute.mockResolvedValueOnce({ rows: [{ id: 3 }] });
     const res = await request(server, 'POST', '/api/admin/emails/campaigns', {
       headers: { Authorization: token(1) }, body: { subject: 'Oi', body: 'Teste' },
     });
@@ -140,7 +143,7 @@ describe('admin email routes', () => {
 
   test('refuses to send when SMTP is not configured', async () => {
     emailService.isConfigured.mockReturnValueOnce(false);
-    db.execute.mockResolvedValueOnce({ rows: [{ role: 'admin' }] });
+    accountRole('admin');
     const res = await request(server, 'POST', '/api/admin/emails/test', {
       headers: { Authorization: token(1) }, body: { subject: 'Oi', body: 'Teste' },
     });

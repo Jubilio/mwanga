@@ -6,15 +6,51 @@ const crypto = require('crypto');
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { db } = require('../config/db');
-const { isAdmin } = require('../middleware/auth.middleware');
+const { authenticate, isAdmin } = require('../middleware/auth.middleware');
 const { verifyWhatsAppWebhook, twilioSignature } = require('../middleware/whatsappWebhook.middleware');
 const { isOwner, resolveFile } = require('../utils/uploads');
 const filesRoutes = require('../routes/files.routes');
 
 const res = () => { const r = { status: jest.fn(), json: jest.fn() }; r.status.mockReturnValue(r); return r; };
 const tokenFor = (id) => `Bearer ${jwt.sign({ id, householdId: 1, role: 'admin' }, process.env.JWT_SECRET)}`;
+const sessionLookup = (sql) => sql.startsWith('SELECT household_id, role, session_version');
+const account = { household_id: 1, role: 'user', session_version: 0 };
 
-beforeEach(() => { jest.clearAllMocks(); db.execute.mockReset(); db.execute.mockResolvedValue({ rows: [] }); });
+beforeEach(() => {
+  jest.clearAllMocks();
+  db.execute.mockReset().mockImplementation(async ({ sql }) => ({ rows: sessionLookup(sql) ? [account] : [] }));
+});
+
+describe('authenticated sessions', () => {
+  test('reads the current role and accepts an existing session at version zero', async () => {
+    const next = jest.fn();
+    const req = { headers: { authorization: tokenFor(9) } };
+    await authenticate(req, res(), next);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(req.user).toMatchObject({ id: 9, householdId: 1, role: 'user', sessionVersion: 0 });
+  });
+
+  test.each([
+    ['after a password change', [{ ...account, session_version: 1 }]],
+    ['after a household change', [{ ...account, household_id: 5 }]],
+    ['after account deletion', []],
+  ])('refuses the previous session %s', async (_, rows) => {
+    db.execute.mockResolvedValueOnce({ rows });
+    const response = res(); const next = jest.fn();
+    await authenticate({ headers: { authorization: tokenFor(9) } }, response, next);
+    expect(response.status).toHaveBeenCalledWith(401);
+    expect(response.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUTH_SESSION_REVOKED' }));
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  test('returns a temporary error if the account cannot be verified', async () => {
+    db.execute.mockRejectedValueOnce(new Error('database unavailable'));
+    const response = res(); const next = jest.fn();
+    await authenticate({ headers: { authorization: tokenFor(9) } }, response, next);
+    expect(response.status).toHaveBeenCalledWith(503);
+    expect(next).not.toHaveBeenCalled();
+  });
+});
 
 describe('isAdmin', () => {
   test('ignores the role inside the token and asks the database', async () => {
@@ -76,12 +112,12 @@ describe('GET /api/files', () => {
   });
 
   test('hides the file from other users', async () => {
-    db.execute.mockResolvedValueOnce({ rows: [{ role: 'user' }] });
     expect((await fetch(base, { headers: { Authorization: tokenFor(3) } })).status).toBe(404);
   });
 
   test('serves the file to an admin', async () => {
-    db.execute.mockResolvedValueOnce({ rows: [{ role: 'admin' }] });
+    db.execute.mockResolvedValueOnce({ rows: [{ ...account, role: 'admin' }] })
+      .mockResolvedValueOnce({ rows: [{ role: 'admin' }] });
     expect((await fetch(base, { headers: { Authorization: tokenFor(1) } })).status).toBe(200);
   });
 });
@@ -222,7 +258,7 @@ describe('encrypted files', () => {
   test('serves the decrypted file to its owner and logs the view', async () => {
     const content = secureFiles.encrypt(Buffer.from('png-bytes'));
     db.execute.mockImplementation(async ({ sql }) => (
-      /FROM secure_files/.test(sql) ? { rows: [{ mime_type: 'image/png', content }] } : { rows: [] }
+      /FROM secure_files/.test(sql) ? { rows: [{ mime_type: 'image/png', content }] } : { rows: sessionLookup(sql) ? [account] : [] }
     ));
     const response = await fetch(base, { headers: { Authorization: tokenFor(9) } });
     expect(response.status).toBe(200);
