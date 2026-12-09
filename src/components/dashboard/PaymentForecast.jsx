@@ -97,8 +97,8 @@ export default function PaymentForecast({ forecast, hidden, onSave }) {
         </summary>
         <div className="grid justify-items-start gap-4">
           <dl className="grid w-full gap-2 text-sm text-[var(--color-muted)]">
-            <div className="flex justify-between gap-2"><dt>{t('advisor.today.starting_balance')}</dt><dd className="font-bold tabular-nums text-[var(--color-text)]">{money(forecast.startBalance)}</dd></div>
-            <div className="flex justify-between gap-2"><dt>{t('advisor.today.daily_average')}</dt><dd className="font-bold tabular-nums text-[var(--color-text)]">{money(forecast.dailySpend)}</dd></div>
+            <div className="flex justify-between gap-2"><dt>{t('advisor.today.starting_balance')}</dt><dd className="whitespace-nowrap font-bold tabular-nums text-[var(--color-text)]">{money(forecast.startBalance)}</dd></div>
+            <div className="flex justify-between gap-2"><dt>{t('advisor.today.daily_average')}</dt><dd className="whitespace-nowrap font-bold tabular-nums text-[var(--color-text)]">{money(forecast.dailySpend)}</dd></div>
           </dl>
           {commitments.length > 0 && (
             <div className="grid w-full gap-2 text-sm">
@@ -107,7 +107,7 @@ export default function PaymentForecast({ forecast, hidden, onSave }) {
                 {commitments.map(c => (
                   <li key={c.id} className="flex flex-wrap justify-between gap-x-2">
                     <span className="min-w-0 break-words">{shortDay(c.date)} · {describe(c)}</span>
-                    <span className="font-bold tabular-nums">{money(c.amount)}</span>
+                    <span className="whitespace-nowrap font-bold tabular-nums">{money(c.amount)}</span>
                   </li>
                 ))}
               </ul>
