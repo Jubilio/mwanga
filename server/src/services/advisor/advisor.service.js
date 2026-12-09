@@ -287,8 +287,11 @@ async function getWeekly(householdId, userId) {
 
 async function getMonthClose(householdId, userId, month) {
   const today = rules.todayMz();
-  const target = /^\d{4}-\d{2}$/.test(String(month || '')) ? month : rules.monthOf(rules.addMonths(`${rules.monthOf(today)}-01`, -1));
   const snapshot = await loadSnapshot(householdId, userId, today);
+  const current = rules.financialMonthKey(today, snapshot.financialStartDay);
+  const target = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(month || ''))
+    ? month
+    : rules.monthOf(rules.addMonths(`${current}-01`, -1));
   const close = rules.monthClose(snapshot, target);
   return { ...close, nextMonth: rules.monthlyPlan(snapshot, today, snapshot.prefs) };
 }

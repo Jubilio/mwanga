@@ -3,6 +3,7 @@ const { getFreshness } = require('./realityReview.service');
 const { resolveLanguage, buildLanguageInstruction, englishFallback } = require('./binthLanguage');
 const { db } = require('../config/db');
 const ToolRegistry = require('./toolRegistry');
+const { getCycleComparison, formatCycleAnswer, isCycleQuestion } = require('./advisor/cycleComparison');
 const advisorService = require('./advisor/advisor.service');
 const { getNotificationReadValue } = require('./notificationRead.service');
 const logger = require('../utils/logger');
@@ -1174,6 +1175,14 @@ async function callBinth({ messages, apiKey, provider = 'gemini', householdId, u
     aiTelemetry.recordAiCall(trace, { userId, householdId, outcome });
     return { ...response, call_id: trace.id };
   };
+  const userMessage = messages[messages.length - 1]?.content || '';
+  language = resolveLanguage(language);
+  if (feature === 'chat' && isCycleQuestion(userMessage)) {
+    const comparison = await getCycleComparison(householdId);
+    trace.provider = 'local';
+    trace.keyOwner = 'local';
+    return finish({ message: formatCycleAnswer(comparison, language), insight_type: 'info', quick_actions: [], data: null }, 'ok');
+  }
   const deadline = startedAt + TOTAL_BUDGET_MS;
   let personal = null;
   try { personal = await aiSettings.credentials(householdId, userId); }
@@ -1181,10 +1190,8 @@ async function callBinth({ messages, apiKey, provider = 'gemini', householdId, u
   if (!personal && apiKey && PROVIDERS[provider]) personal = { provider, apiKey };
   const userContext = await buildUserContext(householdId, userId);
   // The local rules read the original text; providers only ever get the masked copy.
-  const userMessage = messages[messages.length - 1]?.content || '';
   const providerMessages = messages.map(m => ({ ...m, content: maskFreeText(m.content) }));
 
-  language = resolveLanguage(language);
   const languageInstruction = buildLanguageInstruction(language);
   const isFirstTurn = !messages.some(m => m.role === 'assistant');
   const conversationLine = `\nCONVERSA: ${isFirstTurn ? 'primeira mensagem — podes saudar pelo nome.' : 'conversa em curso — não voltes a saudar.'}\n`;

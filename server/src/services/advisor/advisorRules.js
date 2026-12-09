@@ -29,6 +29,21 @@ function addMonths(day, n) {
   return `${ny}-${String(nm).padStart(2, '0')}-${String(Math.min(d, daysInMonth(ny, nm))).padStart(2, '0')}`;
 }
 
+function financialMonthKey(day, startDay = 1) {
+  return startDay > 1 && Number(day.slice(8, 10)) >= startDay
+    ? monthOf(addMonths(day, 1))
+    : monthOf(day);
+}
+
+function financialMonthStart(month, startDay = 1) {
+  if (startDay <= 1) return `${month}-01`;
+  const previous = monthOf(addMonths(`${month}-01`, -1));
+  const [year, number] = previous.split('-').map(Number);
+  return startDay <= daysInMonth(year, number)
+    ? `${previous}-${String(startDay).padStart(2, '0')}`
+    : `${month}-01`;
+}
+
 // ---------- helpers ----------
 
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -414,8 +429,9 @@ function weeklySummary(snapshot, today) {
 
 function monthClose(snapshot, month) {
   const tx = snapshot.transactions || [];
+  const startDay = snapshot.financialStartDay || 1;
   const prevMonth = monthOf(addMonths(`${month}-01`, -1));
-  const inMonth = (t, m) => monthOf(t.date) === m;
+  const inMonth = (t, m) => financialMonthKey(t.date, startDay) === m;
   const total = (m, f) => tx.filter(t => inMonth(t, m) && f(t)).reduce((s, t) => s + num(t.amount), 0);
   const income = total(month, isIncome);
   const expenses = total(month, isExpense);
@@ -439,7 +455,9 @@ function monthClose(snapshot, month) {
     for (const [cat, cur] of now) { const rise = cur - (before.get(cat) || 0); if (rise > 0 && (!up || rise > up.over)) up = { category: cat, over: round(rise) }; }
     challenge = up;
   }
-  const recurring = detectRecurring(tx, `${month}-28`);
+  const nextMonth = monthOf(addMonths(`${month}-01`, 1));
+  const recurringAsOf = startDay > 1 ? addDays(financialMonthStart(nextMonth, startDay), -1) : `${month}-28`;
+  const recurring = detectRecurring(tx, recurringAsOf);
   return { month, income: round(income), expenses: round(expenses), saved: round(income - expenses), savingsRate: income > 0 ? Math.round(((income - expenses) / income) * 100) : null, highlight, challenge, opportunity: recurring[0] || null };
 }
 
@@ -560,6 +578,7 @@ function alertsForLevel(alerts, level = 'normal') {
 }
 
 module.exports = {
+  financialMonthKey, financialMonthStart,
   todayMz, hourMz, weekdayMz, addDays, addMonths, daysBetween, monthOf, money, catLabel,
   detectPayday, nextPayday, dailySpend, monthlyIncome, upcomingCommitments,
   forecastBalance, salaryPlan, unusualSpending, detectRecurring, budgetAlerts, goalStatus,

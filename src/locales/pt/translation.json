@@ -1416,6 +1416,22 @@
     "title": "Relatórios",
     "summary_alert": "📊 Relatório baseado nas {{count}} transações registadas.",
     "btn_export": "Exportar",
+    "cycle": {
+      "title": "O que mudou neste ciclo?",
+      "current": "Ciclo actual",
+      "previous": "Ciclo anterior",
+      "difference": "Diferença",
+      "periods": "Despesas registadas nos primeiros {{days}} dias de cada ciclo ({{current}} e {{previous}}).",
+      "details": "Ver movimentos de {{category}} no período {{period}}",
+      "insufficient_history": "Ainda não há histórico suficiente para comparar estes ciclos.",
+      "unavailable": "Não foi possível carregar a comparação.",
+      "loading": "A comparar os ciclos…",
+      "unchanged": "Os gastos registados por categoria foram iguais nos dois períodos.",
+      "movement_filter": "{{category}} · {{from}} a {{through}}",
+      "movements_loading": "A carregar os movimentos do período…",
+      "movements_cached": "A mostrar os movimentos disponíveis neste dispositivo.",
+      "clear_filter": "Limpar filtro"
+    },
     "sections": {
       "health": "Saúde Financeira",
       "distribution": "Distribuição de Despesas (Mês Actual)",
@@ -1459,7 +1475,8 @@
       "Como estao as minhas financas?",
       "Onde estou a gastar mais?",
       "Como posso poupar mais?",
-      "Analisa o meu orcamento"
+      "Analisa o meu orcamento",
+      "O que mudou neste ciclo?"
     ],
     "score_section": {
       "title": "Pontuação financeira bíblica"

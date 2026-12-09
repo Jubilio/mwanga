@@ -89,7 +89,7 @@ async function adviseUser(user, now, deps) {
 
   if (settings.level === 'off') return sent;
 
-  // 2. One proactive message: weekly summary on Monday, month close on the 1st,
+  // 2. One proactive message: weekly summary on Monday, close at the cycle boundary,
   // otherwise the most important new alert allowed by the level.
   const snapshot = await loadSnapshot(user.household_id, user.id, today);
   snapshot.prefs = { ...snapshot.prefs, titheRate: settings.titheRate ?? undefined, savingsRate: settings.savingsRate ?? undefined };
@@ -101,8 +101,9 @@ async function adviseUser(user, now, deps) {
   }
   const urgent = candidate && candidate.priority === 1;
 
-  if (!urgent && today.endsWith('-01')) {
-    const close = rules.monthClose(snapshot, rules.monthOf(rules.addDays(today, -1)));
+  const closedCycle = rules.financialMonthKey(rules.addDays(today, -1), snapshot.financialStartDay);
+  if (!urgent && closedCycle !== rules.financialMonthKey(today, snapshot.financialStartDay)) {
+    const close = rules.monthClose(snapshot, closedCycle);
     if (close.income > 0 || close.expenses > 0) {
       candidate = {
         id: `close:${close.month}`, kind: 'month_close',

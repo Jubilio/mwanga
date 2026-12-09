@@ -41,6 +41,7 @@ router.use((req, res, next) => {
 router.get('/advisor/today', advisorCtl.today);
 router.get('/advisor/plan', advisorCtl.plan);
 router.get('/advisor/weekly', advisorCtl.weekly);
+router.get('/advisor/cycle-comparison', advisorCtl.cycleComparison);
 router.get('/advisor/month-close', advisorCtl.monthClose);
 router.get('/advisor/settings', advisorCtl.getSettings);
 router.put('/advisor/settings', advisorCtl.updateSettings);

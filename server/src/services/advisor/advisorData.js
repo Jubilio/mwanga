@@ -27,9 +27,9 @@ async function loadSnapshot(householdId, userId, today = rules.todayMz()) {
     q(`SELECT id, month, amount, landlord FROM rentals WHERE household_id = ? AND status = 'pendente' ORDER BY month ASC LIMIT 6`, [householdId]),
     q('SELECT id, name, target_amount, saved_amount, deadline, monthly_saving FROM goals WHERE household_id = ?', [householdId]),
     q(`SELECT id, kind, title, created_at FROM advisor_plans WHERE household_id = ? AND status = 'active' ORDER BY created_at DESC LIMIT 20`, [householdId]),
-    q(`SELECT key, value FROM settings WHERE household_id = ? AND key IN ('advisor_tithe_rate', 'advisor_savings_rate')`, [householdId]),
+    q(`SELECT key, value FROM settings WHERE household_id = ? AND key IN ('advisor_tithe_rate', 'advisor_savings_rate', 'financial_month_start_day')`, [householdId]),
   ]);
-  const prefs = Object.fromEntries(settings.map(s => [s.key.replace('advisor_', '').replace(/_(\w)/g, (_, c) => c.toUpperCase()), Number(s.value)]));
+  const prefs = Object.fromEntries(settings.filter(s => s.key.startsWith('advisor_')).map(s => [s.key.replace('advisor_', '').replace(/_(\w)/g, (_, c) => c.toUpperCase()), Number(s.value)]));
   const snapshot = {
     householdId,
     userId,
@@ -43,6 +43,7 @@ async function loadSnapshot(householdId, userId, today = rules.todayMz()) {
     goals,
     plans: plans.map(p => ({ ...p, created_at: p.created_at ? new Date(p.created_at).toISOString().slice(0, 10) : '' })),
     prefs,
+    financialStartDay: Number(settings.find(s => s.key === 'financial_month_start_day')?.value) || 1,
   };
   snapshot.payday = rules.detectPayday(snapshot.transactions, today);
   return snapshot;
