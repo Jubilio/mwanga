@@ -20,7 +20,7 @@ const getTransactions = async (req, res) => {
 const createTransaction = async (req, res, next) => {
   try {
     const data = transactionSchema.parse(req.body);
-    if (isSmsNote(data.note)) await assertSmsQuota(req.user.householdId);
+    if (isSmsNote(data.note)) await assertSmsQuota(req.user.householdId, req.user.id);
     const result = await transactionService.createTransaction(req.user.id, req.user.householdId, data);
     res.status(201).json(result);
   } catch (error) {

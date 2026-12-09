@@ -20,18 +20,25 @@ function hasUnlimitedSms(settings = {}, now = new Date()) {
   return Boolean(trialEnds && !Number.isNaN(trialEnds.getTime()) && trialEnds > now);
 }
 
+async function hasUnlimitedPlanUsage(householdId, userId, now) {
+  const result = await db.execute({
+    sql: `SELECT key, value, FALSE AS is_admin FROM settings WHERE household_id = ?
+          AND key IN ('subscription_tier', 'subscription_expires_at', 'trial_ends_at')
+          UNION ALL
+          SELECT NULL, NULL, TRUE FROM users WHERE id = ? AND household_id = ? AND role = 'admin'`,
+    args: [householdId, userId, householdId],
+  });
+  const rows = result.rows || [];
+  if (rows.some(row => row.is_admin === true)) return true;
+  return hasUnlimitedSms(Object.fromEntries(rows.map(row => [row.key, row.value])), now);
+}
+
 /**
  * Lança SMS_LIMIT_REACHED se a família do plano grátis já importou o máximo
  * de SMS deste mês. Só é chamado para transacções com nota de SMS.
  */
-async function assertSmsQuota(householdId, now = new Date()) {
-  const settingsResult = await db.execute({
-    sql: `SELECT key, value FROM settings WHERE household_id = ?
-          AND key IN ('subscription_tier', 'subscription_expires_at', 'trial_ends_at')`,
-    args: [householdId],
-  });
-  const settings = Object.fromEntries(settingsResult.rows.map((row) => [row.key, row.value]));
-  if (hasUnlimitedSms(settings, now)) return;
+async function assertSmsQuota(householdId, userId, now = new Date()) {
+  if (await hasUnlimitedPlanUsage(householdId, userId, now)) return;
 
   const month = now.toISOString().slice(0, 7);
   const countResult = await db.execute({
@@ -46,4 +53,4 @@ async function assertSmsQuota(householdId, now = new Date()) {
   }
 }
 
-module.exports = { SMS_FREE_MONTHLY_LIMIT, isSmsNote, hasUnlimitedSms, assertSmsQuota };
+module.exports = { SMS_FREE_MONTHLY_LIMIT, isSmsNote, hasUnlimitedSms, hasUnlimitedPlanUsage, assertSmsQuota };

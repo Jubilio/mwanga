@@ -1,6 +1,6 @@
 import { useUiLanguage } from '../utils/uiTranslation';
 import React, { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
 import { Check, Star, Zap, Crown, Globe, Shield, Rocket, ArrowRight, MessageCircle, Smartphone } from 'lucide-react';
 import { useFinance } from '../hooks/useFinance';
@@ -15,6 +15,19 @@ export default function Pricing() {
   const { state } = useFinance();
   const { showToast } = useOutletContext?.() || { showToast: console.log };
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' or 'annual'
+
+  if (state.user?.role === 'admin') {
+    return (
+      <section aria-labelledby="admin-access-title" className="glass-card grid justify-items-start gap-4 p-6">
+        <h1 id="admin-access-title" className="font-display text-2xl font-bold text-[var(--color-text)]">
+          {t('settings.reliable.tiers.admin')}
+        </h1>
+        <p className="text-sm text-[var(--color-muted)]">{t('pricing.admin_description')}</p>
+        <Link to="/" className="btn btn-secondary">{t('layout.home')}</Link>
+      </section>
+    );
+  }
+
   const currentTier = state.settings?.subscription_tier || 'free';
   const supportUrl = getSupportWhatsAppUrl();
 

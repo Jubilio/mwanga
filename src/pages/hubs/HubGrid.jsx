@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import { useFinance } from '../../hooks/useFinance';
-import { getEffectiveTier, hasFeatureAccess } from '../../config/features';
+import { getAccountAccessTier, hasFeatureAccess } from '../../config/features';
 
 /** Big tappable tiles with an icon, a name and one line on what is inside. */
 export function HubTiles({ items }) {
   const { t } = useTranslation();
   const { state } = useFinance();
-  const tier = getEffectiveTier(state.settings);
+  const tier = getAccountAccessTier(state);
 
   return (
     // Inline layout: unlayered global CSS (.glass-card, h2) beats Tailwind utilities here.

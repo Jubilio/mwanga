@@ -41,6 +41,20 @@ test('the count lives in Postgres, so a restart or a second instance does not re
   expect(sql).toContain('ON CONFLICT');
 });
 
+test('uses the current role to exempt an administrator from the free quota', async () => {
+  counter = FREE_DAILY_AI_MESSAGES;
+  settingsRows = [{ is_admin: true }];
+  expect(await checkDailyAiQuota(7, 3)).toEqual({ allowed: true });
+  expect(counter).toBe(FREE_DAILY_AI_MESSAGES);
+  expect(db.execute).toHaveBeenCalledWith(expect.objectContaining({
+    sql: expect.stringContaining("FROM users WHERE id = ? AND household_id = ? AND role = 'admin'"),
+    args: [7, 3, 7],
+  }));
+
+  settingsRows = [];
+  expect((await checkDailyAiQuota(7, 3)).allowed).toBe(false);
+});
+
 test('if the counter cannot be read, Mwanga AI is refused for that message', async () => {
   db.execute.mockImplementation(async ({ sql }) => {
     if (sql.includes('binth_daily_usage')) throw new Error('db down');

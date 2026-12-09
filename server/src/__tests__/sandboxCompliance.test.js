@@ -103,12 +103,25 @@ describe('SMS quota on the server', () => {
 
   test('blocks the 31st SMS of the month on the free plan', async () => {
     db.execute.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ count: 30 }] });
-    await expect(assertSmsQuota(3, now)).rejects.toThrow('SMS_LIMIT_REACHED');
+    await expect(assertSmsQuota(3, 21, now)).rejects.toThrow('SMS_LIMIT_REACHED');
     expect(db.execute.mock.calls[1][0].args).toEqual([3, '2026-11', expect.any(String)]);
   });
 
   test('allows it below the limit', async () => {
     db.execute.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ count: 29 }] });
-    await expect(assertSmsQuota(3, now)).resolves.toBeUndefined();
+    await expect(assertSmsQuota(3, 21, now)).resolves.toBeUndefined();
+  });
+
+  test('exempts only the signed-in member with the admin role', async () => {
+    db.execute.mockResolvedValueOnce({ rows: [{ is_admin: true }] });
+    await expect(assertSmsQuota(3, 22, now)).resolves.toBeUndefined();
+    expect(db.execute).toHaveBeenCalledTimes(1);
+    expect(db.execute).toHaveBeenCalledWith(expect.objectContaining({
+      sql: expect.stringContaining("FROM users WHERE id = ? AND household_id = ? AND role = 'admin'"),
+      args: [3, 22, 3],
+    }));
+
+    db.execute.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ count: 30 }] });
+    await expect(assertSmsQuota(3, 21, now)).rejects.toThrow('SMS_LIMIT_REACHED');
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getEffectiveTier, getTrialStatus, hasFeatureAccess } from './features';
+import { getAccountAccessTier, getEffectiveTier, getTrialStatus, hasFeatureAccess } from './features';
+import { getSmsQuota } from '../utils/smsQuota';
 import { getFirstSteps } from '../components/dashboard/FirstStepsCard';
 
 const now = new Date('2026-10-30T12:00:00Z');
@@ -12,6 +13,17 @@ describe('plans', () => {
     expect(hasFeatureAccess('growth', 'simuladores')).toBe(false);
     expect(hasFeatureAccess('pro', 'simuladores')).toBe(true);
     expect(hasFeatureAccess('legacy', 'anything')).toBe(true);
+  });
+
+  it('unlocks all resources for the admin account while using the household plan for other members', () => {
+    const settings = { subscription_tier: 'free' };
+    const adminTier = getAccountAccessTier({ settings, user: { role: 'admin' } }, now);
+    const memberTier = getAccountAccessTier({ settings, user: { role: 'user' } }, now);
+    expect(hasFeatureAccess(adminTier, 'simuladores')).toBe(true);
+    expect(hasFeatureAccess(memberTier, 'simuladores')).toBe(false);
+    expect(getSmsQuota(adminTier).remaining).toBe(Infinity);
+    expect(getSmsQuota(memberTier).remaining).toBe(30);
+    expect(settings.subscription_tier).toBe('free');
   });
 });
 

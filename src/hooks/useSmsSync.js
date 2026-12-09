@@ -6,7 +6,7 @@ import { useFinance } from './useFinance';
 import { parseMobileMoneySMS } from '../utils/smsParser';
 import { planTxunaSmsAction } from '../utils/txuna';
 import api from '../utils/api';
-import { SMS_INBOX_ENABLED, getEffectiveTier } from '../config/features';
+import { SMS_INBOX_ENABLED, getAccountAccessTier } from '../config/features';
 import { getSmsQuota } from '../utils/smsQuota';
 import { planBalanceSyncs } from '../utils/smsBalance';
 import i18n from '../i18n';
@@ -15,7 +15,7 @@ import { useCategorySuggester } from './useCategorySuggester';
 export function useSmsSync(showToast) {
   useUiLanguage();
   const { state, dispatch, reloadData } = useFinance();
-  const { settings, contas, transacoes, dividas } = state;
+  const { settings, user, contas, transacoes, dividas } = state;
   // Saved without review, so only a confident suggestion replaces "other".
   const suggestCategory = useCategorySuggester(transacoes, { threshold: 0.7 });
 
@@ -51,7 +51,7 @@ export function useSmsSync(showToast) {
 
       // Free accounts import up to SMS_FREE_MONTHLY_LIMIT a month. When the cap stops the
       // loop, the sync date only advances to the last imported SMS so nothing is skipped.
-      const quota = getSmsQuota(getEffectiveTier(settings), transacoes);
+      const quota = getSmsQuota(getAccountAccessTier({ settings, user }), transacoes);
       let stoppedAt = null;
       // Working copy, so two Txuna SMS in the same sync see each other.
       const txunaDebts = (dividas || []).map(d => ({ ...d }));
@@ -179,7 +179,7 @@ export function useSmsSync(showToast) {
       console.error('SMS Sync Error:', error);
       if (manual) showToast?.(ui("Erro ao tentar sincronizar SMS."), 'error');
     }
-  }, [settings, contas, transacoes, dividas, dispatch, reloadData, showToast, suggestCategory]);
+  }, [settings, user, contas, transacoes, dividas, dispatch, reloadData, showToast, suggestCategory]);
 
   return { syncSms };
 }
