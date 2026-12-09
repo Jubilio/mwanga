@@ -92,6 +92,11 @@ export function getEffectiveTier(settings = {}, now = new Date()) {
     return getTrialStatus(settings, null, now).active ? TRIAL.TIER : tier;
 }
 
+/** Plan access for the signed-in member of a household. */
+export function getAccountAccessTier({ settings, user }, now) {
+    return user?.role === 'admin' ? SUBSCRIPTION_TIERS.LEGACY : getEffectiveTier(settings, now);
+}
+
 /**
  * Check if a user tier has access to a feature
  */

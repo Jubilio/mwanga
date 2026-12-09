@@ -1,9 +1,9 @@
 const { db } = require('../config/db');
-const { hasUnlimitedSms } = require('./smsQuota.service');
+const { hasUnlimitedPlanUsage } = require('./smsQuota.service');
 const logger = require('../utils/logger');
 
-// Free plan: answers per person per day from Mwanga's own AI keys. Paid plans,
-// active trials and people who connected their own AI key are not limited.
+// Free plan: answers per person per day from Mwanga's own AI keys.
+// Administrators, paid plans, active trials and personal AI keys are exempt.
 //
 // The counter is shared by every server instance and survives restarts: Redis
 // (Upstash) first, then a Postgres table. If neither can count, the answer is
@@ -40,15 +40,6 @@ async function initBinthQuotaSchema() {
   }
 }
 
-async function hasPaidPlan(householdId, now) {
-  const res = await db.execute({
-    sql: `SELECT key, value FROM settings WHERE household_id = ?
-          AND key IN ('subscription_tier', 'subscription_expires_at', 'trial_ends_at')`,
-    args: [householdId],
-  });
-  return hasUnlimitedSms(Object.fromEntries((res.rows || []).map(r => [r.key, r.value])), now);
-}
-
 async function incrementInRedis(userId, day) {
   const r = getRedis();
   if (!r) return null;
@@ -80,7 +71,7 @@ async function checkDailyAiQuota(householdId, userId, now = new Date()) {
   if (!(FREE_DAILY_AI_MESSAGES > 0)) return { allowed: true };
   const limit = FREE_DAILY_AI_MESSAGES;
   try {
-    if (await hasPaidPlan(householdId, now)) return { allowed: true };
+    if (await hasUnlimitedPlanUsage(householdId, userId, now)) return { allowed: true };
     const day = now.toISOString().slice(0, 10);
     const used = (await incrementInRedis(userId, day)) ?? (await incrementInDb(userId, day));
     return { allowed: used <= limit, used, limit };

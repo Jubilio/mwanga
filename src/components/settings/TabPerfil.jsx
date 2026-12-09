@@ -5,26 +5,24 @@ import { useTranslation } from 'react-i18next';
 export default function TabPerfil({ form, setFormDirty, state }) {
   useUiLanguage();
   const { t } = useTranslation();
+  const tier = state.user?.role === 'admin' ? 'admin' : state.settings?.subscription_tier || 'free';
 
   return (
     <div className="space-y-8">
-      {/* {t('settings.reliable.subscription')} Badge */}
-      <div className="glass-card bg-gradient-to-r from-gold/10 to-amber-500/10 border-l-4 border-gold p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-gold/20 flex items-center justify-center text-gold">
-              <Sparkles size={20} />
+      <div className="glass-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold/15 text-[var(--color-gold-text)]">
+              <Sparkles size={20} aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{t('settings.reliable.subscription')}</p>
-              <p className="text-lg font-bold text-gold capitalize">{t(`settings.reliable.tiers.${state.settings?.subscription_tier || 'free'}`, { defaultValue: t('settings.reliable.tiers.free') })}</p>
+              {tier !== 'admin' && <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-muted)]">{t('settings.reliable.subscription')}</p>}
+              <p className="text-lg font-bold text-[var(--color-text)]">{t(`settings.reliable.tiers.${tier}`, { defaultValue: t('settings.reliable.tiers.free') })}</p>
             </div>
           </div>
-          <div className="text-right">
-            {(state.settings?.subscription_tier === 'pro' || state.settings?.subscription_tier === 'legacy') && (
-              <span className="px-3 py-1 bg-gold/20 text-gold text-xs font-bold rounded-full">{t('settings.reliable.all_features')}</span>
-            )}
-          </div>
+          {['admin', 'pro', 'legacy'].includes(tier) && (
+            <p className="text-sm text-[var(--color-muted)]">{t(tier === 'admin' ? 'pricing.admin_description' : 'settings.reliable.all_features')}</p>
+          )}
         </div>
       </div>
 

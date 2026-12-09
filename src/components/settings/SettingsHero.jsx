@@ -16,7 +16,7 @@ export default function SettingsHero({
   handleImageUpload
 }) {
   const { t } = useTranslation();
-  const tier = state.settings?.subscription_tier || 'free';
+  const tier = state.user?.role === 'admin' ? 'admin' : state.settings?.subscription_tier || 'free';
   const tierLabel = t(`settings.reliable.tiers.${tier}`, { defaultValue: t('settings.reliable.tiers.free') });
   const photo = state.settings?.profile_pic;
   const disabled = isSaving || photoBusy;

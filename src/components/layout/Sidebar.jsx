@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
 import MwangaLogo from '../MwangaLogo';
 import UserAvatar from '../UserAvatar';
-import { getEffectiveTier, hasFeatureAccess } from '../../config/features';
+import { getAccountAccessTier, hasFeatureAccess } from '../../config/features';
 import { clearToken } from '../../utils/authToken';
 import { clearLocalUserData } from '../../utils/localChat';
 import { ADMIN_ITEM, SIDEBAR_GROUPS } from '../../config/navigation';
@@ -109,7 +109,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
   const userName = state.user?.name || t('sidebar.user.default_name');
   const familyName = state.settings?.household_name || t('sidebar.user.default_household');
-  const tier = getEffectiveTier(state.settings);
+  const tier = getAccountAccessTier(state);
   const isFree = tier === 'free';
 
   const handleLogout = async () => {

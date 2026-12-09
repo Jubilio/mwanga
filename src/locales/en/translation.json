@@ -1115,7 +1115,8 @@
         "free": "Mwanga — Starter (free)",
         "growth": "Mwanga — Growth",
         "pro": "Mwanga — Wealth",
-        "legacy": "Mwanga — Full access"
+        "legacy": "Mwanga — Full access",
+        "admin": "Administrator access"
       },
       "whatsapp_example": "258841234567",
       "language": "Language",
@@ -1254,6 +1255,7 @@
       }
     },
     "current": "Your current plan",
+    "admin_description": "This account includes all Mwanga features without a subscription.",
     "includes": "What's included:",
     "payment": {
       "title": "Pay with M-Pesa or e-Mola",

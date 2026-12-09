@@ -25,6 +25,8 @@ export default function TrialBanner() {
   const [snoozed, setSnoozed] = useState(isOfferSnoozed);
   const [starting, setStarting] = useState(false);
 
+  if (state.user?.role === 'admin') return null;
+
   const trial = getTrialStatus(state.settings, state.user?.created_at);
 
   if (trial.active) {

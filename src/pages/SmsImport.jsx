@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../components/Toast';
 import { Capacitor } from '@capacitor/core';
 import { useSmsSync } from '../hooks/useSmsSync';
-import { SMS_INBOX_ENABLED, getEffectiveTier } from '../config/features';
+import { SMS_INBOX_ENABLED, getAccountAccessTier } from '../config/features';
 import { useFinance } from '../hooks/useFinance';
 import { useCategorySuggester } from '../hooks/useCategorySuggester';
 import { getSmsQuota } from '../utils/smsQuota';
@@ -203,7 +203,7 @@ export default function SmsImport() {
   const [syncBalance, setSyncBalance] = useState(false);
   // Saves from this page are not pushed into the store, so count them here too.
   const [savedHere, setSavedHere] = useState(0);
-  const quota = getSmsQuota(getEffectiveTier(state.settings), state.transacoes, new Date(), savedHere);
+  const quota = getSmsQuota(getAccountAccessTier(state), state.transacoes, new Date(), savedHere);
   const quotaReached = quota.limited && quota.remaining <= 0;
   const canReadInbox = SMS_INBOX_ENABLED && Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
