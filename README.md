@@ -21,11 +21,18 @@ O **Mwanga** é um produto da **NexoVibe** que reúne receitas, despesas, orçam
 
 Da gestão das despesas de casa ao planeamento de uma meta, o Mwanga aproxima os números das decisões do dia a dia.
 
+## Missão e visão
+
+**Missão.** Ajudar pessoas e famílias em Moçambique a ver para onde vai o seu dinheiro, antecipar os próximos pagamentos e decidir com clareza antes da próxima entrada.
+
+**Visão.** Um Moçambique onde cada família tem ferramentas acessíveis e de confiança para planear o seu dinheiro e avançar para as metas que escolheu.
+
 ## O que pode encontrar no Mwanga
 
 | Área | Experiência |
 | --- | --- |
 | **Visão financeira** | Um painel para acompanhar receitas, despesas e saldo, com gráficos que ajudam a interpretar os registos. |
+| **Previsão em Hoje** | Estimativa da primeira falta de saldo antes da próxima entrada, com os compromissos e os valores usados no cálculo. |
 | **Transações e orçamento** | Organização de movimentos por categoria e acompanhamento dos limites de despesa. |
 | **Metas de poupança** | Objetivos com progresso visível, para acompanhar o caminho até cada conquista. |
 | **Habitação e dívidas** | Acompanhamento de rendas, compromissos e pagamentos num contexto familiar. |

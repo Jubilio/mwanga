@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, ChevronRight, RefreshCw, Sparkles } from 'lucide-react';
+import { ChevronRight, RefreshCw, Sparkles } from 'lucide-react';
 import { apiCall } from '../../services/finance.service';
 import { useFinance } from '../../hooks/useFinance';
-import { runProposal } from '../../utils/advisorProposal';
+import { maskAmounts, runProposal } from '../../utils/advisorProposal';
 import { toRequestId } from '../../utils/offlineQueue';
-import { fmt } from '../../utils/calculations';
-import { maskAmounts } from '../../utils/advisorProposal';
+import PaymentForecast from './PaymentForecast';
 
 
 // "Hoje": the one thing Binth thinks matters today, and where the money goes
@@ -20,21 +19,28 @@ export default function TodayCard({ hidden = false }) {
   const [status, setStatus] = useState('loading');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const { transacoes, contas, rendas, dividas, xitiques, settings } = state;
 
-  const fetchToday = useCallback(async () => {
-    try {
-      setData(await apiCall('advisor/today'));
+  useEffect(() => {
+    let active = true;
+    apiCall('advisor/today').then(result => {
+      if (!active) return;
+      setData(result);
       setStatus('ready');
-    } catch {
-      setStatus('error');
-    }
-  }, []);
-  const load = () => { setStatus('loading'); fetchToday(); };
+    }).catch(() => {
+      if (active) setStatus('error');
+    });
+    return () => { active = false; };
+  }, [retry, transacoes, contas, rendas, dividas, xitiques, settings?.cash_balance, settings?.next_income_date]);
 
-  useEffect(() => { fetchToday(); }, [fetchToday]);
-
-  const top = data?.top;
+  const top = data?.top?.kind === 'runout' ? data.alerts?.find(alert => alert.kind !== 'runout') : data?.top;
   const forecast = data?.forecast;
+  const outcome = done?.id === top?.id ? done?.outcome : null;
+
+  async function saveIncomeDate(date) {
+    await dispatch({ type: 'UPDATE_SETTING', payload: { key: 'next_income_date', value: date } });
+  }
 
   async function act() {
     if (!top?.action) return;
@@ -42,9 +48,9 @@ export default function TodayCard({ hidden = false }) {
     setBusy(true);
     try {
       const outcome = await runProposal(top.action.proposal, { dispatch, state, requestId: toRequestId(`advisor-${top.id}`) || undefined });
-      setDone(outcome);
+      setDone({ id: top.id, outcome });
     } catch {
-      setDone('failed');
+      setDone({ id: top.id, outcome: 'failed' });
     } finally {
       setBusy(false);
     }
@@ -64,54 +70,38 @@ export default function TodayCard({ hidden = false }) {
     return (
       <section className="glass-card p-6">
         <p className="text-sm text-[var(--color-muted)]">{t('advisor.today.error')}</p>
-        <button type="button" onClick={load} className="btn-secondary mt-4 inline-flex min-h-[44px] items-center gap-2 px-4">
+        <button type="button" onClick={() => { setStatus('loading'); setRetry(n => n + 1); }} className="btn btn-secondary mt-4 inline-flex items-center gap-2">
           <RefreshCw size={16} aria-hidden="true" /> {t('advisor.retry')}
         </button>
       </section>
     );
   }
 
-  const runout = forecast?.runoutDate && forecast.runoutDate < forecast.horizon;
-  const horizonLabel = forecast?.horizonIsPayday ? t('advisor.today.until_payday', { date: forecast.horizon.slice(8, 10) + '/' + forecast.horizon.slice(5, 7) }) : t('advisor.today.next_30');
-
   return (
     <section aria-labelledby="today-title" className="glass-card p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="today-title" className="flex items-center gap-2 text-sm font-bold text-[var(--color-muted)]">
           <Sparkles size={16} aria-hidden="true" /> {t('advisor.today.title')}
         </h2>
-        <button type="button" onClick={() => navigate('/plano')} className="inline-flex min-h-[44px] items-center gap-1 text-sm font-bold text-[var(--color-sky)]">
+        <button type="button" onClick={() => navigate('/plano')} className="inline-flex min-h-12 items-center gap-1 text-sm font-bold text-[var(--color-text)] underline">
           {t('advisor.today.open_plan')} <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
 
-      {top ? (
-        <div className="mt-2">
+      {forecast?.firstIncomeDate && <PaymentForecast forecast={forecast} hidden={hidden} onSave={saveIncomeDate} />}
+      {top && (
+        <div className="mt-4 border-t border-black/5 pt-4 dark:border-white/10">
           <p className="text-base font-bold text-[var(--color-text)]">{maskAmounts(top.title, hidden)}</p>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">{maskAmounts(top.body, hidden)}</p>
-          {done ? (
-            <p role="status" className={`mt-4 text-sm font-bold ${done === 'failed' ? 'text-[var(--color-coral)]' : 'text-[var(--color-leaf)]'}`}>
-              {t(done === 'failed' ? 'binth_actions.failed' : `binth_actions.${done}`)}
+          <p className="mt-2 text-sm text-[var(--color-muted)]">{maskAmounts(top.body, hidden)}</p>
+          {outcome ? (
+            <p role="status" className="mt-4 text-sm font-bold text-[var(--color-text)]">
+              {t(`binth_actions.${outcome}`)}
             </p>
           ) : top.action && (
-            <button type="button" onClick={act} disabled={busy} className="btn-secondary mt-4 min-h-[44px] px-4 font-bold">
+            <button type="button" onClick={act} disabled={busy} className="btn btn-secondary mt-4">
               {busy ? t('binth_actions.saving') : top.action.label}
             </button>
           )}
-        </div>
-      ) : (
-        <p className="mt-2 text-sm text-[var(--color-muted)]">{t('advisor.today.all_good')}</p>
-      )}
-
-      {forecast && (
-        <div className="mt-6 flex items-start gap-2 border-t border-black/5 pt-4 text-sm dark:border-white/10">
-          <CalendarClock size={16} className="mt-0.5 shrink-0 text-[var(--color-muted)]" aria-hidden="true" />
-          <p className="text-[var(--color-muted)]">
-            {horizonLabel}{': '}
-            {runout
-              ? <span className="font-bold text-[var(--color-coral)]">{t('advisor.today.runs_out', { date: forecast.runoutDate.slice(8, 10) + '/' + forecast.runoutDate.slice(5, 7) })}</span>
-              : <span className="font-bold tabular-nums text-[var(--color-text)]">{hidden ? '•••' : t('advisor.today.left', { amount: fmt(forecast.endBalance) })}</span>}
-          </p>
         </div>
       )}
       <p className="mt-4 text-xs text-[var(--color-muted)]">{data?.disclaimer}</p>
