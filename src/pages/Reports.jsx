@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { useFinance } from '../hooks/useFinance';
 import FinancialFlow from '../components/FinancialFlow';
+import CycleComparison from '../components/reports/CycleComparison';
 import {
   calcCategoryBreakdown,
   calcFinancialScore,
@@ -27,6 +28,10 @@ import {
 } from '../utils/calculations';
 import { normalizeCategory } from '../utils/categories';
 
+const maputoDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Maputo', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
 export default function Reports() {
   useUiLanguage();
   const { state } = useFinance();
@@ -34,7 +39,7 @@ export default function Reports() {
   const startDay = state.settings.financial_month_start_day || 1;
   const { t } = useTranslation();
   const { showToast } = useOutletContext();
-  const monthKey = getFinancialMonthKey(new Date(), startDay);
+  const monthKey = getFinancialMonthKey(maputoDate.format(new Date()), startDay);
   const totals = calcMonthlyTotals(state.transacoes, monthKey, state.rendas, startDay);
   const score = calcFinancialScore(state.transacoes, state.budgets, monthKey, state.rendas, startDay);
   const risk = calcRiskLevel(score, t);
@@ -63,6 +68,9 @@ export default function Reports() {
           <Download size={13} /> {t('reports.btn_export')}
         </button>
       </div>
+
+      <CycleComparison key={state.user?.id} currency={currency} startDay={startDay}
+        transactions={state.transacoes} getCategoryLabel={getCategoryLabel} />
 
       <div className="section-title">{t('reports.sections.health')}</div>
       <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>

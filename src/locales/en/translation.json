@@ -1416,6 +1416,22 @@
     "title": "Reports",
     "summary_alert": "📊 Report based on {{count}} registered transactions.",
     "btn_export": "Export",
+    "cycle": {
+      "title": "What changed this cycle?",
+      "current": "Current cycle",
+      "previous": "Previous cycle",
+      "difference": "Difference",
+      "periods": "Recorded expenses for the first {{days}} days of each cycle ({{current}} and {{previous}}).",
+      "details": "View {{category}} transactions for {{period}}",
+      "insufficient_history": "There is not enough transaction history to compare these cycles.",
+      "unavailable": "The comparison could not be loaded.",
+      "loading": "Comparing cycles…",
+      "unchanged": "Recorded spending by category was the same in both periods.",
+      "movement_filter": "{{category}} · {{from}} to {{through}}",
+      "movements_loading": "Loading transactions for this period…",
+      "movements_cached": "Showing the transactions available on this device.",
+      "clear_filter": "Clear filter"
+    },
     "sections": {
       "health": "Financial Health",
       "distribution": "Expense Distribution (Current Month)",
@@ -1459,7 +1475,8 @@
       "How are my finances?",
       "Where am I spending most?",
       "How can I save more?",
-      "Analyze my budget"
+      "Analyze my budget",
+      "What changed this cycle?"
     ],
     "score_section": {
       "title": "Biblical Financial Score"

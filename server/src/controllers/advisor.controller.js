@@ -1,5 +1,6 @@
 const { z } = require('zod');
 const advisor = require('../services/advisor/advisor.service');
+const { getCycleComparison } = require('../services/advisor/cycleComparison');
 const { whatsappConfigured } = require('../services/advisor/advisorSweep');
 const { resolveLanguage } = require('../services/binthLanguage');
 const logger = require('../utils/logger');
@@ -44,6 +45,7 @@ module.exports = {
   today: handle(async (req, res) => res.json(await advisor.getToday(req.user.householdId, req.user.id, lang(req)))),
   plan: handle(async (req, res) => res.json(await advisor.getPlanOverview(req.user.householdId, req.user.id, lang(req)))),
   weekly: handle(async (req, res) => res.json(await advisor.getWeekly(req.user.householdId, req.user.id))),
+  cycleComparison: handle(async (req, res) => res.json(await getCycleComparison(req.user.householdId))),
   monthClose: handle(async (req, res) => res.json(await advisor.getMonthClose(req.user.householdId, req.user.id, req.query?.month))),
 
   getSettings: handle(async (req, res) => res.json({ ...(await advisor.getSettings(req.user.householdId)), whatsappAvailable: whatsappConfigured(require('../services/whatsapp.service')) })),

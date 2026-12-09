@@ -30,6 +30,16 @@ function savePersonal(provider, key = 'personal-secret-key') {
 const failing = (status, text) => ({ ok: false, status, text: async () => text });
 const groqOk = text => ({ ok: true, json: async () => ({ choices: [{ message: { content: text } }] }) });
 
+test('answers the financial-cycle comparison directly from household data', async () => {
+  const { db } = require('../config/db');
+  db.execute.mockResolvedValueOnce({ rows: [{ value: '25' }] }).mockResolvedValueOnce({ rows: [] });
+  const result = await callBinth({ messages: [{ role: 'user', content: 'O que mudou neste ciclo?' }],
+    householdId: 7, userId: 3, language: 'pt', apiKey: 'test-key' });
+  expect(result.message).toContain('histórico suficiente');
+  expect(db.execute.mock.calls[0][0].args).toEqual([7]);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 test('never forwards a personal key to another provider on failure', async () => {
   fetch.mockRejectedValue(new Error('Unavailable'));
   const result = await callBinth({ messages: [{ role: 'user', content: 'Review spending' }], householdId: 7, userId: 3, apiKey: 'test-key', provider: 'gemini', language: 'en' });

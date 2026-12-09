@@ -164,7 +164,9 @@ export default function Insights() {
               role: 'assistant',
               content: message || t('insights.welcome_default'),
               insight_type: insight_type || 'info',
-              quick_actions: quick_actions || t('insights.qa_defaults', { returnObjects: true }),
+              quick_actions: Array.isArray(quick_actions)
+                ? [...new Set([...quick_actions, t('reports.cycle.title')])]
+                : t('insights.qa_defaults', { returnObjects: true }),
               biblical_insight,
               alerta,
               timestamp: Date.now()

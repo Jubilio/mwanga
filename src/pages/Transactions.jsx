@@ -1,15 +1,16 @@
 import { ui, useUiLanguage } from '../utils/uiTranslation';
 import { useState, useEffect, useRef } from 'react';
-import { useOutletContext, useLocation } from 'react-router-dom';
+import { Link, useOutletContext, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFinance } from '../hooks/useFinance';
 import { Search } from 'lucide-react';
 import { fmt, exportToCSV } from '../utils/calculations';
 import { motion } from 'framer-motion';
-import { MAIN_CATEGORIES } from '../utils/categories';
+import { MAIN_CATEGORIES, normalizeCategory } from '../utils/categories';
 import { usePageAnimation } from '../hooks/useMwangaAnimations';
 import { useRevealOnOpen } from '../hooks/useRevealOnOpen';
 import { useCategorySuggester, reportCategorySuggestion } from '../hooks/useCategorySuggester';
+import { apiCall, mapTransaction } from '../services/finance.service';
 
 // Sub-components
 import TransactionsHeader from '../components/transactions/TransactionsHeader';
@@ -52,6 +53,38 @@ export default function Transactions() {
 
   const today = new Date().toISOString().split('T')[0];
   const location = useLocation();
+  const [params] = useSearchParams();
+  const cycleCategory = params.get('cycleCategory');
+  const cycleFrom = params.get('cycleFrom');
+  const cycleThrough = params.get('cycleThrough');
+  const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
+  const hasCycleFilter = cycleCategory && dayPattern.test(cycleFrom) && dayPattern.test(cycleThrough) && cycleFrom <= cycleThrough;
+  const cycleRangeKey = hasCycleFilter ? `${state.user?.id}:${cycleFrom}:${cycleThrough}` : null;
+  const [cycleRange, setCycleRange] = useState(null);
+  const knownTransactions = state.transacoes;
+  useEffect(() => {
+    if (!cycleRangeKey) return;
+    let active = true;
+    async function fetchRange() {
+      const transactions = [];
+      const limit = 200;
+      for (let page = 1; active; page += 1) {
+        const query = new URLSearchParams({ startDate: cycleFrom, endDate: cycleThrough, limit, page });
+        const rows = await apiCall(`transactions?${query}`);
+        transactions.push(...rows.map(mapTransaction));
+        if (rows.length < limit) {
+          if (active) setCycleRange({ key: cycleRangeKey, source: knownTransactions, transactions });
+          return;
+        }
+      }
+    }
+    fetchRange().catch(() => {
+      if (active) setCycleRange({ key: cycleRangeKey, source: knownTransactions, error: true });
+    });
+    return () => { active = false; };
+  }, [cycleRangeKey, cycleFrom, cycleThrough, knownTransactions]);
+  const activeRange = cycleRangeKey && cycleRange?.key === cycleRangeKey && cycleRange.source === knownTransactions
+    ? cycleRange : null;
   const [form, setForm] = useState({
     data: today, 
     tipo: 'despesa', 
@@ -177,7 +210,13 @@ export default function Transactions() {
     setDeleteConfirm({ isOpen: false, id: null });
   }
 
-  const filtered = (state.transacoes || [])
+  const filtered = (activeRange?.transactions || knownTransactions || [])
+    .filter(tr => {
+      if (!hasCycleFilter) return true;
+      const date = String(tr.data).slice(0, 10);
+      return ['despesa', 'renda'].includes(tr.tipo) && date >= cycleFrom && date <= cycleThrough
+        && normalizeCategory(tr.cat?.trim()) === cycleCategory;
+    })
     .filter(t => filterType === 'all' || t.tipo === filterType)
     .filter(tr =>
       (tr.desc || '').toLowerCase().includes(search.toLowerCase()) ||
@@ -227,6 +266,22 @@ export default function Transactions() {
       />
 
       {/* ─── 2. SEARCH & FILTERS ─── */}
+      {hasCycleFilter && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--color-text)]">
+          <span>
+            {t('reports.cycle.movement_filter', {
+              category: t(`common.categories.${cycleCategory}`, { defaultValue: cycleCategory }),
+              from: cycleFrom, through: cycleThrough,
+            })}
+          </span>
+          <Link to="/transacoes" className="btn btn-secondary">{t('reports.cycle.clear_filter')}</Link>
+        </div>
+      )}
+      {hasCycleFilter && (!activeRange || activeRange.error) && (
+        <p role="status" className="text-sm text-[var(--color-muted)]">
+          {t(activeRange?.error ? 'reports.cycle.movements_cached' : 'reports.cycle.movements_loading')}
+        </p>
+      )}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 group">
           <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 group-focus-within:text-ocean transition-colors">

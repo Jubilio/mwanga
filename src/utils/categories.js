@@ -1,42 +1,11 @@
+import categoryAliases from '../../server/src/utils/categoryAliases.json';
+
 /**
  * Category mapping and utilities for Mwanga
  * Handles retro-compatibility between old string categories and new semantic keys.
  */
 
-export const CATEGORY_MAP = {
-  'Salário': 'salary',
-  'Salario': 'salary',
-  'Renda Casa': 'house_rent',
-  'Renda': 'house_rent',
-  'Alimentação': 'food',
-  'Alimentacao': 'food',
-  'Comida': 'food',
-  'Transporte': 'transport',
-  'Saúde': 'health',
-  'Saude': 'health',
-  'Educação': 'education',
-  'Educacao': 'education',
-  'Energia/Água': 'energy_water',
-  'Energia/Agua': 'energy_water',
-  'Energia': 'energy_water',
-  'Agua': 'energy_water',
-  'Internet': 'internet',
-  'Igreja/Doações': 'church_donations',
-  'Igreja/Doacoes': 'church_donations',
-  'Dízimo': 'church_donations',
-  'Lazer': 'leisure',
-  'Diversão': 'leisure',
-  'Investimentos': 'investments',
-  'Investimento': 'investments',
-  'Poupança': 'savings',
-  'Poupanca': 'savings',
-  'Outro': 'other',
-  'Outros': 'other',
-  'Habitação': 'habitacao',
-  'Habitacao': 'habitacao',
-  'Casa': 'house_rent',
-  'housing': 'habitacao'
-};
+export const CATEGORY_MAP = categoryAliases;
 
 /**
  * Normalizes a category string to its semantic key

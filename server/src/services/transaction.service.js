@@ -50,7 +50,7 @@ const getTransactions = async (householdId, filters) => {
     args.push(endDate);
   }
 
-  sql += ' ORDER BY date DESC LIMIT ? OFFSET ?';
+  sql += ' ORDER BY date DESC, id DESC LIMIT ? OFFSET ?';
   args.push(limitNumber, offset);
 
   const result = await db.execute({ sql, args });
