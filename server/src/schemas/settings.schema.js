@@ -3,6 +3,7 @@ const money = z.union([z.number(), z.string().trim().min(1)]).pipe(z.coerce.numb
 const schema = {
   user_salary: money, default_rent: money,
   financial_month_start_day: z.union([z.number(), z.string().trim().min(1)]).pipe(z.coerce.number().int().min(1).max(31)),
+  next_income_date: z.union([z.literal(''), z.iso.date()]),
   currency: z.enum(['MT', 'USD', 'EUR', 'ZAR']),
   daily_entry_reminder_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   monthly_due_reminder_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),

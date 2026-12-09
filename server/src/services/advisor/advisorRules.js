@@ -5,6 +5,7 @@
 // they are cheap to run for every person every hour and easy to test.
 
 const DAY_MS = 24 * 3600 * 1000;
+const INCOME_LOOKAHEAD_DAYS = 90;
 
 // ---------- dates ----------
 
@@ -111,9 +112,9 @@ function detectPayday(transactions, today) {
 
 function nextPayday(today, payday) {
   if (!payday) return null;
-  const [y, m, d] = today.split('-').map(Number);
+  const [y, m] = today.split('-').map(Number);
   const thisMonth = `${y}-${String(m).padStart(2, '0')}-${String(Math.min(payday.day, daysInMonth(y, m))).padStart(2, '0')}`;
-  if (payday.day > d) return thisMonth;
+  if (thisMonth > today) return thisMonth;
   const next = addMonths(`${y}-${String(m).padStart(2, '0')}-01`, 1);
   const [ny, nm] = next.split('-').map(Number);
   return `${ny}-${String(nm).padStart(2, '0')}-${String(Math.min(payday.day, daysInMonth(ny, nm))).padStart(2, '0')}`;
@@ -164,36 +165,53 @@ function upcomingCommitments(snapshot, today, until) {
 
 // ---------- forecast ----------
 
-// Balance day by day until the next payday (or 30 days). runoutDate = first day
-// the balance goes below zero.
+// Project the balance through the day before the next income (or 30 days).
 function forecastBalance(snapshot, today) {
   const payday = snapshot.payday ?? detectPayday(snapshot.transactions || [], today);
-  const horizon = nextPayday(today, payday) || addDays(today, 30);
+  const lastIncomeDate = addDays(today, INCOME_LOOKAHEAD_DAYS);
+  const enteredDate = snapshot.nextIncomeDate;
+  const hasEnteredDate = /^\d{4}-\d{2}-\d{2}$/.test(enteredDate || '') && enteredDate > today && enteredDate <= lastIncomeDate;
+  const expectedIncome = hasEnteredDate ? enteredDate : nextPayday(today, payday);
+  const nextIncome = hasEnteredDate || (payday && payday.confidence !== 'low') ? expectedIncome : null;
+  const horizon = expectedIncome || addDays(today, 30);
+  const lastDay = expectedIncome ? addDays(horizon, -1) : horizon;
   const spend = dailySpend(snapshot.transactions || [], today);
-  const commitments = upcomingCommitments(snapshot, today, horizon);
-  let balance = num(snapshot.balance);
+  const commitments = upcomingCommitments(snapshot, today, lastDay).filter(c => c.amount > 0);
+  const startBalance = num(snapshot.balance);
+  let balance = startBalance;
   const days = [];
-  let runoutDate = null;
-  const span = Math.max(1, daysBetween(today, horizon));
+  let shortfall = null;
+  const span = daysBetween(today, lastDay);
   for (let i = 0; i <= span; i += 1) {
     const day = addDays(today, i);
     if (i > 0) balance -= spend;
-    for (const c of commitments) if (c.date === day) balance -= c.amount;
-    if (balance < 0 && !runoutDate) runoutDate = day;
+    const beforePayments = round(balance, 0.01);
+    const due = commitments.filter(c => c.date === day);
+    for (const c of due) balance -= c.amount;
+    const closingBalance = round(balance, 0.01);
+    if (closingBalance < 0 && !shortfall) {
+      shortfall = { date: day, amount: -closingBalance, commitments: beforePayments >= 0 ? due : [] };
+    }
     days.push({ date: day, balance: round(balance) });
   }
   return {
     today,
     horizon,
-    horizonIsPayday: Boolean(payday),
+    horizonIsPayday: Boolean(expectedIncome),
     payday,
-    dailySpend: round(spend),
+    nextIncome,
+    incomeDateSource: hasEnteredDate ? 'recorded' : 'estimated',
+    firstIncomeDate: addDays(today, 1),
+    lastIncomeDate,
+    startBalance,
+    dailySpend: round(spend, 0.01),
     commitments,
     days,
-    endBalance: round(balance),
-    runoutDate,
+    endBalance: round(balance, 0.01),
+    runoutDate: shortfall?.date ?? null,
+    shortfall,
     // What to cut per day so the money lasts until the horizon.
-    cutPerDay: runoutDate ? round(Math.abs(Math.min(0, balance)) / span, 10) : 0,
+    cutPerDay: shortfall ? round(-balance / Math.max(1, span), 10) : 0,
   };
 }
 

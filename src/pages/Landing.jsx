@@ -241,6 +241,18 @@ export default function Landing() {
             </div>
           </Reveal>
 
+          <Reveal style={SECTION} aria-labelledby="landing-purpose-title">
+            <h2 id="landing-purpose-title" className="font-bold">{t('landing.purpose_title')}</h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {['mission', 'vision'].map(key => (
+                <div key={key} className="glass-card flex flex-col gap-2 p-6">
+                  <h3 className="text-base font-bold">{t(`landing.${key}_title`)}</h3>
+                  <p className="text-sm" style={{ ...MUTED, ...PRETTY }}>{t(`landing.${key}_body`)}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+
           <Reveal style={{ ...SECTION, alignItems: 'flex-start' }} aria-labelledby="landing-final-title">
             <h2 id="landing-final-title" className="font-bold" style={{ textWrap: 'balance' }}>{t('landing.final_title')}</h2>
             <PrimaryCta location="landing_final" label={t('landing.cta')} note={t('landing.cta_note')} />

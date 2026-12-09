@@ -247,7 +247,7 @@ async function getToday(householdId, userId, lang = 'pt') {
     today,
     top: alerts[0] || null,
     alerts: alerts.slice(0, 6),
-    forecast: { ...forecast, commitments: forecast.commitments.slice(0, 10) },
+    forecast: { ...forecast, hasRecordedBalance: snapshot.hasRecordedBalance },
     balance: Math.round(snapshot.balance),
     disclaimer: DISCLAIMER[lang] || DISCLAIMER.pt,
   };

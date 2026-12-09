@@ -41,6 +41,7 @@ describe('detectPayday', () => {
     expect(rules.nextPayday('2026-11-10', { day: 25 })).toBe('2026-11-25');
     expect(rules.nextPayday('2026-11-26', { day: 25 })).toBe('2026-12-25');
     expect(rules.nextPayday('2026-02-10', { day: 31 })).toBe('2026-02-28');
+    expect(rules.nextPayday('2026-02-28', { day: 31 })).toBe('2026-03-31');
   });
 });
 
@@ -60,6 +61,44 @@ describe('forecastBalance', () => {
     const day12 = f.days.find(d => d.date === '2026-11-12');
     expect(day12.balance).toBe(20000 - 600 - 2000);
     expect(f.runoutDate).toBeNull();
+  });
+
+  test('uses the entered income date and identifies the payment behind the first shortfall', () => {
+    const f = rules.forecastBalance({
+      balance: 1500,
+      nextIncomeDate: '2026-11-14',
+      transactions: salaryHistory(),
+      debts: [
+        { id: 1, remaining_amount: 1250, due_date: '2026-11-13' },
+        { id: 2, remaining_amount: 500, due_date: '2026-11-14' },
+      ],
+    }, TODAY);
+    expect(f).toMatchObject({
+      nextIncome: '2026-11-14',
+      incomeDateSource: 'recorded',
+      shortfall: { date: '2026-11-13', amount: 650, commitments: [{ id: 'd1' }] },
+      commitments: [{ id: 'd1' }],
+    });
+    expect(f.days.at(-1).date).toBe('2026-11-13');
+  });
+
+  test('does not blame a payment if everyday spending already causes the shortfall that day', () => {
+    const f = rules.forecastBalance({
+      balance: 200,
+      transactions: salaryHistory(),
+      debts: [{ id: 1, remaining_amount: 400, due_date: '2026-11-11' }],
+    }, TODAY);
+    expect(f.shortfall).toEqual({ date: '2026-11-11', amount: 500, commitments: [] });
+  });
+
+  test('requires a date when the only salary record gives a weak estimate', () => {
+    const f = rules.forecastBalance({
+      balance: 1000,
+      nextIncomeDate: '2026-11-09',
+      transactions: [tx('2026-10-25', 'receita', 8000, 'salary', 'Salário')],
+    }, TODAY);
+    expect(f.nextIncome).toBeNull();
+    expect(f.firstIncomeDate).toBe('2026-11-11');
   });
 });
 
