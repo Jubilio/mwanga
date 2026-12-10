@@ -1,7 +1,7 @@
 jest.mock('../config/db', () => ({ db: { execute: jest.fn().mockResolvedValue({ rows: [] }) } }));
 jest.mock('../services/notificationRead.service', () => ({ getNotificationReadValue: jest.fn().mockResolvedValue(false) }));
 jest.mock('../config/redis', () => ({ redis: null }));
-jest.mock('../utils/logger', () => ({ info: jest.fn(), warn: jest.fn(), debug: jest.fn() }));
+jest.mock('../utils/logger', () => ({ info: jest.fn(), warn: jest.fn(), debug: jest.fn(), error: jest.fn() }));
 jest.mock('../services/toolRegistry', () => ({ getToolsSchema: jest.fn().mockReturnValue([]), executeTool: jest.fn().mockResolvedValue({ data: { balance: 100 } }) }));
 const { callBinth } = require('../services/binthService');
 const tools = require('../services/toolRegistry');
@@ -38,6 +38,124 @@ test('answers the financial-cycle comparison directly from household data', asyn
   expect(result.message).toContain('histórico suficiente');
   expect(db.execute.mock.calls[0][0].args).toEqual([7]);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+describe('Binth financial router', () => {
+  const { db } = require('../config/db');
+  const { getToday } = require('../services/advisor/advisor.service');
+  const question = 'O que fez subir as minhas despesas neste ciclo e corro o risco de ficar sem saldo antes da próxima entrada?';
+  const transactions = [
+    { date: '2026-11-02', type: 'renda', category: 'rent', amount: 800 },
+    { date: '2026-11-04', type: 'despesa', category: 'food', amount: 100 },
+    { date: '2026-11-05', type: 'despesa', category: 'transport', amount: 100 },
+    { date: '2026-12-04', type: 'despesa', category: 'food', amount: 600 },
+    { date: '2026-12-05', type: 'despesa', category: 'transport', amount: 500 },
+  ];
+
+  const ask = (content = question, language = 'pt') => callBinth({
+    messages: [{ role: 'user', content }], householdId: 7, userId: 3, language, countTowardsQuota: true,
+  });
+
+  function setHousehold({ balance = 1000, nextIncome = '2026-12-20', history = true, fail = null } = {}) {
+    db.execute.mockImplementation(async ({ sql }) => {
+      if (sql.startsWith('SELECT 1 FROM transactions')) {
+        if (fail === 'comparison') throw new Error('Unavailable');
+        return { rows: history ? [{}] : [] };
+      }
+      if (sql.includes('CAST(date AS TEXT) AS date')) return { rows: transactions };
+      if (sql.includes('ORDER BY date ASC, id ASC')) {
+        if (fail === 'forecast') throw new Error('Unavailable');
+        return { rows: transactions };
+      }
+      if (sql.includes('current_balance FROM accounts')) return { rows: balance === null ? [] : [{ current_balance: balance }] };
+      if (sql.includes('FROM xitique_contributions')) return { rows: [{ due_date: '2026-12-14', amount: 1200, name: 'Xitique do bairro' }] };
+      if (sql.includes("'next_income_date'")) return { rows: nextIncome ? [{ key: 'next_income_date', value: nextIncome }] : [] };
+      return { rows: [] };
+    });
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-10T07:00:00Z'));
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    db.execute.mockReset().mockResolvedValue({ rows: [] });
+  });
+
+  test('combines the largest increase with the shortfall shown in Today using the session household', async () => {
+    setHousehold();
+    const result = await ask(question + ' O meu agregado é 999.');
+    const reads = db.execute.mock.calls.map(([query]) => query).filter(query => query.sql?.startsWith('SELECT'));
+    expect(reads).not.toHaveLength(0);
+    expect(reads.every(({ args }) => args.includes(7) && !args.includes(999))).toBe(true);
+    const { forecast } = await getToday(7, 3);
+    const amount = forecast.shortfall.amount.toLocaleString('pt-MZ', { maximumFractionDigits: 2 });
+
+    const [cycle, balance] = result.message.split('\n\n');
+    expect(cycle).toContain('Comparei 10 dias');
+    expect(cycle).toContain('maior aumento foi Alimentação');
+    expect(cycle).toContain('500,00 MT');
+    expect(balance).toContain(amount + ' MT em 14/12/2026');
+    expect(balance).toContain('Xitique do bairro');
+    expect(balance).toContain('20/12/2026');
+    expect(result.insight_type).toBe('warning');
+    expect(result.pending_action).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('keeps a forecast in English when there is no comparison history', async () => {
+    setHousehold({ history: false, balance: 5000 });
+    const result = await ask('What changed this cycle, and will my balance last until my next income?', 'en');
+    expect(result.message).toContain('not enough transaction history');
+    expect(result.message).toContain('Your projected balance is');
+    expect(result.message).toContain('20/12/2026');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('keeps the forecast when the comparison query fails', async () => {
+    setHousehold({ fail: 'comparison' });
+    const result = await ask();
+    expect(result.message).toContain('Não consegui consultar a comparação');
+    expect(result.message).toContain('14/12/2026');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [{ nextIncome: null }, 'Indica a data da próxima entrada'],
+    [{ balance: null }, 'Regista ou confirma um saldo'],
+    [{ fail: 'forecast' }, 'Não consegui consultar a previsão'],
+  ])('keeps the comparison when the forecast needs data or fails (%j)', async (fixture, notice) => {
+    setHousehold(fixture);
+    const result = await ask();
+    expect(result.message).toContain('Comparei 10 dias');
+    expect(result.message).toContain(notice);
+    expect(result.insight_type).toBe('info');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('can answer the forecast alone without reading the cycle comparison', async () => {
+    setHousehold();
+    const result = await ask('O saldo chega até ao próximo salário?');
+    expect(result.message).toContain('14/12/2026');
+    expect(db.execute.mock.calls.some(([query]) => query.sql?.startsWith('SELECT 1 FROM transactions'))).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('can combine an explicit cycle comparison and forecast without a date in the prompt', async () => {
+    setHousehold();
+    const result = await ask('Compara os gastos deste ciclo e dá-me a previsão de saldo.');
+    expect(result.message).toContain('Comparei 10 dias');
+    expect(result.message).toContain('20/12/2026');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('lets the existing chat flow handle a transaction report that also asks about the balance', async () => {
+    fetch.mockRejectedValue(new Error('Unavailable'));
+    const result = await ask('Gastei 500 no chapa. O saldo chega até ao próximo salário?');
+    expect(result.pending_action?.action).toBe('add_transaction');
+    expect(db.execute.mock.calls.some(([query]) => query.sql?.includes("'next_income_date'"))).toBe(false);
+  });
 });
 
 test('never forwards a personal key to another provider on failure', async () => {

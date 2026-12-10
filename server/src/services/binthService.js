@@ -3,7 +3,7 @@ const { getFreshness } = require('./realityReview.service');
 const { resolveLanguage, buildLanguageInstruction, englishFallback } = require('./binthLanguage');
 const { db } = require('../config/db');
 const ToolRegistry = require('./toolRegistry');
-const { getCycleComparison, formatCycleAnswer, isCycleQuestion } = require('./advisor/cycleComparison');
+const { answerFinancialQuestion } = require('./binthFinancialRouter');
 const advisorService = require('./advisor/advisor.service');
 const { getNotificationReadValue } = require('./notificationRead.service');
 const logger = require('../utils/logger');
@@ -1177,11 +1177,17 @@ async function callBinth({ messages, apiKey, provider = 'gemini', householdId, u
   };
   const userMessage = messages[messages.length - 1]?.content || '';
   language = resolveLanguage(language);
-  if (feature === 'chat' && isCycleQuestion(userMessage)) {
-    const comparison = await getCycleComparison(householdId);
-    trace.provider = 'local';
-    trace.keyOwner = 'local';
-    return finish({ message: formatCycleAnswer(comparison, language), insight_type: 'info', quick_actions: [], data: null }, 'ok');
+  if (feature === 'chat') {
+    const answer = await answerFinancialQuestion({ message: userMessage, householdId, userId, language });
+    if (answer) {
+      trace.provider = 'local';
+      trace.keyOwner = 'local';
+      trace.tool = answer.tool;
+      trace.errors.push(...answer.errors);
+      return finish({
+        message: answer.message, insight_type: answer.warning ? 'warning' : 'info', quick_actions: [], data: null,
+      }, answer.errors.length ? 'fallback' : 'ok');
+    }
   }
   const deadline = startedAt + TOTAL_BUDGET_MS;
   let personal = null;

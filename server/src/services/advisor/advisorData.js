@@ -4,9 +4,12 @@ const rules = require('./advisorRules');
 // Loads everything the advisor rules need for one household, in parallel.
 // Only the last 150 days of transactions: enough for payday, averages and the
 // month close, and cheap to run for every person every hour.
-async function loadSnapshot(householdId, userId, today = rules.todayMz()) {
+async function loadSnapshot(householdId, userId, today = rules.todayMz(), { strict = false } = {}) {
   const since = rules.addDays(today, -150);
-  const q = (sql, args) => db.execute({ sql, args }).then(r => r.rows || []).catch(() => []);
+  const q = (sql, args) => {
+    const rows = db.execute({ sql, args }).then(r => r.rows || []);
+    return strict ? rows : rows.catch(() => []);
+  };
   const [accounts, transactions, budgets, debts, xitiqueDue, rentDue, goals, plans, settings, household] = await Promise.all([
     q('SELECT id, name, type, current_balance FROM accounts WHERE household_id = ?', [householdId]),
     q(`SELECT id, date, type, amount, category, description FROM transactions
