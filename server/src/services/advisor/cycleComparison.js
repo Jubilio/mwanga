@@ -45,9 +45,8 @@ function compareExpenses(windows, transactions, hasHistory) {
   };
 }
 
-async function getCycleComparison(householdId) {
+async function getCycleComparison(householdId, today = rules.todayMz()) {
   const { db } = require('../../config/db');
-  const today = rules.todayMz();
   const settings = await db.execute({
     sql: "SELECT value FROM settings WHERE household_id = ? AND key = 'financial_month_start_day'",
     args: [householdId],
@@ -70,12 +69,7 @@ async function getCycleComparison(householdId) {
   return compareExpenses(windows, expenses.rows, true);
 }
 
-function isCycleQuestion(text) {
-  const prompt = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-  return /^(?:o que mudou (?:neste|no meu) (?:ciclo|mes)|what changed (?:in )?this (?:cycle|month))[?.!]*$/.test(prompt);
-}
-
-function formatCycleAnswer(comparison, language) {
+function formatCycleAnswer(comparison, language, focusIncrease = false) {
   const en = language === 'en';
   if (comparison.status === 'insufficient_history') return en
     ? 'There is not enough transaction history to compare these cycles.'
@@ -88,13 +82,17 @@ function formatCycleAnswer(comparison, language) {
   const summary = en
     ? `I compared ${days} days in each cycle. Your recorded spending was ${money(totals.current)} (${period(current)}) and ${money(totals.previous)} (${period(previous)}).`
     : `Comparei ${days} dias de cada ciclo. Registaste ${money(totals.current)} em despesas (${period(current)}) e ${money(totals.previous)} no anterior (${period(previous)}).`;
-  const main = changes[0];
+  const increase = focusIncrease && changes.find(entry => entry.change > 0);
+  const main = increase || changes[0];
   if (!main) return summary;
   const category = rules.catLabel(main.category, language);
   const change = money(Math.abs(main.change));
+  if (increase) return en
+    ? `${summary} The biggest increase was in ${category}, with ${change} more spent.`
+    : `${summary} A categoria com maior aumento foi ${category}, com mais ${change} em despesas.`;
   return en
     ? `${summary} The largest change was in ${category}: ${change} ${main.change > 0 ? 'more' : 'less'}.`
     : `${summary} A maior variação foi em ${category}: ${change} ${main.change > 0 ? 'a mais' : 'a menos'}.`;
 }
 
-module.exports = { cycleWindows, compareExpenses, getCycleComparison, formatCycleAnswer, isCycleQuestion };
+module.exports = { cycleWindows, compareExpenses, getCycleComparison, formatCycleAnswer };
