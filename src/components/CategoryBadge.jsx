@@ -13,7 +13,8 @@ import {
   Palmtree, 
   TrendingUp, 
   PiggyBank, 
-  Package 
+  Package,
+  Receipt
 } from 'lucide-react';
 
 const CATEGORY_CONFIG = {
@@ -29,6 +30,7 @@ const CATEGORY_CONFIG = {
   leisure: { icon: Palmtree, color: 'text-pink-500', bg: 'bg-pink-500/10' },
   investments: { icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
   savings: { icon: PiggyBank, color: 'text-leaf', bg: 'bg-leaf/10' },
+  fees: { icon: Receipt, color: 'text-coral', bg: 'bg-coral/10' },
   other: { icon: Package, color: 'text-slate-600 dark:text-slate-400', bg: 'bg-gray-500/10' },
 };
 

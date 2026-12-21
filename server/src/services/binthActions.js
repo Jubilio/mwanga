@@ -4,7 +4,7 @@ const { db } = require('../config/db');
 // shows a confirmation card and, only when the person taps "Confirmar", calls
 // the normal endpoints (POST /transactions, /debts/:id/pay, /xitiques/pay/:id).
 
-const CATEGORIES = ['food', 'transport', 'health', 'education', 'energy_water', 'internet', 'church_donations', 'leisure', 'investments', 'savings', 'house_rent', 'habitacao', 'xitique', 'salary', 'other'];
+const CATEGORIES = ['food', 'transport', 'health', 'education', 'energy_water', 'internet', 'church_donations', 'leisure', 'investments', 'savings', 'house_rent', 'habitacao', 'xitique', 'salary', 'fees', 'other'];
 const MAX_AMOUNT = 1e9;
 
 const CATEGORY_HINTS = [

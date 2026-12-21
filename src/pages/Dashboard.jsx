@@ -19,6 +19,7 @@ import {
 import JourneySummary from '../components/journey/JourneySummary';
 import FirstStepsCard from '../components/dashboard/FirstStepsCard';
 import TodayCard from '../components/dashboard/TodayCard';
+import FeesCard from '../components/dashboard/FeesCard';
 import DataLoadErrorBanner from '../components/dashboard/DataLoadErrorBanner';
 import TrialBanner from '../components/dashboard/TrialBanner';
 import DashboardHero from '../components/dashboard/DashboardHero';
@@ -197,6 +198,8 @@ export default function Dashboard() {
           <TodayCard hidden={!showBalance} />
         </MotionDiv>
       )}
+
+      {!state.loadError && <FeesCard hidden={!showBalance} />}
 
       {!state.loadError && <FirstStepsCard />}
 

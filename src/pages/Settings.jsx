@@ -5,6 +5,7 @@ import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFinance } from '../hooks/useFinance';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+import { usePaymentReturn } from '../hooks/usePaymentReturn';
 import { User, Users, Wallet, Palette, Bell, Bot } from 'lucide-react';
 import SettingsHero from '../components/settings/SettingsHero';
 import TabPerfil from '../components/settings/TabPerfil';
@@ -25,6 +26,7 @@ export default function Settings() {
   const { state, dispatch } = useFinance();
   const { showToast } = useOutletContext();
   const pushProps = usePushNotifications();
+  usePaymentReturn({ onPending: () => showToast(t('pricing.payment.pending')) });
   const [activeTab, setActiveTab] = useState(() => {
     const requested = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tab');
     return ['perfil', 'financas', 'familia', 'pref', 'notifications', 'ai'].includes(requested) ? requested : 'perfil';

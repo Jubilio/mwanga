@@ -2,7 +2,7 @@ const { z } = require('zod');
 const { trackBehaviorEvent } = require('./behaviorTracking.service');
 
 // Must match MAIN_CATEGORIES in src/utils/categories.js.
-const CATEGORIES = ['salary', 'house_rent', 'food', 'transport', 'health', 'education', 'energy_water', 'internet', 'church_donations', 'leisure', 'investments', 'savings', 'xitique', 'habitacao', 'other'];
+const CATEGORIES = ['salary', 'house_rent', 'food', 'transport', 'health', 'education', 'energy_water', 'internet', 'church_donations', 'leisure', 'investments', 'savings', 'xitique', 'habitacao', 'fees', 'other'];
 
 // Only categories and numbers: the description never leaves the device.
 const feedbackSchema = z.object({

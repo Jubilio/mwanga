@@ -4,6 +4,7 @@ import { getSmsPermission, isSmsInboxSupported, listMoneySms } from '../services
 import { ensureSmsAccess } from '../services/smsAccess';
 import { useFinance } from './useFinance';
 import { parseMobileMoneySMS } from '../utils/smsParser';
+import { feeTransaction } from '../utils/fees';
 import { planTxunaSmsAction } from '../utils/txuna';
 import api from '../utils/api';
 import { SMS_INBOX_ENABLED, getAccountAccessTier } from '../config/features';
@@ -134,6 +135,11 @@ export function useSmsSync(showToast) {
                 // Already saved here; dispatching ADD_TRANSACTION would post it a second time.
                 await api.post('/transactions', txData);
                 parsedCount++;
+                // The fee goes in its own line, so the month shows what M-Pesa and the bank cost.
+                const feeTx = isIncome ? null : feeTransaction({ fee: result.fee, service: result.service, date: txData.date, accountId: txData.account_id, note: `${uniqueNote} | FEE` });
+                if (feeTx) {
+                  try { await api.post('/transactions', feeTx); } catch (err) { console.warn('Failed to record SMS fee:', err); }
+                }
                 // Only accounts named after the bank get the SMS balance, never a default account.
                 if (matchAccount) {
                   balanceImports.push({ accountId: matchAccount.id, balance: result.balanceAfter, date: txData.date, time: sms.date });
