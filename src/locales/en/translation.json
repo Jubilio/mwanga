@@ -38,7 +38,7 @@
     },
     "premium_cta": {
       "title": "GROWTH PLAN",
-      "desc": "Debts, wealth and monthly reports. About 13 MT a day.",
+      "desc": "Debts, wealth and monthly reports. About 5 MT a day.",
       "btn": "See plans"
     },
     "user": {
@@ -434,6 +434,13 @@
       "network": "No connection to the server",
       "retry": "Try again",
       "retrying": "Retrying…"
+    },
+    "fees": {
+      "title": "You paid {{amount}} in fees this month",
+      "detail_one": "{{count}} M-Pesa, e-Mola or bank fee, read from your SMS.",
+      "detail_other": "{{count}} M-Pesa, e-Mola or bank fees, read from your SMS.",
+      "see": "See",
+      "detail": "{{count}} M-Pesa, e-Mola or bank fees, read from your SMS."
     }
   },
   "transactions": {
@@ -618,7 +625,8 @@
       "savings": "Savings",
       "other": "Others",
       "xitique": "Xitique",
-      "habitacao": "Housing"
+      "habitacao": "Housing",
+      "fees": "Fees"
     },
     "toasts": {
       "csv_exported": "📥 CSV exported!",
@@ -1262,10 +1270,13 @@
     "includes": "What's included:",
     "payment": {
       "title": "Pay with M-Pesa or e-Mola",
-      "desc": "Choose a plan and send us a WhatsApp message. We confirm the payment and activate the plan on your account.",
+      "desc": "Choose a plan and pay with M-Pesa, e-Mola or card. Your plan is activated as soon as the payment is confirmed.",
       "whatsapp": "Questions before paying? Talk to us on WhatsApp",
       "message": "Hello! I want to activate the {{plan}} plan ({{cycle}}) on Mwanga. My account is {{email}}.",
-      "unavailable": "Payment is not available in this version yet. Please try again later."
+      "unavailable": "Payment is not available in this version yet. Please try again later.",
+      "opening": "Opening payment…",
+      "fallback": "M-Pesa payment is not active yet. We opened WhatsApp to activate your plan.",
+      "pending": "We have not received the payment confirmation yet. If you paid, your plan will be activated shortly."
     },
     "trust": {
       "security_title": "Protected data",
@@ -2835,8 +2846,8 @@
   },
   "landing": {
     "login": "Sign in",
-    "title": "Know where your money goes, in meticais.",
-    "subtitle": "Record expenses, manage the household budget and track your xitique, all in one place. Free to start.",
+    "title": "Open Mwanga and your month is already recorded.",
+    "subtitle": "Mwanga reads your M-Pesa, e-Mola and bank SMS, keeps the fees apart, and Binth tells you what to do before your next income. In meticais, free to start.",
     "cta": "Start free",
     "cta_note": "No card. Sign in with Google or email in under a minute.",
     "trust": {
@@ -2844,23 +2855,23 @@
       "security": "Encrypted connection",
       "whatsapp": "Talk to us on WhatsApp"
     },
-    "features_title": "What you can do on the free plan",
+    "features_title": "What Mwanga does for you",
     "features": [
       {
-        "title": "Expenses and budget",
-        "desc": "See on one screen how much came in, how much went out and which category went over the limit."
+        "title": "Reads your SMS",
+        "desc": "On Android, M-Pesa, e-Mola and bank messages come in on their own. On iPhone, just paste them."
       },
       {
-        "title": "Savings goals",
-        "desc": "Set a goal and track how much is left, month by month."
+        "title": "Binth, your advisor",
+        "desc": "Warns you when money will not last until payday and tells you what to adjust. On WhatsApp too."
       },
       {
-        "title": "Xitique",
-        "desc": "Record contributions and know when it is your turn to receive."
+        "title": "What fees cost you",
+        "desc": "Every withdrawal or transfer fee is kept apart, so you see what it costs you each month."
       },
       {
-        "title": "Housing and rent",
-        "desc": "Keep track of rent and the household's fixed commitments."
+        "title": "Xitique, goals and Txuna",
+        "desc": "Track your xitique, savings goals and Txuna loans in one place."
       }
     ],
     "steps_title": "Get started in three steps",

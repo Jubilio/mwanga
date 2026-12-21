@@ -40,7 +40,7 @@ const MOUNTS = {
   'credit.routes.js': '/api/credit', 'email.routes.js': '/api/email', 'feedback.routes.js': '/api/feedback',
   'files.routes.js': '/api/files', 'finance.routes.js': '/api', 'invite.routes.js': '/api/households',
   'kyc.routes.js': '/api/kyc', 'notification.routes.js': '/api/notifications', 'smsRoutes.js': '/api/sms',
-  'vsla.routes.js': '/api/vsla', 'webauthn.routes.js': '/api/auth/webauthn', 'whatsapp.routes.js': '/api/whatsapp',
+  'vsla.routes.js': '/api/vsla', 'webauthn.routes.js': '/api/auth/webauthn', 'whatsapp.routes.js': '/api/whatsapp', 'payments.routes.js': '/api/payments',
 };
 
 test('every route except the public list refuses a request without a session', async () => {

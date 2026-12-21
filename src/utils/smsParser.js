@@ -92,7 +92,23 @@ function parseRealFormats(text) {
   return null;
 }
 
+// "Taxa: 3.00MT", "Taxa de transferencia: 5.00MT", "A taxa foi de 1.00 MT"
+const FEE = /\btaxa\b[^\d\n]{0,30}?([\d][\d.,]*)\s*(?:MT|MZN)/i;
+
+/** The fee the wallet or bank charged, as written in the SMS; null when there is none. */
+export function parseFee(text) {
+  const m = String(text || '').match(FEE);
+  if (!m) return null;
+  const fee = parseAmount(m[1]);
+  return Number.isFinite(fee) && fee > 0 ? fee : null;
+}
+
 export function parseMobileMoneySMS(text) {
+  const result = parseTransaction(text);
+  return result ? { ...result, fee: parseFee(text) } : null;
+}
+
+function parseTransaction(text) {
   if (!text) return null;
 
   const bci = parseBciCardPurchase(text);

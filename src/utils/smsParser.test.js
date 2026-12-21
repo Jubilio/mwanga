@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAmount, parseMobileMoneySMS } from './smsParser';
+import { parseAmount, parseMobileMoneySMS, parseFee } from './smsParser';
 
 const BCI_CARD_SMS = 'Caro Cliente, registamos uma compra de 1.585,00 MZN a 30/10/2026 19:29 na(o) CAPUCCINO com cartao ***5710. Se nao reconhece, ligue gratis 800224224/(+258)21224224.';
 
@@ -44,5 +44,24 @@ describe('parseAmount', () => {
     expect(parseAmount('1.585,00')).toBe(1585);
     expect(parseAmount('1,500.00')).toBe(1500);
     expect(parseAmount('200')).toBe(200);
+  });
+});
+
+describe('parseFee', () => {
+  it('reads the fee the wallet charged', () => {
+    expect(parseFee('Efetuou um levantamento de 100.00MT no Agente ID 448365. Taxa: 3.00MT. Novo saldo: 2,163.16MT.')).toBe(3);
+    expect(parseFee('Transferiste 500.00MT para 84xxxxxxx. Taxa de transferencia: 5.00MT.')).toBe(5);
+    expect(parseFee('A taxa foi de 1,50 MT.')).toBe(1.5);
+  });
+
+  it('returns null when the SMS has no fee', () => {
+    expect(parseFee('Recebeu 500.00MT de 84xxxxxxx. Saldo actual: 900.00MT')).toBeNull();
+    expect(parseFee('')).toBeNull();
+  });
+
+  it('is part of the parsed transaction', () => {
+    const r = parseMobileMoneySMS('ID Trans: CO261102.1209.T42855. Efetuou um levantamento de 100.00MT no Agente ID 448365, ANIJA AMIMO  as 12:09:38 02/11/2026. Taxa: 3.00MT. Novo saldo: 2,163.16MT.');
+    expect(r.amount).toBe(100);
+    expect(r.fee).toBe(3);
   });
 });

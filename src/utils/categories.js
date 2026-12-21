@@ -46,5 +46,6 @@ export const MAIN_CATEGORIES = [
   'savings',
   'xitique',
   'habitacao',
+  'fees',
   'other'
 ];

@@ -12,6 +12,7 @@ import { useFinance } from '../hooks/useFinance';
 import { useCategorySuggester } from '../hooks/useCategorySuggester';
 import { getSmsQuota } from '../utils/smsQuota';
 import { TXUNA_TERMS, planTxunaSmsAction } from '../utils/txuna';
+import { FEE_CATEGORY, feeTransaction } from '../utils/fees';
 
 const SAMPLE_SMS = [
   'A conta 406659018 foi debitada no valor de 20.00 MZN as 23:17 do dia 24/02/26. Millennium bim',
@@ -71,6 +72,13 @@ const INCOME_TYPES = ['credit', 'deposit', 'deposito', 'transfer_in'];
 
 function inferTransactionType(result) {
   return INCOME_TYPES.includes(result.transaction_type) ? 'receita' : 'despesa';
+}
+
+// The fee recorded as its own expense next to this movement (0 when there is none).
+function separateFee(result) {
+  if (!result || inferTransactionType(result) !== 'despesa' || result.transaction_type === 'fee') return 0;
+  const fee = Number(result.fee_amount);
+  return Number.isFinite(fee) && fee > 0 ? fee : 0;
 }
 
 // Fallback when the household's history has nothing confident to say.
@@ -380,18 +388,23 @@ export default function SmsImport() {
         type: txType,
         amount,
         description: buildDescription(result),
-        category: suggestion?.category || inferCategory(result),
+        category: result.transaction_type === 'fee' ? FEE_CATEGORY : (suggestion?.category || inferCategory(result)),
         note: buildNote(result, smsText, t),
       };
       if (accountId) payload.account_id = Number(accountId);
 
       await api.post('/transactions', payload);
       setSavedHere((count) => count + 1);
+      // The fee goes in its own line, so the month shows what M-Pesa and the bank cost.
+      const feeTx = feeTransaction({ fee: separateFee(result), service: result.bank_name, date: payload.date, accountId: payload.account_id, note: payload.note });
+      if (feeTx) {
+        try { await api.post('/transactions', feeTx); } catch (error) { console.warn('Fee not recorded:', error); }
+      }
 
       const smsBalance = toBalance(result.balance_after);
       if (syncBalance && accountId && smsBalance !== null) {
         try {
-          // The server records any remaining difference (e.g. the fee) as a balance adjustment.
+          // The fee is already its own expense; the server records any remaining difference as a balance adjustment.
           await api.put(`/accounts/${accountId}/balance`, { current_balance: smsBalance });
           showToast(uiFill('Transação registada e saldo da conta acertado para {{p0}}.', { p0: formatMzn(smsBalance, result.currency || 'MZN') }), 'success');
         } catch (error) {
@@ -420,7 +433,7 @@ export default function SmsImport() {
   const resultAmount = result ? toAmount(result.amount) : NaN;
   const balancePreview = selectedAccount && smsBalanceValue !== null && Number.isFinite(resultAmount)
     ? (() => {
-      const signed = inferTransactionType(result) === 'receita' ? resultAmount : -resultAmount;
+      const signed = inferTransactionType(result) === 'receita' ? resultAmount : -(resultAmount + separateFee(result));
       const expected = Number(selectedAccount.current_balance || 0) + signed;
       return { name: selectedAccount.name, smsBalance: smsBalanceValue, expected, difference: smsBalanceValue - expected };
     })()

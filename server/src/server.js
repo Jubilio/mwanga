@@ -9,6 +9,7 @@ const { checkRedis } = require('./config/redis');
 const logger = require('./utils/logger');
 const { startNotificationEventEngine } = require('./services/notificationEventEngine.service');
 const { startNotificationScheduler } = require('./services/notificationScheduler.service');
+const { startSubscriptionExpiryJob } = require('./services/payment.service');
 const { startAdvisorScheduler } = require('./services/advisor/advisorSweep');
 const { resumePendingCampaigns } = require('./services/emailCampaign.service');
 const { initAuthSchema } = require('./services/auth.service');
@@ -79,6 +80,7 @@ async function startServer() {
 
     startNotificationEventEngine();
     startNotificationScheduler();
+    startSubscriptionExpiryJob();
     startAdvisorScheduler();
     // Campanhas de email interrompidas por um reinício continuam de onde pararam.
     setTimeout(resumePendingCampaigns, 10_000);

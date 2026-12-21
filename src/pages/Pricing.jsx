@@ -6,6 +6,7 @@ import { Check, Star, Zap, Crown, Globe, Shield, Rocket, ArrowRight, MessageCirc
 import { useFinance } from '../hooks/useFinance';
 import { PLAN_PRICES } from '../config/features';
 import { getSupportWhatsAppUrl } from '../utils/support';
+import { startCheckout } from '../services/payments.service';
 
 const DAYS_PER_MONTH = 30;
 
@@ -15,6 +16,7 @@ export default function Pricing() {
   const { state } = useFinance();
   const { showToast } = useOutletContext?.() || { showToast: console.log };
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' or 'annual'
+  const [checkoutPlan, setCheckoutPlan] = useState(null);
 
   if (state.user?.role === 'admin') {
     return (
@@ -70,18 +72,27 @@ export default function Pricing() {
     }
   ];
 
-  const handleChoosePlan = (plan) => {
-    if (!plan.premium || plan.id === currentTier) return;
-    const url = getSupportWhatsAppUrl(t('pricing.payment.message', {
-      plan: plan.name,
-      cycle: t(`pricing.billing.${billingCycle}`),
-      email: state.user?.email || ''
-    }));
-    if (!url) {
-      showToast(t('pricing.payment.unavailable'));
-      return;
+  // Paga com M-Pesa, e-Mola ou cartão pela PaySuite. Se o pagamento não estiver configurado,
+  // cai para o WhatsApp com a mensagem já escrita, para ninguém ficar sem forma de pagar.
+  const handleChoosePlan = async (plan) => {
+    if (!plan.premium || plan.id === currentTier || checkoutPlan) return;
+    setCheckoutPlan(plan.id);
+    try {
+      await startCheckout(plan.id, billingCycle);
+    } catch {
+      setCheckoutPlan(null);
+      const url = getSupportWhatsAppUrl(t('pricing.payment.message', {
+        plan: plan.name,
+        cycle: t(`pricing.billing.${billingCycle}`),
+        email: state.user?.email || ''
+      }));
+      if (url) {
+        showToast(t('pricing.payment.fallback'));
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        showToast(t('pricing.payment.unavailable'));
+      }
     }
-    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -266,7 +277,8 @@ export default function Pricing() {
             <button
               type="button"
               onClick={() => handleChoosePlan(plan)}
-              disabled={isCurrent || !plan.premium}
+              disabled={isCurrent || !plan.premium || Boolean(checkoutPlan)}
+              aria-busy={checkoutPlan === plan.id}
               className={plan.premium && !isCurrent ? (plan.popular ? 'btn btn-primary' : 'btn btn-secondary') : 'btn btn-ghost'}
               style={{ 
               width: '100%', 
@@ -276,7 +288,7 @@ export default function Pricing() {
               cursor: isCurrent || !plan.premium ? 'default' : 'pointer',
               color: plan.dark ? (plan.popular ? 'var(--color-dark)' : 'var(--color-gold-light)') : undefined
             }}>
-              {isCurrent ? t('pricing.current') : plan.buttonText} {plan.premium && !isCurrent && <ArrowRight size={18} />}
+              {isCurrent ? t('pricing.current') : checkoutPlan === plan.id ? t('pricing.payment.opening') : plan.buttonText} {plan.premium && !isCurrent && <ArrowRight size={18} />}
             </button>
           </div>
           );

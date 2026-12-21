@@ -45,8 +45,8 @@ export const SMS_FREE_MONTHLY_LIMIT = 30;
 
 /** Monthly prices in MZN, per billing cycle. */
 export const PLAN_PRICES = {
-    growth: { monthly: 399, annual: 320 },
-    pro: { monthly: 999, annual: 800 }
+    growth: { monthly: 149, annual: 119 },
+    pro: { monthly: 349, annual: 279 }
 };
 
 /** Free trial of the paid plan, offered once an account has been in use for a while. */

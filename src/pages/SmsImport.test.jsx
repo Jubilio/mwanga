@@ -96,14 +96,17 @@ it('sets the mobile wallet balance to the balance in the SMS', async () => {
   await analyse('Novo saldo: 2,163.16MT', MPESA_AGENT);
   const checkbox = host.querySelector('#sms-import-sync-balance');
   expect(checkbox.checked).toBe(true);
-  // 2266.16 - 100 = 2166.16 in Mwanga; the SMS says 2163.16, so 3.00 (the fee) is the adjustment.
-  expect(host.textContent).toContain('3.00 MZN');
+  // 2266.16 - 100 - 3.00 (the fee) = 2163.16, exactly what the SMS says: no adjustment left.
+  expect(host.textContent).toContain('Bate certo com o saldo no Mwanga');
 
   api.post.mockResolvedValueOnce({ data: { id: 100 } });
+  api.post.mockResolvedValueOnce({ data: { id: 101 } });
   api.put.mockResolvedValueOnce({ data: {} });
   await act(async () => button('Confirm and Log to Account').click());
 
   expect(api.post.mock.calls[1][1]).toMatchObject({ account_id: 9, amount: 100, type: 'despesa' });
+  // The fee is its own expense, so the month shows what M-Pesa cost.
+  expect(api.post.mock.calls[2][1]).toMatchObject({ account_id: 9, amount: 3, type: 'despesa', category: 'fees' });
   expect(api.put).toHaveBeenCalledWith('/accounts/9/balance', { current_balance: 2163.16 });
 });
 

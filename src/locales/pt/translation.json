@@ -38,7 +38,7 @@
     },
     "premium_cta": {
       "title": "PLANO CRESCIMENTO",
-      "desc": "Dívidas, património e relatórios do mês. Cerca de 13 MT por dia.",
+      "desc": "Dívidas, património e relatórios do mês. Cerca de 5 MT por dia.",
       "btn": "Ver planos"
     },
     "user": {
@@ -434,6 +434,13 @@
       "network": "Sem ligação ao servidor",
       "retry": "Tentar novamente",
       "retrying": "A tentar…"
+    },
+    "fees": {
+      "title": "Este mês pagou {{amount}} em taxas",
+      "detail_one": "{{count}} taxa do M-Pesa, e-Mola ou banco, lida nas SMS.",
+      "detail_other": "{{count}} taxas do M-Pesa, e-Mola ou banco, lidas nas SMS.",
+      "see": "Ver",
+      "detail": "{{count}} taxas do M-Pesa, e-Mola ou banco, lidas nas SMS."
     }
   },
   "transactions": {
@@ -618,7 +625,8 @@
       "savings": "Poupança",
       "other": "Outros",
       "xitique": "Xitique",
-      "habitacao": "Habitação"
+      "habitacao": "Habitação",
+      "fees": "Taxas"
     },
     "toasts": {
       "csv_exported": "📥 CSV exportado!",
@@ -1262,10 +1270,13 @@
     "includes": "O que inclui:",
     "payment": {
       "title": "Pague com M-Pesa ou e-Mola",
-      "desc": "Escolha o plano e envie-nos uma mensagem no WhatsApp. Confirmamos o pagamento e activamos o plano na sua conta.",
+      "desc": "Escolha o plano e pague com M-Pesa, e-Mola ou cartão. O plano fica activo assim que o pagamento é confirmado.",
       "whatsapp": "Dúvidas antes de pagar? Fale connosco no WhatsApp",
       "message": "Olá! Quero activar o plano {{plan}} ({{cycle}}) no Mwanga. A minha conta é {{email}}.",
-      "unavailable": "O pagamento ainda não está disponível nesta versão. Tente mais tarde."
+      "unavailable": "O pagamento ainda não está disponível nesta versão. Tente mais tarde.",
+      "opening": "A abrir o pagamento…",
+      "fallback": "O pagamento por M-Pesa ainda não está activo. Abrimos o WhatsApp para activar o plano.",
+      "pending": "Ainda não recebemos a confirmação do pagamento. Se pagou, o plano será activado em breve."
     },
     "trust": {
       "security_title": "Dados protegidos",
@@ -2835,8 +2846,8 @@
   },
   "landing": {
     "login": "Entrar",
-    "title": "Sabe para onde vai o teu dinheiro, em meticais.",
-    "subtitle": "Regista despesas, controla o orçamento da casa e acompanha o teu xitique, tudo num só lugar. Grátis para começar.",
+    "title": "Abre o Mwanga e o mês já está registado.",
+    "subtitle": "O Mwanga lê as SMS do M-Pesa, do e-Mola e do banco, separa as taxas e a Binth diz-te o que fazer antes da próxima entrada. Em meticais, grátis para começar.",
     "cta": "Começar grátis",
     "cta_note": "Sem cartão. Entra com Google ou email em menos de um minuto.",
     "trust": {
@@ -2844,23 +2855,23 @@
       "security": "Ligação encriptada",
       "whatsapp": "Fala connosco no WhatsApp"
     },
-    "features_title": "O que podes fazer no plano grátis",
+    "features_title": "O que o Mwanga faz por ti",
     "features": [
       {
-        "title": "Despesas e orçamento",
-        "desc": "Vê num só ecrã quanto entrou, quanto saiu e que categoria passou do limite."
+        "title": "Lê as tuas SMS",
+        "desc": "No Android, as mensagens do M-Pesa, do e-Mola e do banco entram sozinhas. No iPhone, basta colá-las."
       },
       {
-        "title": "Metas de poupança",
-        "desc": "Define um objectivo e acompanha quanto falta, mês a mês."
+        "title": "Binth, a tua conselheira",
+        "desc": "Avisa se o dinheiro não chega até ao próximo salário e diz-te o que ajustar. Também no WhatsApp."
       },
       {
-        "title": "Xitique",
-        "desc": "Regista contribuições e sabe quando é a tua vez de receber."
+        "title": "Quanto perdes em taxas",
+        "desc": "Cada taxa de levantamento ou transferência fica à parte, para veres quanto te custa por mês."
       },
       {
-        "title": "Habitação e rendas",
-        "desc": "Acompanha a renda e os compromissos fixos da casa."
+        "title": "Xitique, metas e Txuna",
+        "desc": "Acompanha o teu xitique, as metas de poupança e os empréstimos Txuna num só lugar."
       }
     ],
     "steps_title": "Começa em três passos",
