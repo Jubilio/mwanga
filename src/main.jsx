@@ -11,6 +11,7 @@ import { Capacitor } from '@capacitor/core'
 import { loadToken } from './utils/authToken'
 import { scheduleSplashFallback } from './utils/splash'
 import { MotionConfig } from 'framer-motion'
+import { applySeasonalIcons } from './utils/seasonalIcon'
 
 // ── Sentry: Monitorização de erros em tempo real ───────────────────────────
 // Activo apenas em produção para evitar ruído em desenvolvimento.
@@ -42,6 +43,9 @@ if (!Capacitor.isNativePlatform()) {
   // Remove a worker left by earlier builds that still registered one.
   navigator.serviceWorker?.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {})
 }
+
+// Favicon com gorro do Pai Natal de 1 de dezembro a 1 de janeiro.
+applySeasonalIcons()
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 

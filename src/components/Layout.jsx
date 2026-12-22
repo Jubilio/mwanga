@@ -26,6 +26,7 @@ import { onSharedText } from '../services/moneySms';
 import { onLauncherShortcut } from '../services/voiceInput';
 import { getToken } from '../utils/authToken';
 import { BOTTOM_ITEMS, pageTitleKey } from '../config/navigation';
+import { faviconHref } from '../utils/seasonalIcon';
 
   // Dynamic items will be generated inside the component using t()
 
@@ -273,7 +274,7 @@ export default function Layout() {
         // Restore normal favicon
         const favicon = document.getElementById('favicon');
         if (favicon) {
-          favicon.setAttribute('href', '/favicon-v4.png');
+          favicon.setAttribute('href', faviconHref());
         }
       }
     };
