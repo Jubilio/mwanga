@@ -46,7 +46,7 @@ beforeEach(async () => {
     </FinanceContext.Provider>,
   ));
 });
-afterEach(async () => { await act(async () => root.unmount()); host.remove(); await i18n.changeLanguage('pt'); });
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); state.transacoes = []; await i18n.changeLanguage('pt'); });
 
 const button = (text) => [...host.querySelectorAll('button')].find((el) => el.textContent.trim().includes(text));
 
@@ -104,7 +104,8 @@ it('sets the mobile wallet balance to the balance in the SMS', async () => {
   api.put.mockResolvedValueOnce({ data: {} });
   await act(async () => button('Confirm and Log to Account').click());
 
-  expect(api.post.mock.calls[1][1]).toMatchObject({ account_id: 9, amount: 100, type: 'despesa' });
+  // A cash withdrawal moves money to cash: it is not counted as spending.
+  expect(api.post.mock.calls[1][1]).toMatchObject({ account_id: 9, amount: 100, type: 'levantamento', category: 'other' });
   // The fee is its own expense, so the month shows what M-Pesa cost.
   expect(api.post.mock.calls[2][1]).toMatchObject({ account_id: 9, amount: 3, type: 'despesa', category: 'fees' });
   expect(api.put).toHaveBeenCalledWith('/accounts/9/balance', { current_balance: 2163.16 });
@@ -123,4 +124,41 @@ it('does not suggest a balance from an SMS older than the account movements', ()
   expect(shouldSyncBalance(MPESA_AGENT, '9', newer)).toBe(false);
   expect(shouldSyncBalance(MPESA_AGENT, '9', [{ account_id: 9, data: '2026-11-01' }])).toBe(true);
   expect(shouldSyncBalance({ ...MPESA_AGENT, balance_after: null }, '9', [])).toBe(false);
+});
+
+it('writes the SMS fingerprint in the note so the Android sync skips it', async () => {
+  await analyse();
+  api.post.mockResolvedValueOnce({ data: { id: 99 } });
+  await act(async () => button('Confirm and Log to Account').click());
+  expect(api.post.mock.calls[1][1].note).toMatch(/SMSID:[0-9a-f]{16} \| SMS: /);
+});
+
+it('warns and does not save an SMS the Android sync already imported', async () => {
+  // Saved by the sync: same transaction code, no SMS text in the note.
+  state.transacoes = [{ id: 5, data: '2026-11-02', desc: 'Levantamento no agente 448365 (CO261102.1209.T42855)', nota: 'SMS_REF:77 | TX:CO261102.1209.T42855' }];
+  await act(async () => root.render(
+    <FinanceContext.Provider value={{ state: { ...state }, dispatch: vi.fn(), reloadData }}>
+      <MemoryRouter>
+        <Routes>
+          <Route element={<Outlet context={{ showToast }} />}>
+            <Route path="/" element={<SmsImport />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </FinanceContext.Provider>,
+  ));
+  await analyse('ID Trans: CO261102.1209.T42855. Efetuou um levantamento de 100.00MT no Agente ID 448365', MPESA_AGENT);
+
+  expect(host.textContent).toContain('Esta mensagem já está registada');
+  const confirm = button('Confirm and Log to Account');
+  expect(confirm.disabled).toBe(true);
+
+  // Saving it again is still possible, on purpose.
+  const again = [...host.querySelectorAll('input[type="checkbox"]')].find((el) => el.closest('label')?.textContent.includes('Registar outra vez'));
+  await act(async () => again.click());
+  expect(confirm.disabled).toBe(false);
+  api.post.mockResolvedValueOnce({ data: { id: 100 } });
+  api.post.mockResolvedValueOnce({ data: { id: 101 } });
+  await act(async () => confirm.click());
+  expect(api.post.mock.calls[1][0]).toBe('/transactions');
 });

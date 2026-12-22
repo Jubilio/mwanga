@@ -480,7 +480,8 @@
       "receita": "💰 Receita",
       "despesa": "💸 Despesa",
       "renda": "🏠 Renda da Casa",
-      "poupanca": "🏦 Poupança"
+      "poupanca": "🏦 Poupança",
+      "levantamento": "💵 Levantamento"
     },
     "toast_updated": "Transação atualizada com sucesso!"
   },

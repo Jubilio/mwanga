@@ -10,6 +10,7 @@ import api from '../utils/api';
 import { SMS_INBOX_ENABLED, getAccountAccessTier } from '../config/features';
 import { getSmsQuota } from '../utils/smsQuota';
 import { planBalanceSyncs } from '../utils/smsBalance';
+import { findSmsDuplicate, smsMarker } from '../utils/smsDedupe';
 import i18n from '../i18n';
 import { useCategorySuggester } from './useCategorySuggester';
 
@@ -57,6 +58,8 @@ export function useSmsSync(showToast) {
       // Working copy, so two Txuna SMS in the same sync see each other.
       const txunaDebts = (dividas || []).map(d => ({ ...d }));
       let txunaCount = 0;
+      // Saved in this sync, so the same SMS twice in the inbox is only imported once.
+      const savedThisSync = [];
 
       for (const sms of filteredList) {
         if (parsedCount >= quota.remaining) {
@@ -109,23 +112,26 @@ export function useSmsSync(showToast) {
              accountId = isIncome ? settings?.default_income_account_id : settings?.default_expense_account_id;
            }
 
-           const uniqueNote = `SMS_REF:${sms.id || sms.date} | TX:${result.transaction_id || 'N/A'}`;
-           
-           // Avoid Duplicates by checking note or transaction ID
-           const exists = transacoes?.some(t => 
-              (t.note && t.note.includes(`SMS_REF:${sms.id}`)) || 
-              (result.transaction_id && t.note && t.note.includes(`TX:${result.transaction_id}`)) ||
-              (result.transaction_id && t.description && t.description.includes(result.transaction_id))
-           );
+           const marker = smsMarker(sms.body);
+           const uniqueNote = [`SMS_REF:${sms.id || sms.date}`, `TX:${result.transaction_id || 'N/A'}`, marker].filter(Boolean).join(' | ');
+
+           // Also recognises what the SMS import page saved (same fingerprint, code or text).
+           const exists = findSmsDuplicate(transacoes, { text: sms.body, transactionId: result.transaction_id })
+             || findSmsDuplicate(savedThisSync, { text: sms.body, transactionId: result.transaction_id })
+             || transacoes?.some(t => sms.id && String(t.nota ?? t.note ?? '').includes(`SMS_REF:${sms.id} `));
 
            if (!exists) {
               const isIncome = ['receita', 'poupanca', 'transfer_in', 'deposit'].includes(result.type);
-              
+              // A cash withdrawal moves money to cash; it is not spending.
+              const txType = result.type === 'levantamento' ? 'levantamento' : (isIncome ? 'receita' : 'despesa');
+
               const txData = {
                 date: new Date(sms.date).toISOString().split('T')[0],
-                type: isIncome ? 'receita' : 'despesa',
+                type: txType,
                 amount: result.amount,
-                category: suggestCategory(result.description, isIncome ? 'receita' : 'despesa')?.category || result.category || ui("Outros"),
+                category: txType === 'levantamento'
+                  ? 'other'
+                  : (suggestCategory(result.description, txType)?.category || result.category || ui("Outros")),
                 description: `${result.description || 'Auto-Sync SMS'} ${result.transaction_id ? `(${result.transaction_id})` : ''}`,
                 note: uniqueNote,
                 account_id: accountId ? Number(accountId) : null
@@ -134,6 +140,7 @@ export function useSmsSync(showToast) {
               try {
                 // Already saved here; dispatching ADD_TRANSACTION would post it a second time.
                 await api.post('/transactions', txData);
+                savedThisSync.push({ note: txData.note, description: txData.description });
                 parsedCount++;
                 // The fee goes in its own line, so the month shows what M-Pesa and the bank cost.
                 const feeTx = isIncome ? null : feeTransaction({ fee: result.fee, service: result.service, date: txData.date, accountId: txData.account_id, note: `${uniqueNote} | FEE` });
