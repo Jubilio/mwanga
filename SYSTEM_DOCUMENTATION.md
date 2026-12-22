@@ -402,6 +402,7 @@ DATABASE_URL=postgresql://...          # Supabase PostgreSQL
 TURSO_DATABASE_URL=libsql://...        # Turso (alternativa)
 JWT_SECRET=...                         # Chave de assinatura JWT
 ANTHROPIC_API_KEY=...                  # Claude (SMS Parser LLM fallback)
+SMS_PARSER_MODEL=claude-opus-5-6       # Optional: model for the SMS fallback (e.g. claude-haiku-5-5 is cheaper)
 GOOGLE_CLIENT_ID=...                   # Google OAuth2
 REDIS_URL=https://...upstash.io        # Cache Upstash
 FIREBASE_SERVICE_ACCOUNT=...           # FCM (push nativo Android), JSON numa linha

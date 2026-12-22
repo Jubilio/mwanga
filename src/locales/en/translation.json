@@ -480,7 +480,8 @@
       "receita": "💰 Income",
       "despesa": "💸 Expense",
       "renda": "🏠 House Rent",
-      "poupanca": "🏦 Savings"
+      "poupanca": "🏦 Savings",
+      "levantamento": "💵 Cash withdrawal"
     },
     "toast_updated": "Transaction updated successfully!"
   },

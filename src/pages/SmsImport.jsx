@@ -13,6 +13,7 @@ import { useCategorySuggester } from '../hooks/useCategorySuggester';
 import { getSmsQuota } from '../utils/smsQuota';
 import { TXUNA_TERMS, planTxunaSmsAction } from '../utils/txuna';
 import { FEE_CATEGORY, feeTransaction } from '../utils/fees';
+import { findSmsDuplicate, smsMarker } from '../utils/smsDedupe';
 
 const SAMPLE_SMS = [
   'A conta 406659018 foi debitada no valor de 20.00 MZN as 23:17 do dia 24/02/26. Millennium bim',
@@ -69,14 +70,17 @@ function DataRow({ label, value, accentClass }) {
 }
 
 const INCOME_TYPES = ['credit', 'deposit', 'deposito', 'transfer_in'];
+// Cash taken out at an agent or ATM: the money moves to cash, it is not spent yet.
+const WITHDRAWAL_TYPES = ['levantamento', 'withdrawal'];
 
-function inferTransactionType(result) {
-  return INCOME_TYPES.includes(result.transaction_type) ? 'receita' : 'despesa';
+export function inferTransactionType(result) {
+  if (WITHDRAWAL_TYPES.includes(result?.transaction_type)) return 'levantamento';
+  return INCOME_TYPES.includes(result?.transaction_type) ? 'receita' : 'despesa';
 }
 
 // The fee recorded as its own expense next to this movement (0 when there is none).
 function separateFee(result) {
-  if (!result || inferTransactionType(result) !== 'despesa' || result.transaction_type === 'fee') return 0;
+  if (!result || inferTransactionType(result) === 'receita' || result.transaction_type === 'fee') return 0;
   const fee = Number(result.fee_amount);
   return Number.isFinite(fee) && fee > 0 ? fee : 0;
 }
@@ -182,6 +186,8 @@ function buildNote(result, rawText, t) {
     result.balance_after !== null && result.balance_after !== undefined ? `${t('sms_import.result.labels.balance_after')}: ${result.balance_after} ${result.currency || 'MZN'}` : null,
     result.fee_amount ? `${t('sms_import.result.labels.fee')}: ${result.fee_amount} ${result.currency || 'MZN'}` : null,
     `${t('sms_import.result.confidence_label')}: ${Math.round((result.confidence_score || 0) * 100)}%`,
+    // Lets the Android inbox sync recognise this SMS and not import it again.
+    smsMarker(rawText),
     `SMS: ${rawText}`,
   ].filter(Boolean);
 
@@ -211,6 +217,14 @@ export default function SmsImport() {
   const [syncBalance, setSyncBalance] = useState(false);
   // Saves from this page are not pushed into the store, so count them here too.
   const [savedHere, setSavedHere] = useState(0);
+  // The same SMS already saved (here or by the Android sync); saving again needs a tick.
+  const [allowDuplicate, setAllowDuplicate] = useState(false);
+  const duplicate = useMemo(
+    () => (result && result.is_financial !== false
+      ? findSmsDuplicate(state.transacoes, { text: smsText, transactionId: result.transaction_id })
+      : null),
+    [result, smsText, state.transacoes],
+  );
   const quota = getSmsQuota(getAccountAccessTier(state), state.transacoes, new Date(), savedHere);
   const quotaReached = quota.limited && quota.remaining <= 0;
   const canReadInbox = SMS_INBOX_ENABLED && Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -264,6 +278,7 @@ export default function SmsImport() {
       setResult(parsedData);
       setTxunaDays(null);
       setSaveError('');
+      setAllowDuplicate(false);
       const pickedAccount = parsedData ? String(pickAccountId(parsedData, state.contas, state.settings) ?? '') : '';
       setAccountId(pickedAccount);
       setSyncBalance(shouldSyncBalance(parsedData, pickedAccount, state.transacoes));
@@ -379,10 +394,15 @@ export default function SmsImport() {
       return;
     }
 
+    if (duplicate && !allowDuplicate) {
+      setSaveError(ui('Esta mensagem já está registada. Marca a opção abaixo se queres mesmo registá-la outra vez.'));
+      return;
+    }
+
     setSaving(true);
     try {
       const txType = inferTransactionType(result);
-      const suggestion = suggestCategory(categoryText(result), txType);
+      const suggestion = txType === 'levantamento' ? null : suggestCategory(categoryText(result), txType);
       const payload = {
         date: toIsoDate(result.transaction_datetime),
         type: txType,
@@ -681,6 +701,18 @@ export default function SmsImport() {
                         )}
                       </div>
                     )}
+                    {duplicate && !txunaPlan && (
+                      <div className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-xs text-gold leading-5 space-y-2">
+                        <p className="flex items-start gap-2">
+                          <AlertCircle size={16} className="shrink-0 mt-1" />
+                          <span>{uiFill('Esta mensagem já está registada: {{p0}} ({{p1}}).', { p0: duplicate.desc || duplicate.description || ui('Movimento'), p1: duplicate.data || duplicate.date || '' })}</span>
+                        </p>
+                        <label className="flex items-center gap-2 min-h-[44px] cursor-pointer">
+                          <input type="checkbox" checked={allowDuplicate} onChange={(e) => setAllowDuplicate(e.target.checked)} />
+                          <span>{ui('Registar outra vez mesmo assim')}</span>
+                        </label>
+                      </div>
+                    )}
                     {saveError && (
                       <div role="alert" className="flex items-start gap-2 rounded-xl border border-coral/40 bg-coral/10 p-3 text-xs text-coral leading-5">
                         <AlertCircle size={16} className="shrink-0 mt-1" />
@@ -690,7 +722,7 @@ export default function SmsImport() {
                     <button
                       type="button"
                       onClick={saveTransaction}
-                      disabled={saving || quotaReached}
+                      disabled={saving || quotaReached || (Boolean(duplicate) && !allowDuplicate && !txunaPlan)}
                       className="w-full py-3 bg-aurora/20 hover:bg-aurora/30 text-aurora border border-aurora/40 rounded-xl font-bold transition-all shadow-[0_0_15px_rgba(46,204,113,0.1)] hover:shadow-[0_0_20px_rgba(46,204,113,0.2)] disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                       {saving ? <RefreshCw size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}

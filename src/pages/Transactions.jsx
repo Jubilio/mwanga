@@ -49,6 +49,8 @@ export default function Transactions() {
     { value: 'despesa', label: t('transactions.types.despesa') },
     { value: 'renda', label: t('transactions.types.renda') },
     { value: 'poupanca', label: t('transactions.types.poupanca') },
+    // Imported from agent/ATM SMS: money moved to cash, not counted as spending.
+    { value: 'levantamento', label: t('transactions.types.levantamento') },
   ];
 
   const today = new Date().toISOString().split('T')[0];

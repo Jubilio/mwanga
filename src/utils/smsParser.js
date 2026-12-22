@@ -1,4 +1,8 @@
 /**
+ * Cash withdrawals (agent, ATM) come back with type 'levantamento': the money moves
+ * from the wallet or bank account to cash, so it is not an expense. What is bought
+ * with that cash is recorded separately.
+ *
  * Utilitário para processar SMS de serviços Mobile Money (M-Pesa, e-Mola, mKesh)
  * e alertas de cartão BCI.
  * Extrai: Valor, Tipo, Data, Entidade e Saldo Final.
@@ -48,7 +52,7 @@ const REAL_FORMATS = [
   {
     // "ID Trans: CO261102.1209.T42855. Efetuou um levantamento de 100.00MT no Agente ID 448365, ANIJA AMIMO as 12:09:38 02/11/2026. Taxa: 3.00MT. Novo saldo: 2,163.16MT."
     re: /ID Trans:\s*(\S+?)\.\s.*?levantamento de\s+([\d.,]+)\s*MT no Agente(?: ID)?\s+([^,]+?)(?:,\s*([^.]+?))?\s+as\s+[\d:]+\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i,
-    build: (m) => ({ service: null, type: 'despesa', amount: m[2], entity: `Levantamento no agente ${m[3]}${m[4] ? ` (${m[4].trim()})` : ''}`, day: m[5], month: m[6], year: m[7], transaction_id: m[1] }),
+    build: (m) => ({ service: null, type: 'levantamento', amount: m[2], entity: `Levantamento no agente ${m[3]}${m[4] ? ` (${m[4].trim()})` : ''}`, day: m[5], month: m[6], year: m[7], transaction_id: m[1] }),
   },
   {
     // "A conta 406659018 foi debitada no valor de 1000.00 MZN as 19:00 do dia 31/10/26. ... Millennium bim"
@@ -58,7 +62,7 @@ const REAL_FORMATS = [
   {
     // BCI: "registamos um levantamento de 3.000,00 MZN a 29/10/2026 14:51 no ATM com cartao ***5710"
     re: /levantamento de\s+([\d.,]+)\s*(?:MZN|MT)\s+a\s+(\d{2})\/(\d{2})\/(\d{4})\s+\d{2}:\d{2}\s+n[oa]\s+(.+?)\s+com\s+cart[aã]o/i,
-    build: (m) => ({ service: 'BCI', type: 'despesa', amount: m[1], entity: `Levantamento ${m[5].trim()}`, day: m[2], month: m[3], year: m[4] }),
+    build: (m) => ({ service: 'BCI', type: 'levantamento', amount: m[1], entity: `Levantamento ${m[5].trim()}`, day: m[2], month: m[3], year: m[4] }),
   },
 ];
 

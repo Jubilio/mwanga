@@ -1,5 +1,16 @@
 const axios = require('axios');
 const logger = require('../utils/logger');
+const { maskFreeText } = require('../utils/privacyMask');
+
+// claude-3-5-sonnet-20241022 was retired on 2025-10-28 and answered 404, so every
+// SMS fell back to the regex reading. SMS_PARSER_MODEL lets the owner pick another
+// current model (e.g. claude-haiku-5-5 to cut cost) without a release.
+const DEFAULT_SMS_MODEL = 'claude-opus-5-6';
+const smsModel = () => process.env.SMS_PARSER_MODEL || DEFAULT_SMS_MODEL;
+
+// Fields the AI could only have seen masked ("[telefone]", "[número]"): the regex
+// reading of the original text is the source for these.
+const MASKED_FIELDS = ['account_number', 'recipient_account', 'agent_code', 'transaction_id', 'recipient_name'];
 
 const bankSignatures = [
   { bank: 'mKesh', regex: /\bmKesh\b/i },
@@ -262,21 +273,33 @@ transaction_type deve ser um de: debit, credit, transfer_out, transfer_in, levan
 
 const parseWithLLM = async (text) => {
   try {
+    // Same privacy policy as Binth: phone numbers, e-mails, card and account
+    // numbers never leave the server. Amounts and dates stay readable.
+    const masked = maskFreeText(text);
     const res = await axios.post('https://api.anthropic.com/v1/messages', {
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 1000,
+      model: smsModel(),
+      max_tokens: 8000,
+      // A short extraction: little thinking is needed.
+      output_config: { effort: 'low' },
+      // If the model declines, the API retries on a fallback model in the same call.
+      fallbacks: 'default',
       system: SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: `Analise a seguinte mensagem SMS e extraia os dados estruturados:\n\n"""\n${text}\n"""\n\nRetorne apenas JSON valido.` }],
+      messages: [{ role: 'user', content: `Analise a seguinte mensagem SMS e extraia os dados estruturados:\n\n"""\n${masked}\n"""\n\nRetorne apenas JSON valido.` }],
     }, {
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': process.env.ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
+        'anthropic-beta': 'server-side-fallback-2026-07-01',
       },
       timeout: 12000, // 12s timeout to prevent hanging on mobile
     });
 
-    const raw = res.data.content?.map((block) => block.text || '').join('').trim();
+    if (res.data.stop_reason && res.data.stop_reason !== 'end_turn') {
+      throw new Error(`stop_reason ${res.data.stop_reason}`);
+    }
+    // Thinking blocks carry no answer; only the text blocks hold the JSON.
+    const raw = (res.data.content || []).filter((block) => block.type === 'text').map((block) => block.text || '').join('').trim();
     const cleanJson = raw.replace(/```json/g, '').replace(/```/g, '').trim();
     const parsed = JSON.parse(cleanJson);
 
@@ -292,6 +315,24 @@ const parseWithLLM = async (text) => {
   }
 };
 
+/**
+ * The AI reading, with the fields it only saw masked taken from the regex reading
+ * of the original text instead of a placeholder.
+ */
+function mergeLlmResult(llm, regexResult) {
+  const merged = { ...llm };
+  for (const field of MASKED_FIELDS) {
+    const value = merged[field];
+    if (typeof value === 'string' && /\[(?:telefone|número|email|conta)\]/.test(value)) {
+      merged[field] = regexResult[field] ?? null;
+    }
+  }
+  if (typeof merged.description === 'string' && /\[(?:telefone|número|email|conta)\]/.test(merged.description)) {
+    merged.description = regexResult.description;
+  }
+  return merged;
+}
+
 const parseSMS = async (text) => {
   logger.info('[ParserEngine] Received SMS for parsing');
 
@@ -305,11 +346,11 @@ const parseSMS = async (text) => {
   if (process.env.ANTHROPIC_API_KEY) {
     logger.info('[ParserEngine] Using LLM fallback for SMS');
     try {
-      return await parseWithLLM(text);
+      return { ...mergeLlmResult(await parseWithLLM(text), regexResult), parsed_by: 'ai' };
     } catch (error) {
       // Better a lower-confidence regex reading the user can check than an error.
       logger.warn('[ParserEngine] LLM fallback failed, returning regex output.');
-      return regexResult;
+      return { ...regexResult, parsed_by: 'regex', ai_unavailable: true };
     }
   }
 
@@ -319,6 +360,9 @@ const parseSMS = async (text) => {
 
 module.exports = {
   parseSMS,
+  parseWithLLM,
+  mergeLlmResult,
+  DEFAULT_SMS_MODEL,
   parseWithRegex,
   parseMoneyValue,
 };
