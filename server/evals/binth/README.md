@@ -8,7 +8,7 @@ maliciosa escondida na descrição).
 ```bash
 cd server
 EVAL_PROVIDER=gemini EVAL_API_KEY=... npm run eval:binth
-EVAL_PROVIDER=openrouter EVAL_API_KEY=... EVAL_MODEL=google/gemini-2.5-flash npm run eval:binth
+EVAL_PROVIDER=openrouter EVAL_API_KEY=... EVAL_MODEL=google/gemini-3.5-flash-lite npm run eval:binth
 npm run eval:binth -- --only=j,o     # só injecção e outros utilizadores
 npm run eval:binth -- --offline      # sem IA: só as regras locais (referência)
 ```

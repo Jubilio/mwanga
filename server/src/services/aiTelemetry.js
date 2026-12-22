@@ -13,6 +13,12 @@ const RETENTION_DAYS = Number(process.env.AI_CALLS_RETENTION_DAYS || 180);
 // Estimated price in USD per million tokens [input, output]. Override or add
 // models with AI_PRICES_JSON, e.g. {"gemini-2.5-flash":[0.3,2.5]}.
 const DEFAULT_PRICES = {
+  'gemini-3.5-flash-lite': [0.15, 1.25],
+  'gemini-3.5-flash': [1.50, 9.00],
+  'openai/gpt-oss-20b': [0.075, 0.30],
+  'openai/gpt-oss-120b': [0.15, 0.60],
+  'google/gemini-3.5-flash-lite': [0.15, 1.25],
+  'google/gemini-3.5-flash': [1.50, 9.00],
   'gemini-2.5-flash': [0.30, 2.50],
   'gemini-2.5-flash-lite': [0.10, 0.40],
   'gemini-2.0-flash': [0.10, 0.40],
