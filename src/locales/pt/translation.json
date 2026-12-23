@@ -526,16 +526,15 @@
   "sms_import": {
     "title": "Importar SMS",
     "description": "Cola ou partilha um SMS do M-Pesa, e-Mola ou do banco e a Binth regista a despesa ou receita por ti.",
-    "input_header": "Texto da Mensagem",
     "mobile_tip": {
-      "title": "Dica para Telemóvel",
+      "title": "Como partilhar uma SMS para aqui",
       "desc": "No Android: na app Mensagens, toca sem soltar na SMS do M-Pesa, e-Mola, mKesh ou do banco, escolhe Partilhar e depois Mwanga. A SMS abre aqui já pronta a analisar. Também podes copiar e colar o texto."
     },
-    "placeholder": "Cole aqui o texto do seu SMS bancário (BIM, BCI, M-Pesa, etc.)...",
-    "btn_paste": "Colar do telemóvel",
-    "btn_analyze": "Analisar Mensagem",
-    "btn_analyzing": "A analisar...",
-    "examples_header": "Exemplos para testar",
+    "placeholder": "Cola aqui a SMS do M-Pesa, e-Mola, mKesh ou do banco",
+    "btn_paste": "Colar",
+    "btn_analyze": "Ler SMS",
+    "btn_analyzing": "A ler...",
+    "examples_header": "Experimentar com um exemplo",
     "toasts": {
       "parse_success": "Mensagem analisada com sucesso!",
       "parse_timeout": "A análise demorou demasiado. Verifique a sua internet e tente novamente.",
@@ -551,23 +550,36 @@
     },
     "result": {
       "confidence_label": "Certeza da Binth na análise",
-      "confidence_high": "ALTA",
-      "non_financial": "Mensagem não financeira",
+      "non_financial": "Esta SMS não é um movimento de dinheiro",
       "labels": {
-        "bank": "Banco ou Origem",
-        "account_ref": "Conta mencionada",
-        "tx_id": "Referência da operação",
+        "bank": "Banco ou serviço",
+        "account_ref": "Conta na SMS",
+        "tx_id": "Referência",
         "datetime": "Data e hora",
-        "balance_after": "Saldo após operação",
-        "fee": "Custo do serviço (Taxa)",
+        "balance_after": "Saldo depois",
+        "fee": "Taxa",
         "recipient": "Quem recebeu",
         "recipient_acc": "Conta de destino",
-        "agent": "Código do Agente",
+        "agent": "Agente",
         "description": "O que aconteceu"
       },
-      "btn_confirm": "Confirmar e Registar na Conta",
-      "save_hint": "A transação será registada com a data do SMS e o texto original ficará guardado nas notas."
-    }
+      "btn_confirm": "Registar movimento",
+      "save_hint": "A transação será registada com a data do SMS e o texto original ficará guardado nas notas.",
+      "original": "A SMS",
+      "will_save": "Vai ficar registado",
+      "kind": {
+        "receita": "Entrada",
+        "despesa": "Saída",
+        "levantamento": "Levantamento"
+      },
+      "withdrawal_hint": "O dinheiro passa para o teu dinheiro vivo; não conta como gasto.",
+      "fee_hint": "Mais {{fee}} de taxa, registada à parte.",
+      "low_confidence": "Confere os valores: esta SMS não foi fácil de ler.",
+      "non_financial_hint": "Não há valor para registar. Experimenta outra mensagem.",
+      "btn_other": "Ler outra SMS"
+    },
+    "input_label": "Texto da SMS",
+    "btn_inbox": "Ler SMS do telemóvel"
   },
   "debts": {
     "title": "Gestão de Dívidas",

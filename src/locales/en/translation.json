@@ -526,16 +526,15 @@
   "sms_import": {
     "title": "Import SMS",
     "description": "Paste or share an M-Pesa, e-Mola or bank SMS and Binth records the expense or income for you.",
-    "input_header": "Message Text",
     "mobile_tip": {
-      "title": "Mobile Tip",
+      "title": "How to share an SMS here",
       "desc": "On Android: in Messages, long-press the M-Pesa, e-Mola, mKesh or bank SMS, choose Share, then Mwanga. The SMS opens here ready to analyse. You can also copy and paste the text."
     },
-    "placeholder": "Paste your bank SMS text here (BIM, BCI, M-Pesa, etc.)...",
-    "btn_paste": "Paste from phone",
-    "btn_analyze": "Analyze Message",
-    "btn_analyzing": "Analyzing...",
-    "examples_header": "Try these examples",
+    "placeholder": "Paste the M-Pesa, e-Mola, mKesh or bank SMS here",
+    "btn_paste": "Paste",
+    "btn_analyze": "Analyze",
+    "btn_analyzing": "Reading...",
+    "examples_header": "Try an example",
     "toasts": {
       "parse_success": "Message analyzed successfully!",
       "parse_timeout": "The analysis took too long. Check your internet and try again.",
@@ -551,23 +550,36 @@
     },
     "result": {
       "confidence_label": "Binth's certainty in this analysis",
-      "confidence_high": "HIGH",
-      "non_financial": "Non-financial message",
+      "non_financial": "This SMS is not a money movement",
       "labels": {
-        "bank": "Bank or Source",
-        "account_ref": "Mentioned account",
-        "tx_id": "Operation reference",
+        "bank": "Bank or service",
+        "account_ref": "Account in the SMS",
+        "tx_id": "Reference",
         "datetime": "Date and time",
-        "balance_after": "Balance after operation",
-        "fee": "Service cost (Fee)",
-        "recipient": "Who received it",
+        "balance_after": "Balance after",
+        "fee": "Fee",
+        "recipient": "Recipient",
         "recipient_acc": "Destination account",
-        "agent": "Agent Code",
+        "agent": "Agent",
         "description": "What happened"
       },
       "btn_confirm": "Confirm and Log to Account",
-      "save_hint": "The transaction will be logged with the SMS date and the original text will be kept in the notes."
-    }
+      "save_hint": "The transaction will be logged with the SMS date and the original text will be kept in the notes.",
+      "original": "The SMS",
+      "will_save": "Will be recorded as",
+      "kind": {
+        "receita": "Income",
+        "despesa": "Expense",
+        "levantamento": "Cash withdrawal"
+      },
+      "withdrawal_hint": "The money moves to your cash; it does not count as spending.",
+      "fee_hint": "Plus a {{fee}} fee, recorded separately.",
+      "low_confidence": "Check the values: this SMS was hard to read.",
+      "non_financial_hint": "There is no amount to record. Try another message.",
+      "btn_other": "Read another SMS"
+    },
+    "input_label": "SMS text",
+    "btn_inbox": "Read SMS from this phone"
   },
   "debts": {
     "title": "Debt Management",
