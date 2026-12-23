@@ -20,7 +20,7 @@ export default function HousingSummaryCard({ totalInvested, currency, type }) {
         {/* Main Value Area */}
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-white/70 text-sm font-normal tracking-wide uppercase">
+            <span className="text-white/70 text-sm font-normal">
               {type === 'renda' ? t('housing.summary.total_rent_year') : t('housing.summary.total_own_year')}
             </span>
           </div>

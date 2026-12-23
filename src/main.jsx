@@ -67,7 +67,7 @@ function renderApp() {
               onClick={() => window.location.reload()}
               style={{
                 padding: '12px 24px', borderRadius: '12px', border: 'none',
-                background: 'linear-gradient(135deg, #0a4d68, #1a8fa8)',
+                background: 'var(--color-ocean)',
                 color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: '14px'
               }}
             > {ui("Recarregar")} </button>

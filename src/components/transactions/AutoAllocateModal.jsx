@@ -1,6 +1,6 @@
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, PiggyBank, Target, ArrowRight } from 'lucide-react';
+import { X, PiggyBank, Target, ArrowRight } from 'lucide-react';
 import { fmtShort } from '../../utils/calculations';
 import { G } from '../../theme/tokens';
 
@@ -38,9 +38,9 @@ export default function AutoAllocateModal({
 
             <div className="flex flex-col items-center text-center mt-2 mb-6">
               <div className="w-16 h-16 rounded-full bg-ocean/10 text-ocean flex items-center justify-center mb-4 shadow-lg shadow-ocean/20">
-                <Sparkles size={32} />
+                <PiggyBank size={32} aria-hidden="true" />
               </div>
-              <h3 className="text-xl font-bold text-midnight dark:text-white mb-2">{ui("Alocação Inteligente")}</h3>
+              <h3 className="text-xl font-bold text-midnight dark:text-white mb-2">{ui("Distribuir poupança")}</h3>
               <p className="text-sm text-slate-600 dark:text-gray-400"> {ui("Detetámos a entrada de um salário de")} <strong className="text-ocean">MT {fmtShort(salaryAmount)}</strong>{ui(". Deseja distribuir automaticamente com a regra 50/30/20?")} </p>
             </div>
 
@@ -49,8 +49,8 @@ export default function AutoAllocateModal({
                 <div className="flex items-center gap-3">
                   <PiggyBank size={20} className="text-leaf" />
                   <div className="flex flex-col">
-                    <span className="text-xs font-bold text-leaf uppercase tracking-wider">{ui("Poupança (20%)")}</span>
-                    <span className="text-[10px] text-slate-600 dark:text-slate-400">{ui("Registar como transação de poupança")}</span>
+                    <span className="text-xs font-bold text-leaf">{ui("Poupança (20%)")}</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">{ui("Registar como transação de poupança")}</span>
                   </div>
                 </div>
                 <span className="font-bold text-leaf">MT {fmtShort(savingsAmount)}</span>
@@ -60,8 +60,8 @@ export default function AutoAllocateModal({
                 <div className="flex items-center gap-3">
                   <Target size={20} className="text-ocean" />
                   <div className="flex flex-col">
-                    <span className="text-xs font-bold text-midnight dark:text-white uppercase tracking-wider">{ui("Essencial (50%)")}</span>
-                    <span className="text-[10px] text-slate-600 dark:text-slate-400">{ui("Fica disponível para despesas base")}</span>
+                    <span className="text-xs font-bold text-midnight dark:text-white">{ui("Essencial (50%)")}</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">{ui("Fica disponível para despesas base")}</span>
                   </div>
                 </div>
                 <span className="font-bold text-midnight dark:text-white">MT {fmtShort(essentialsAmount)}</span>
@@ -71,7 +71,7 @@ export default function AutoAllocateModal({
             <div className="flex flex-col gap-3">
               <button
                 onClick={() => onAllocate(savingsAmount)}
-                className="w-full h-12 bg-gradient-to-r from-ocean to-sky text-white rounded-2xl font-bold text-sm uppercase tracking-widest shadow-xl shadow-ocean/30 flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform"
+                className="w-full h-12 bg-ocean text-white rounded-2xl font-bold text-sm shadow-xl shadow-ocean/30 flex items-center justify-center gap-2 transition-transform"
               > {ui("Sim, Alocar Poupança")} <ArrowRight size={16} />
               </button>
               <button

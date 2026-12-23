@@ -1,3 +1,4 @@
+import { BookOpen, Brain, OctagonX } from 'lucide-react';
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -53,7 +54,7 @@ export default function TabSimulator({ eligData, userData, isPro }) {
           alignItems: 'center',
           animation: 'fadeIn 0.4s ease'
         }}>
-          <div style={{ fontSize: 24 }}>🛑</div>
+          <div style={{ fontSize: 24 }}><OctagonX size={18} aria-hidden="true" /></div>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: G.red, marginBottom: 4 }}>{t('credit.simulator.alert_exceeded_title')}</div>
             <div style={{ fontSize: 12, color: G.muted, lineHeight: 1.5 }}>
@@ -79,7 +80,7 @@ export default function TabSimulator({ eligData, userData, isPro }) {
 
       {/* Inputs */}
       <Card>
-        <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.simulator.config_title')}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, marginBottom: 16 }}>{t('credit.simulator.config_title')}</div>
 
         {/* Valor */}
         <div style={{ marginBottom: 24 }}>
@@ -128,8 +129,8 @@ export default function TabSimulator({ eligData, userData, isPro }) {
             {[3, 6, 12, 24, 36, 48, 60].map(m => (
               <button key={m} onClick={() => setMonths(m)} style={{
                 flex: "1 0 50px", padding: "8px 4px", borderRadius: 10, border: "none", cursor: "pointer",
-                background: months === m ? `linear-gradient(135deg,${G.credit},${G.credit2})` : G.muted3,
-                color: months === m ? "#000" : G.muted, fontWeight: 700, fontSize: 13, fontFamily: "inherit",
+                background: months === m ? G.credit : G.muted3,
+                color: months === m ? "#fff" : G.muted, fontWeight: 700, fontSize: 13, fontFamily: "inherit",
               }}>{m}m</button>
             ))}
           </div>
@@ -168,7 +169,7 @@ export default function TabSimulator({ eligData, userData, isPro }) {
 
       {/* Resultados */}
       <Card glow={isAffordable ? G.credit : G.red} style={{ background: isAffordable ? "rgba(16,185,129,0.06)" : "rgba(255,76,76,0.05)", border: `1px solid ${isAffordable ? G.credit : G.red}30` }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.simulator.result_title')}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, marginBottom: 16 }}>{t('credit.simulator.result_title')}</div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           {[
@@ -201,7 +202,7 @@ export default function TabSimulator({ eligData, userData, isPro }) {
         {rate >= 0.20 && (
           <div style={{ padding: "12px 16px", background: "rgba(255,76,76,0.08)", border: "1px solid rgba(255,76,76,0.25)", borderRadius: 12, marginTop: 12 }}>
             <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-              <span style={{ fontSize: 18 }}>📖</span>
+              <span style={{ fontSize: 18 }}><BookOpen size={14} aria-hidden="true" /></span>
               <div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: G.red, marginBottom: 4 }}>{t('credit.simulator.debt_warning_title')}</div>
                 <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", lineHeight: 1.6 }}>
@@ -256,9 +257,9 @@ export default function TabSimulator({ eligData, userData, isPro }) {
       </ProGate>
 
       {/* Educação Financeira */}
-      <Card style={{ background: "rgba(139,92,246,0.06)", border: `1px solid ${G.purple}30` }}>
+      <Card style={{ background: "rgba(26,143,168,0.06)", border: `1px solid rgba(26,143,168,0.19)` }}>
         <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-          <span style={{ fontSize: 24 }}>🧠</span>
+          <span style={{ fontSize: 24 }}><Brain size={18} aria-hidden="true" /></span>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: G.purple, marginBottom: 4 }}>{t('credit.simulator.edu_label')}</div>
             <div style={{ fontSize: 14, fontWeight: 700, color: G.text, marginBottom: 12 }}>{t('credit.simulator.edu_vs')}</div>
@@ -267,12 +268,12 @@ export default function TabSimulator({ eligData, userData, isPro }) {
               <div style={{ background: "rgba(255,255,255,0.03)", padding: 12, borderRadius: 12 }}>
                 <div style={{ fontSize: 11, color: G.muted, marginBottom: 4 }}>{t('credit.simulator.edu_simple')}</div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: G.text }}>{fmt(amount + (amount * (isAnnual ? (rate/12) : rate) * months))}</div>
-                <div style={{ fontSize: 10, color: G.muted, marginTop: 4 }}>{t('credit.simulator.edu_total1')}</div>
+                <div style={{ fontSize: 11, color: G.muted, marginTop: 4 }}>{t('credit.simulator.edu_total1')}</div>
               </div>
-              <div style={{ background: "rgba(139,92,246,0.1)", padding: 12, borderRadius: 12, border: `1px solid ${G.purple}20` }}>
+              <div style={{ background: "rgba(26,143,168,0.1)", padding: 12, borderRadius: 12, border: `1px solid ${G.purple}20` }}>
                 <div style={{ fontSize: 11, color: G.muted, marginBottom: 4 }}>{t('credit.simulator.edu_compound')}</div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: G.purple }}>{fmt(totalDue)}</div>
-                <div style={{ fontSize: 10, color: G.muted, marginTop: 4 }}>{t('credit.simulator.edu_total2')}</div>
+                <div style={{ fontSize: 11, color: G.muted, marginTop: 4 }}>{t('credit.simulator.edu_total2')}</div>
               </div>
             </div>
             

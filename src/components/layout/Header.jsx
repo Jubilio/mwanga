@@ -27,7 +27,7 @@ export default function Header({
         {/* Mobile trigger is now the user initial/photo but on the right by default, 
             let's keep the left side clean for mobile as requested previously, or put a small logo here */}
         <div className="md:hidden">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-ocean dark:text-sky/60">Mwanga</span>
+          <span className="text-xs font-bold text-ocean dark:text-sky/60">Mwanga</span>
         </div>
       </div>
 
@@ -75,7 +75,7 @@ export default function Header({
             <span className="text-[12px] font-bold text-midnight dark:text-white leading-tight">
               {user?.name?.split(' ')[0] || ui("Explorador")}
             </span>
-            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500/80">
+            <span className="text-[11px] font-bold text-slate-500/80">
               {settings?.household_name?.slice(0, 15) || 'Mwanga'}
             </span>
           </div>

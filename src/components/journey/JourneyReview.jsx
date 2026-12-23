@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Sparkles } from 'lucide-react';
+import { CheckCircle2, Lightbulb } from 'lucide-react';
 import { fmt } from '../../utils/calculations';
 import { uiCategory } from '../../utils/uiTranslation';
 
@@ -15,7 +15,7 @@ export default function JourneyReview({ review, busy, onReview, onCheckDay, chec
   return (
     <div className="space-y-6">
       <section className="glass-card p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-3"><Sparkles className="text-gold" size={24} /><h2 className="text-xl font-bold">{t('journey.review.title')}</h2></div>
+        <div className="flex items-center gap-3 mb-3"><Lightbulb className="text-gold" size={24} /><h2 className="text-xl font-bold">{t('journey.review.title')}</h2></div>
         <p className="text-sm text-slate-600 dark:text-gray-400">{t('journey.review.subtitle')}</p>
         <p className="text-xs font-bold mt-3">{t('journey.review.window', { start: review.start, end: review.end })}</p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 my-6">
@@ -27,7 +27,7 @@ export default function JourneyReview({ review, busy, onReview, onCheckDay, chec
         <p className="text-xs text-slate-600 dark:text-gray-400">{t('journey.review.recorded', { count: review.recordCount, days: review.recordedDays })}</p>
         <p className="text-xs text-slate-600 dark:text-gray-400 mt-2">{t('journey.review.scope')}</p>
         <div className="mt-6 rounded-2xl border border-gold/30 bg-gold/5 p-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-gold">{t('journey.review.evidence')}</p>
+          <p className="text-xs font-bold text-amber-700 dark:text-gold">{t('journey.review.evidence')}</p>
           <h3 className="font-bold text-lg mt-3">{actionTitle}</h3>
           <p className="text-sm leading-relaxed mt-2">{actionBody}</p>
           <p className="text-xs mt-3 text-slate-600 dark:text-gray-400">{t('journey.review.month_scope', { month: review.month })}</p>

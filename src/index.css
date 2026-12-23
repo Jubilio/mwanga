@@ -47,7 +47,7 @@
   /* Binth (Insights) surface tokens */
   --ins-muted: #475569;
   --ins-soft: #475569;
-  --ins-violet: #6d28d9;
+  --ins-accent: #0a4d68;
   --ins-gold: #8a6420;
   --ins-amber: #b45309;
   --ins-green: #036046;
@@ -68,7 +68,7 @@
   --color-gold-text: #ddb05c;
   --ins-muted: #94a3b8;
   --ins-soft: #a3b1c6;
-  --ins-violet: #a78bfa;
+  --ins-accent: #67c5da;
   --ins-gold: #c8a84b;
   --ins-amber: #f59e0b;
   --ins-green: #00d68f;
@@ -151,7 +151,7 @@ body {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: linear-gradient(135deg, var(--color-ocean), var(--color-sky));
+  background: var(--color-ocean);
   color: white;
   display: flex;
   align-items: center;
@@ -391,7 +391,7 @@ textarea {
     0 10px 30px -5px rgba(0, 0, 0, 0.1),
     0 4px 6px -2px rgba(0, 0, 0, 0.05),
     inset 0 1px 1px rgba(255, 255, 255, 0.1);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: border-color 0.2s ease;
   position: relative;
   overflow: hidden;
 }
@@ -408,10 +408,7 @@ textarea {
 }
 
 .glass-card:hover {
-  transform: translateY(-6px) scale(1.01);
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.25),
-    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  /* Cards that jump on hover look clickable when they are not. Only the edge reacts. */
   border-color: rgba(13, 96, 128, 0.3); /* ocean light */
 }
 
@@ -511,7 +508,7 @@ textarea {
 }
 
 .bg-premium-gold {
-  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-deep) 100%);
+  background: var(--color-gold);
 }
 
 .text-gradient-gold {
@@ -522,16 +519,12 @@ textarea {
 
 /* ═══ Premium Badge ═══ */
 .premium-badge {
-  background: linear-gradient(135deg,
-      var(--color-gold),
-      var(--color-gold-deep));
+  background: var(--color-gold);
   color: var(--color-dark);
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -580,14 +573,13 @@ textarea {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-ocean), var(--color-sky));
+  /* Flat ocean: a gradient on the main button is one of the clearest "generated UI" tells. */
+  background: var(--color-ocean);
   color: white;
-  box-shadow: 0 2px 8px rgba(10, 77, 104, 0.3);
 }
 
 .btn-primary:hover {
-  box-shadow: 0 4px 16px rgba(10, 77, 104, 0.4);
-  filter: brightness(1.1);
+  background: #0c5a7a;
 }
 
 .btn-secondary {
@@ -697,8 +689,6 @@ select option { color: #0f172a; background-color: #ffffff; }
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
   margin-bottom: 0.5rem;
 }
 
@@ -746,10 +736,8 @@ select option { color: #0f172a; background-color: #ffffff; }
 .data-table th {
   background: var(--color-dark);
   color: var(--color-sand);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   padding: 0.75rem 1rem;
   text-align: left;
 }
@@ -1359,9 +1347,7 @@ h3 {
 
 .loading-status-text {
   color: #475569;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 13px;
   font-weight: 700;
 }
 

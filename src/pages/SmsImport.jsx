@@ -29,9 +29,9 @@ const TYPE_COLORS = (t) => ({
   credit: { bg: 'bg-aurora/10', border: 'border-aurora', text: 'text-aurora', label: t('sms_import.result.labels.description') },
   transfer_out: { bg: 'bg-gold/10', border: 'border-gold', text: 'text-gold', label: t('sms_import.result.labels.description') },
   transfer_in: { bg: 'bg-sky/10', border: 'border-sky', text: 'text-sky', label: t('sms_import.result.labels.description') },
-  withdrawal: { bg: 'bg-purple-500/10', border: 'border-purple-500', text: 'text-purple-400', label: t('sms_import.result.labels.description') },
+  withdrawal: { bg: 'bg-cyan-500/10', border: 'border-cyan-700', text: 'text-sky', label: t('sms_import.result.labels.description') },
   // The server parser names cash withdrawals and deposits in Portuguese.
-  levantamento: { bg: 'bg-purple-500/10', border: 'border-purple-500', text: 'text-purple-400', label: t('sms_import.result.labels.description') },
+  levantamento: { bg: 'bg-cyan-500/10', border: 'border-cyan-700', text: 'text-sky', label: t('sms_import.result.labels.description') },
   deposito: { bg: 'bg-emerald-500/10', border: 'border-emerald-500', text: 'text-emerald-400', label: t('sms_import.result.labels.description') },
   deposit: { bg: 'bg-emerald-500/10', border: 'border-emerald-500', text: 'text-emerald-400', label: t('sms_import.result.labels.description') },
   payment: { bg: 'bg-orange-500/10', border: 'border-orange-500', text: 'text-orange-400', label: t('sms_import.result.labels.description') },
@@ -42,7 +42,7 @@ const TYPE_COLORS = (t) => ({
 function ConfidenceBar({ score }) {
   useUiLanguage();
   const pct = Math.round((score || 0) * 100);
-  const colorClass = pct >= 85 ? 'bg-aurora shadow-[0_0_8px_rgba(46,204,113,0.5)]' : pct >= 60 ? 'bg-gold shadow-[0_0_8px_rgba(201,150,58,0.5)]' : 'bg-coral shadow-[0_0_8px_rgba(224,122,95,0.5)]';
+  const colorClass = pct >= 85 ? 'bg-aurora' : pct >= 60 ? 'bg-gold' : 'bg-coral';
   const textColor = pct >= 85 ? 'text-aurora' : pct >= 60 ? 'text-gold' : 'text-coral';
 
   return (
@@ -61,7 +61,7 @@ function DataRow({ label, value, accentClass }) {
 
   return (
     <div className="flex justify-between items-start gap-4 py-2 border-b border-white/5 last:border-0">
-      <span className="text-slate-600 dark:text-slate-400 text-xs font-mono uppercase tracking-wider min-w-[120px]">{ui(label)}</span>
+      <span className="text-slate-600 dark:text-slate-400 text-xs font-mono min-w-[120px]">{ui(label)}</span>
       <span className={`text-sm font-normal text-right max-w-[260px] break-words ${accentClass || 'text-slate-200'}`}>
         {String(value)}
       </span>
@@ -493,7 +493,7 @@ export default function SmsImport() {
                 <div className="w-2.5 h-2.5 rounded-full bg-gold" />
                 <div className="w-2.5 h-2.5 rounded-full bg-aurora" />
               </div>
-              <span className="ml-2 text-xs text-slate-600 dark:text-slate-400 tracking-widest font-bold flex items-center gap-2">
+              <span className="ml-2 text-xs text-slate-600 dark:text-slate-400 font-bold flex items-center gap-2">
                 <MessageSquare size={14} /> {t('sms_import.input_header')}
               </span>
             </div>
@@ -546,7 +546,7 @@ export default function SmsImport() {
                   type="button"
                   onClick={() => parseText(smsText)}
                   disabled={loading || !smsText.trim()}
-                  className="py-3 bg-linear-to-r from-gold to-gold-deep hover:from-gold-deep hover:to-sand text-midnight font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(212,175,55,0.3)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="py-3 bg-gold hover:bg-gold-light text-midnight font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {loading ? <RefreshCw size={18} className="animate-spin" /> : <Zap size={18} />}
                   {loading ? t('sms_import.btn_analyzing') : t('sms_import.btn_analyze')}
@@ -556,7 +556,7 @@ export default function SmsImport() {
           </div>
 
           <div className="glass-card p-6">
-            <div className="text-xs text-slate-600 dark:text-slate-400 tracking-widest font-bold mb-4">{t('sms_import.examples_header')}</div>
+            <div className="text-xs text-slate-600 dark:text-slate-400 font-bold mb-4">{t('sms_import.examples_header')}</div>
             <div className="flex flex-col gap-2">
               {SAMPLE_SMS.map((sample, index) => (
                 <button
@@ -565,7 +565,7 @@ export default function SmsImport() {
                   onClick={() => setSmsText(sample)}
                   className={`p-3 rounded-lg text-xs text-left transition-all border leading-relaxed ${
                     smsText === sample
-                      ? 'bg-gold/10 border-gold/40 text-gold shadow-[0_0_10px_rgba(201,150,58,0.1)]'
+                      ? 'bg-gold/10 border-gold/40 text-gold'
                       : 'bg-black/20 border-white/5 text-slate-600 dark:text-slate-400 hover:bg-white/5 hover:text-slate-300'
                   }`}
                 >
@@ -586,7 +586,7 @@ export default function SmsImport() {
                   </span>
                 ) : (
                   <>
-                    <span className={`text-xs font-bold rounded-md px-3 py-1 tracking-wider ${typeInfo?.text} bg-black/20`}>
+                    <span className={`text-xs font-bold rounded-md px-3 py-1 ${typeInfo?.text} bg-black/20`}>
                       {typeInfo?.label || 'UNKNOWN'}
                     </span>
                     <span className="text-lg md:text-xl font-bold text-white tracking-tight text-right break-words">
@@ -600,11 +600,11 @@ export default function SmsImport() {
                 <div className="p-6">
                   <div className="mb-6 bg-black/20 p-4 rounded-xl border border-white/5">
                     <div className="flex justify-between items-center mb-2 gap-3">
-                      <span className="text-xs text-slate-600 dark:text-slate-400 tracking-widest font-bold flex items-center gap-2">
+                      <span className="text-xs text-slate-600 dark:text-slate-400 font-bold flex items-center gap-2">
                         <ShieldCheck size={14} className="text-aurora" /> {t('sms_import.result.confidence_label')}
                       </span>
                       {result.confidence_score >= 0.8 && (
-                        <span className="text-[10px] bg-aurora/20 text-aurora px-2 py-1 rounded-full">{t('sms_import.result.confidence_high')}</span>
+                        <span className="text-xs bg-aurora/20 text-aurora px-2 py-1 rounded-full">{t('sms_import.result.confidence_high')}</span>
                       )}
                     </div>
                     <ConfidenceBar score={result.confidence_score} />
@@ -626,7 +626,7 @@ export default function SmsImport() {
                   <div className="mt-6 space-y-3">
                     {state.contas?.length > 0 && (
                       <label className="block text-xs text-slate-600 dark:text-slate-400">
-                        <span className="block mb-2 tracking-wider">{ui('Conta')}</span>
+                        <span className="block mb-2">{ui('Conta')}</span>
                         <select
                           id="sms-import-account"
                           className="form-input w-full"
@@ -723,12 +723,12 @@ export default function SmsImport() {
                       type="button"
                       onClick={saveTransaction}
                       disabled={saving || quotaReached || (Boolean(duplicate) && !allowDuplicate && !txunaPlan)}
-                      className="w-full py-3 bg-aurora/20 hover:bg-aurora/30 text-aurora border border-aurora/40 rounded-xl font-bold transition-all shadow-[0_0_15px_rgba(46,204,113,0.1)] hover:shadow-[0_0_20px_rgba(46,204,113,0.2)] disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="w-full py-3 bg-aurora/20 hover:bg-aurora/30 text-aurora border border-aurora/40 rounded-xl font-bold transition-all hover: disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                       {saving ? <RefreshCw size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
                       {saving ? t('common.saving') : t('sms_import.result.btn_confirm')}
                     </button>
-                    <p className="text-center text-[10px] text-slate-600 dark:text-slate-400 leading-5">
+                    <p className="text-center text-xs text-slate-600 dark:text-slate-400 leading-5">
                       {t('sms_import.result.save_hint')}
                     </p>
                   </div>
@@ -748,10 +748,10 @@ export default function SmsImport() {
 
           {result && (
             <div className="glass-card overflow-hidden opacity-60 hover:opacity-100 transition-opacity">
-              <div className="px-4 py-2 border-b border-white/5 text-[10px] text-slate-600 dark:text-slate-400 tracking-widest font-bold">
+              <div className="px-4 py-2 border-b border-white/5 text-xs text-slate-600 dark:text-slate-400 font-bold">
                 PAYLOAD JSON (API)
               </div>
-              <pre className="p-4 text-[10px] text-slate-600 dark:text-slate-400 overflow-auto max-h-[220px] font-mono leading-relaxed bg-black/40">
+              <pre className="p-4 text-xs text-slate-600 dark:text-slate-400 overflow-auto max-h-[220px] font-mono leading-relaxed bg-black/40">
                 {JSON.stringify(result, null, 2)}
               </pre>
             </div>

@@ -2,7 +2,7 @@ import { ui, useUiLanguage } from '../utils/uiTranslation';
 import { useState } from "react";
 import { useFinance } from "../hooks/useFinance";
 import VslaModule from "../components/credit/VslaModule";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Compass, Crown, Handshake, Landmark, Scale, Banknote, Gauge } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { G } from "../theme/tokens";
 
@@ -44,9 +44,9 @@ export default function MwangaCredito() {
     eligible: score >= 500,
     maxAmount: score >= 700 ? 50000 : score >= 500 ? 15000 : 0,
     factors: [
-      { name: t('credit.overview.integrated_score'), pts: score, max: 1000, icon: "✦" },
-      { name: t('credit.overview.capacity_factor'), pts: Math.min(400, Math.round(margem * 10)), max: 400, icon: "🏦" },
-      { name: t('credit.overview.burden_factor'), pts: Math.max(0, Math.round(300 - comprometimento_atual * 3)), max: 300, icon: "⚖️" },
+      { name: t('credit.overview.integrated_score'), pts: score, max: 1000, icon: <Gauge size={18} aria-hidden="true" /> },
+      { name: t('credit.overview.capacity_factor'), pts: Math.min(400, Math.round(margem * 10)), max: 400, icon: <Landmark size={18} aria-hidden="true" /> },
+      { name: t('credit.overview.burden_factor'), pts: Math.max(0, Math.round(300 - comprometimento_atual * 3)), max: 300, icon: <Scale size={18} aria-hidden="true" /> },
     ]
   };
 
@@ -62,19 +62,19 @@ export default function MwangaCredito() {
 
   const TABS = [
     { id: "overview",  label: t('credit.tabs.overview'),  icon: "◎" },
-    { id: "vsla",      label: t('credit.tabs.community'),   icon: "🤝" },
-    { id: "simulator", label: t('credit.tabs.simulator'),    icon: "🧭" },
-    { id: "compare",   label: t('credit.tabs.compare'),     icon: "⚖️" },
-    { id: "consolidate", label: t('credit.tabs.consolidate'), icon: "🔄" },
+    { id: "vsla",      label: t('credit.tabs.community'),   icon: <Handshake size={18} aria-hidden="true" /> },
+    { id: "simulator", label: t('credit.tabs.simulator'),    icon: <Compass size={18} aria-hidden="true" /> },
+    { id: "compare",   label: t('credit.tabs.compare'),     icon: <Scale size={18} aria-hidden="true" /> },
+    { id: "consolidate", label: t('credit.tabs.consolidate'), icon: <RefreshCw size={18} aria-hidden="true" /> },
     // "Solicitar" fica escondido até o pedido de crédito funcionar em produção
     // (falta a coluna risk_score) e haver bancos parceiros reais.
-    { id: "strategy",  label: t('credit.tabs.strategy'),  icon: "👑" },
+    { id: "strategy",  label: t('credit.tabs.strategy'),  icon: <Crown size={18} aria-hidden="true" /> },
   ];
 
   
 
   return (
-    <div className="credito-gsap-root" style={{ minHeight: "100vh", background: G.bg, fontFamily: "'DM Sans','Segoe UI',sans-serif", color: G.text }}>
+    <div className="credito-gsap-root" style={{ minHeight: "100vh", background: 'transparent', fontFamily: "'DM Sans','Segoe UI',sans-serif", color: G.text }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Sora:wght@700;800;900&display=swap');
         * { box-sizing: border-box; }
@@ -92,7 +92,7 @@ export default function MwangaCredito() {
         <div style={{ maxWidth: 900, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-              <div style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 14, background: `linear-gradient(135deg,${G.credit},${G.credit2})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, boxShadow: `0 4px 16px ${G.credit}40` }}>💸</div>
+              <div style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 14, background: G.credit, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, boxShadow: `0 4px 16px ${G.credit}40` }}><Banknote size={20} color="#fff" aria-hidden="true" /></div>
               <div>
                 <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "Sora,sans-serif", color: G.text, letterSpacing: "-0.01em" }}>
                   Mwanga <span style={{ color: G.credit }}>{ui("Credit")}</span>
@@ -124,8 +124,8 @@ export default function MwangaCredito() {
               </div>
               <div style={{ marginTop: 8 }}>
                 {isPro
-                  ? <span style={{ fontSize: 10, fontWeight: 700, padding: "4px 8px", borderRadius: 99, background: `${G.gold}20`, color: G.gold, border: `1px solid ${G.gold}40` }}>👑 PRO</span>
-                  : <span style={{ fontSize: 10, fontWeight: 700, padding: "4px 8px", borderRadius: 99, background: `color-mix(in srgb, ${G.muted2} 25%, transparent)`, color: G.muted, border: `1px solid ${G.muted2}` }}>BASIC</span>
+                  ? <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 8px", borderRadius: 99, background: `${G.gold}20`, color: G.gold, border: `1px solid ${G.gold}40` }}>Pro</span>
+                  : <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 8px", borderRadius: 99, background: `color-mix(in srgb, ${G.muted2} 25%, transparent)`, color: G.muted, border: `1px solid ${G.muted2}` }}>Basic</span>
                 }
               </div>
             </div>
@@ -135,8 +135,8 @@ export default function MwangaCredito() {
             {TABS.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)} style={{
                 flex: "1 0 auto", padding: "8px 12px", borderRadius: 10, border: "none", cursor: "pointer",
-                background: tab === t.id ? `linear-gradient(135deg,${G.credit},${G.credit2})` : "transparent",
-                color: tab === t.id ? "#000" : G.muted,
+                background: tab === t.id ? G.credit : "transparent",
+                color: tab === t.id ? "#fff" : G.muted,
                 fontWeight: 700, fontSize: 12, fontFamily: "inherit", transition: "all 0.18s",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 4, whiteSpace: "nowrap"
               }}>

@@ -1,3 +1,4 @@
+import { PartyPopper } from 'lucide-react';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { G } from "../../theme/tokens";
@@ -32,12 +33,12 @@ export default function TabConsolidate({ debts, userData }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {activeDebts.length === 0 ? (
         <Card style={{ textAlign: 'center', padding: 40 }}>
-          <div style={{ fontSize: 40, marginBottom: 16 }}>🎉</div>
+          <div style={{ fontSize: 40, marginBottom: 16 }}><PartyPopper size={30} aria-hidden="true" /></div>
           <div style={{ fontSize: 18, fontWeight: 700, color: G.credit, marginBottom: 12 }}>{t('credit.consolidate.no_debts')}</div>
         </Card>
       ) : (
         <Card>
-          <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, letterSpacing: '0.12em', marginBottom: 16 }}>{t('credit.consolidate.sim_title')}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, marginBottom: 16 }}>{t('credit.consolidate.sim_title')}</div>
           <div style={{ display: 'grid', gridTemplateColumns: autoGrid(220), gap: 12, marginBottom: 24 }}>
             <div style={{ background: G.muted3, padding: 16, borderRadius: 16 }}>
               <div style={{ fontSize: 12, color: G.muted, marginBottom: 4 }}>{t('credit.consolidate.current_debt')}</div>
@@ -57,14 +58,14 @@ export default function TabConsolidate({ debts, userData }) {
               {[12, 24, 36, 48, 60].map(m => (
                 <button key={m} onClick={() => setMonths(m)} style={{
                   flex: 1, minWidth: 0, padding: '12px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                  background: months === m ? `linear-gradient(135deg,${G.credit},${G.credit2})` : G.muted3,
-                  color: months === m ? '#000' : G.muted, fontWeight: 700, fontSize: 13,
+                  background: months === m ? G.credit : G.muted3,
+                  color: months === m ? '#fff' : G.muted, fontWeight: 700, fontSize: 13,
                 }}>{m}m</button>
               ))}
             </div>
           </div>
 
-          <div style={{ padding: 16, background: 'rgba(139,92,246,0.06)', borderRadius: 16, border: `1px solid ${G.purple}20` }}>
+          <div style={{ padding: 16, background: 'rgba(26,143,168,0.06)', borderRadius: 16, border: `1px solid ${G.purple}20` }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: G.purple, marginBottom: 12 }}>{t('credit.consolidate.benefits_title')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, fontSize: 13 }}>

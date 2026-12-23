@@ -59,7 +59,7 @@ export default function HouseholdSettings({ showToast }) {
 
     {invite ? <div className="space-y-3">
       <p className="text-sm">{t('settings.household.code_label')}</p>
-      <p className="text-3xl font-bold tracking-[0.3em]">{invite.inviteCode}</p>
+      <p className="text-3xl font-bold">{invite.inviteCode}</p>
       <p className="text-xs text-slate-600 dark:text-slate-400">{t('settings.household.code_note')}</p>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn btn-secondary" onClick={share}><Share2 size={16} />{t('settings.household.share')}</button>

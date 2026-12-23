@@ -109,8 +109,6 @@ export default function Pricing() {
           borderRadius: '999px',
           fontSize: '0.75rem',
           fontWeight: 700,
-          textTransform: 'uppercase',
-          letterSpacing: '1px',
           marginBottom: '1rem'
         }}>
           <Star size={14} /> {t('pricing.tag')}
@@ -205,7 +203,6 @@ export default function Pricing() {
                 borderRadius: '999px',
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
                 boxShadow: '0 4px 12px rgba(201,150,58,0.3)'
               }}>
@@ -248,7 +245,7 @@ export default function Pricing() {
             </div>
 
             <div style={{ flex: 1, marginBottom: '2.5rem' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 700, opacity: 0.6, marginBottom: '1rem' }}>
                 {t('pricing.includes')}
               </div>
               <ul style={{ listStyle: 'none', display: 'grid', gap: '0.75rem' }}>

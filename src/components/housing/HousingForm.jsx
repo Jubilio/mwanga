@@ -33,17 +33,17 @@ export default function HousingForm({ form, setForm, handleSubmit, type, currenc
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             {/* ROW 1 */}
             <div>
-              <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1 block">{t('housing.form.month_label')}</label>
+              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1 block">{t('housing.form.month_label')}</label>
               <input type="month" className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean/50 focus:border-ocean outline-none transition-all dark:text-white" value={form.mes} onChange={e => setForm({ ...form, mes: e.target.value })} />
             </div>
             
             <div>
-              <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1 block">{t('housing.form.value_label', { currency })}</label>
+              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1 block">{t('housing.form.value_label', { currency })}</label>
               <input type="number" className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean/50 focus:border-ocean outline-none transition-all dark:text-white" placeholder="0.00" min="0" value={form.valor} onChange={e => setForm({ ...form, valor: e.target.value })} />
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1 block">{t('housing.form.status_label')}</label>
+              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1 block">{t('housing.form.status_label')}</label>
               <select className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean/50 focus:border-ocean outline-none transition-all dark:text-white appearance-none" value={form.estado} onChange={e => setForm({ ...form, estado: e.target.value })}>
                 <option className="text-slate-900 bg-white dark:bg-slate-800 dark:text-white" value="pago">{t('housing.form.status_pago')}</option>
                 <option className="text-slate-900 bg-white dark:bg-slate-800 dark:text-white" value="pendente">{t('housing.form.status_pendente')}</option>
@@ -53,12 +53,12 @@ export default function HousingForm({ form, setForm, handleSubmit, type, currenc
             {/* ROW 2 */}
             {type === 'renda' ? (
               <div className="md:col-span-2">
-                <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1 block">{t('housing.form.landlord_label')}</label>
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1 block">{t('housing.form.landlord_label')}</label>
                 <input type="text" className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean/50 focus:border-ocean outline-none transition-all dark:text-white" placeholder={t('housing.form.landlord_placeholder')} value={form.proprietario} onChange={e => setForm({ ...form, proprietario: e.target.value })} />
               </div>
             ) : (
               <div className="md:col-span-2">
-                <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1 block">
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1 block">
                   {t('housing.form.category_label')}
                 </label>
                 <select 
@@ -78,7 +78,7 @@ export default function HousingForm({ form, setForm, handleSubmit, type, currenc
             
             {/* ROW 3 */}
             <div className={type === 'renda' ? 'md:col-span-3' : 'md:col-span-3'}>
-              <label className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest mb-1 block">{t('housing.form.obs_label')}</label>
+              <label className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1 block">{t('housing.form.obs_label')}</label>
               <input type="text" className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-ocean/50 focus:border-ocean outline-none transition-all dark:text-white" placeholder={t('housing.form.obs_placeholder')} value={form.obs} onChange={e => setForm({ ...form, obs: e.target.value })} />
             </div>
           </div>

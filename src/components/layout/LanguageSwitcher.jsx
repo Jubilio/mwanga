@@ -27,7 +27,6 @@ export default function LanguageSwitcher() {
           fontSize: 11,
           outline: 'none',
           cursor: 'pointer',
-          textTransform: 'uppercase',
           fontWeight: 700
         }}
       >

@@ -1,45 +1,42 @@
-import { ui, useUiLanguage } from '../../utils/uiTranslation';
-import { ArrowDownToLine, ArrowUpRight, ReceiptText } from 'lucide-react';
+import { ui, uiCategory, uiLocale, useUiLanguage } from '../../utils/uiTranslation';
 import { motion } from 'framer-motion';
 import { fmt } from '../../utils/calculations';
 
-export default function DashboardTransactions({ latestTransactions, navigate, showBalance, currency, itemVariants, t }) {
+function shortDate(value) {
+  const date = new Date(`${`${value || ''}`.slice(0, 10)}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
+export default function DashboardTransactions({ latestTransactions, navigate, showBalance, currency, itemVariants }) {
   useUiLanguage();
   return (
-    <motion.div variants={itemVariants} className="flex flex-col gap-4">
-      <div className="flex items-center justify-between px-2">
-         <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400">{ui("Últimos Registos")}</h3>
-         <button onClick={() => navigate('/transacoes')} className="text-[10px] font-bold uppercase tracking-widest text-ocean dark:text-sky hover:opacity-70 transition-opacity">{ui("Ver Tudo")}</button>
+    <motion.section variants={itemVariants} aria-labelledby="latest-title" className="glass-card p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="latest-title" className="text-base font-bold text-[var(--color-text)]">{ui("Últimos Registos")}</h2>
+        <button type="button" onClick={() => navigate('/transacoes')} className="-mr-2 min-h-11 px-2 text-sm font-bold text-[var(--color-text)] underline underline-offset-4">{ui("Ver Tudo")}</button>
       </div>
 
-      <div className="glass-card divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-        {latestTransactions.map((t, idx) => (
-          <div key={t.id || idx} className="flex items-center justify-between p-4 transition-colors hover:bg-slate-50/50 dark:hover:bg-white/2">
-            <div className="flex items-center gap-4">
-              <div className={`flex h-11 w-11 items-center justify-center rounded-[18px] ${t.tipo === 'despesa' ? 'bg-coral/10 text-coral' : 'bg-leaf/10 text-leaf dark:text-leaf-light'}`}>
-                {t.tipo === 'despesa' ? <ArrowDownToLine size={20} /> : <ArrowUpRight size={20} />}
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold text-midnight dark:text-white leading-tight">{t.desc}</span>
-                <div className="mt-1 flex items-center gap-2">
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{t.data}</span>
-                  <span className="text-[9px] font-bold text-ocean dark:text-sky/60 uppercase">{t.categoria}</span>
-                </div>
-              </div>
-            </div>
-            <span className={`text-base font-bold tabular-nums ${t.tipo === 'despesa' ? 'text-midnight dark:text-white' : 'text-leaf-light'}`}>
-               {showBalance ? `${t.tipo === 'despesa' ? '-' : '+'}${fmt(t.valor, currency)}` : '••••'}
-             </span>
-          </div>
-        ))}
-
-        {latestTransactions.length === 0 && (
-          <div className="py-12 text-center">
-             <ReceiptText size={28} className="mx-auto text-slate-600 dark:text-slate-400" aria-hidden="true" />
-             <p className="mt-2 text-xs font-bold text-slate-600 dark:text-slate-400">{ui("Sem registos recentes")}</p>
-          </div>
-        )}
-      </div>
-    </motion.div>
+      {latestTransactions.length === 0 ? (
+        <p className="mt-2 text-sm text-[var(--color-muted)]">{ui("Sem registos recentes")}</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-black/5 dark:divide-white/10">
+          {latestTransactions.map((tx, idx) => {
+            const income = tx.tipo === 'receita';
+            return (
+              <li key={tx.id || idx} className="flex items-baseline justify-between gap-4 py-3">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-[var(--color-text)]">{tx.desc}</span>
+                  <span className="mt-1 block text-xs text-[var(--color-muted)]">{[shortDate(tx.data), uiCategory(tx.cat)].filter(Boolean).join(' · ')}</span>
+                </span>
+                <span className={`shrink-0 text-sm font-bold tabular-nums ${income ? 'text-leaf dark:text-leaf-light' : 'text-[var(--color-text)]'}`}>
+                  {showBalance ? `${income ? '+' : '-'}${fmt(tx.valor, currency)}` : '••••'}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </motion.section>
   );
 }

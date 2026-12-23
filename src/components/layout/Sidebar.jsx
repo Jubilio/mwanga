@@ -1,7 +1,7 @@
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Settings, LogOut } from 'lucide-react';
+import { Settings, LogOut, Crown, Lock } from 'lucide-react';
 import { useFinance } from '../../hooks/useFinance';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -17,8 +17,7 @@ function ProBadge({ label = 'PRO' }) {
   useUiLanguage();
   return (
     <span style={{
-      fontSize: 9, fontWeight: 700, letterSpacing: '0.08em',
-      background: 'linear-gradient(135deg, #F59E0B, #F97316)',
+      fontSize: 11, fontWeight: 700, background: 'var(--color-gold)',
       color: '#000', borderRadius: 4, padding: '4px 8px',
       flexShrink: 0,
     }}>{label}</span>
@@ -50,11 +49,11 @@ function ProLockedPanel({ item, onClose, onUpgrade }) {
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <div style={{
             width: 64, height: 64, borderRadius: 18,
-            background: 'linear-gradient(135deg, rgba(245,158,11,0.15), rgba(249,115,22,0.1))',
+            background: 'rgba(201,150,58,0.12)',
             border: '1px solid rgba(245,158,11,0.3)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 28, margin: '0 auto 16px',
-          }}>{item?.icon || '🔒'}</div>
+          }}>{item?.icon || <Lock size={28} aria-hidden="true" />}</div>
           <div style={{ fontSize: 19, fontWeight: 700, color: '#fff', letterSpacing: '-0.01em', marginBottom: 8 }}>
             {item?.label || t('sidebar.pro_locked.title')}
           </div>
@@ -71,16 +70,16 @@ function ProLockedPanel({ item, onClose, onUpgrade }) {
           padding: '12px 16px', background: 'rgba(245,158,11,0.07)',
           borderRadius: 10, border: '1px solid rgba(245,158,11,0.15)',
         }}>
-          <span style={{ fontSize: 14 }}>👑</span>
+          <span style={{ fontSize: 14 }}><Crown size={14} aria-hidden="true" /></span>
           <span style={{ fontSize: 12, color: '#F59E0B', fontWeight: 700 }}>{t('sidebar.pro_locked.exclusive')}</span>
-          <span style={{ marginLeft: 'auto', fontSize: 9, fontWeight: 700, background: 'linear-gradient(135deg,#F59E0B,#F97316)', color: '#000', borderRadius: 4, padding: '4px 8px' }}>PRO</span>
+          <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, background: 'var(--color-gold)', color: '#000', borderRadius: 4, padding: '4px 8px' }}>PRO</span>
         </div>
 
         <button
           onClick={onUpgrade}
           style={{
             width: '100%', padding: 16, borderRadius: 12, border: 'none',
-            background: 'linear-gradient(135deg, #F59E0B, #F97316)',
+            background: 'var(--color-gold)',
             color: '#000', fontSize: 14, fontWeight: 700, cursor: 'pointer',
             letterSpacing: '0.01em', boxShadow: '0 4px 20px rgba(245,158,11,0.35)',
             marginBottom: 12, transition: 'opacity 0.2s',
@@ -156,7 +155,7 @@ export default function Sidebar({ isOpen, onClose }) {
         .sb-logout-btn   { border: 1px solid rgba(255,80,80,0.2); color: #FF5050; }
         .sb-logout-btn:hover { background: rgba(255,80,80,0.1); }
         .sb-upgrade-btn {
-          background: linear-gradient(135deg, #F59E0B, #F97316);
+          background: var(--color-gold);
           border: none; border-radius: 12px; padding: 13px 20px;
           color: #000; font-weight: 700; font-size: 14px; cursor: pointer;
           width: 100%; letter-spacing: 0.01em; transition: opacity 0.2s, transform 0.15s;
@@ -205,9 +204,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {NAV.map((group, gi) => (
             <div key={gi}>
               <div style={{
-                fontSize: 10, fontWeight: 700, letterSpacing: '0.14em',
-                color: '#4a5568', padding: '16px 8px 8px', textTransform: 'uppercase',
-              }}>
+                fontSize: 11, fontWeight: 700, color: '#4a5568', padding: '16px 8px 8px', }}>
                 {group.section}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -285,9 +282,7 @@ export default function Sidebar({ isOpen, onClose }) {
           {state.user?.role === 'admin' && ADMIN_NAV.map((group, gi) => (
             <div key={gi}>
               <div style={{
-                fontSize: 10, fontWeight: 700, letterSpacing: '0.14em',
-                color: '#4a5568', padding: '16px 8px 8px', textTransform: 'uppercase',
-              }}>{group.section}</div>
+                fontSize: 11, fontWeight: 700, color: '#4a5568', padding: '16px 8px 8px', }}>{group.section}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {group.items.map(item => (
                   <NavLink
@@ -312,12 +307,12 @@ export default function Sidebar({ isOpen, onClose }) {
         {isFree && (
           <div style={{ padding: '0 16px 24px' }}>
             <div style={{
-              background: 'linear-gradient(135deg, rgba(245,158,11,0.1), rgba(249,115,22,0.08))',
+              background: 'rgba(201,150,58,0.12)',
               border: '1px solid rgba(245,158,11,0.2)', borderRadius: 16, padding: '16px 16px 16px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <span style={{ fontSize: 15 }}>👑</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#F59E0B', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: 15 }}><Crown size={14} aria-hidden="true" /></span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: '#F59E0B', }}>
                   {t('sidebar.premium_cta.title')}
                 </span>
               </div>
@@ -345,7 +340,7 @@ export default function Sidebar({ isOpen, onClose }) {
             <div style={{ fontSize: 13.5, fontWeight: 700, color: '#e2eaf4', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {userName}
             </div>
-            <div style={{ fontSize: 11, color: '#4a5568', letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: 1 }}>
+            <div style={{ fontSize: 11, color: '#4a5568', marginTop: 1 }}>
               {familyName}
             </div>
           </div>

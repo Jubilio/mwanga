@@ -1,6 +1,7 @@
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
-import { Sparkles, X } from 'lucide-react';
+import { X, ClipboardPaste } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { parseMobileMoneySMS } from '../../utils/smsParser';
 
 export default function MagicPasteModal({ 
@@ -13,6 +14,7 @@ export default function MagicPasteModal({
   showToast 
 }) {
   useUiLanguage();
+  const { t } = useTranslation();
   return (
     <AnimatePresence>
       {isOpen && (
@@ -20,8 +22,8 @@ export default function MagicPasteModal({
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} onClick={e => e.stopPropagation()} className="glass-card w-full max-w-md p-6 border-gold/30 border">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-gold text-midnight"><Sparkles size={18} /></div>
-                <h2 className="text-lg font-bold text-white">Magic Paste</h2>
+                <div className="p-2 rounded-lg bg-gold text-midnight"><ClipboardPaste size={18} aria-hidden="true" /></div>
+                <h2 className="text-lg font-bold text-white">{t('transactions.paste_sms')}</h2>
               </div>
               <button onClick={() => setIsOpen(false)} className="p-3 -mr-3 text-slate-600 dark:text-slate-400 hover:text-white"><X size={24} /></button>
             </div>
@@ -36,7 +38,7 @@ export default function MagicPasteModal({
               } else {
                 showToast(ui("Não conseguimos ler este SMS."), 'warning');
               }
-            }} className="w-full h-12 rounded-2xl bg-gold text-midnight font-bold uppercase tracking-widest text-xs">{ui("Processar SMS")}</button>
+            }} className="w-full h-12 rounded-2xl bg-gold text-midnight font-bold text-xs">{ui("Processar SMS")}</button>
           </motion.div>
         </div>
       )}

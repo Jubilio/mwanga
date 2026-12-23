@@ -21,7 +21,7 @@ export const G = {
   green: "var(--color-leaf)", 
   red: "var(--color-coral)", 
   blue: "var(--color-ocean)", 
-  purple: "#8B5CF6",
+  purple: "var(--color-sky)",
   credit: "var(--color-leaf)",   // Emerald green for credit module
   credit2: "#059669",
   warn: "var(--color-gold)",

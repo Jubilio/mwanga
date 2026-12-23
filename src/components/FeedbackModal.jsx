@@ -92,7 +92,7 @@ export default function FeedbackModal({ isOpen, onClose, showToast }) {
           {/* Form */}
           <form onSubmit={handleSubmit} className="p-6">
             <div className="mb-4">
-              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400"> {ui("O que queres partilhar?")} </label>
+              <label className="mb-2 block text-xs font-bold text-slate-600 dark:text-slate-400"> {ui("O que queres partilhar?")} </label>
               <textarea
                 value={ui(message)}
                 onChange={(e) => setMessage(e.target.value)}
@@ -103,7 +103,7 @@ export default function FeedbackModal({ isOpen, onClose, showToast }) {
             </div>
 
             <div className="mb-6">
-              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400"> {ui("Screenshot (Opcional)")} </label>
+              <label className="mb-2 block text-xs font-bold text-slate-600 dark:text-slate-400"> {ui("Screenshot (Opcional)")} </label>
               
               {!previewUrl ? (
                 <button
@@ -141,7 +141,7 @@ export default function FeedbackModal({ isOpen, onClose, showToast }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-ocean to-sky py-4 font-bold text-white shadow-lg shadow-ocean/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-ocean py-4 font-bold text-white shadow-lg shadow-ocean/20 transition-all active:scale-[0.98] disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -159,7 +159,7 @@ export default function FeedbackModal({ isOpen, onClose, showToast }) {
 
           {/* Biblical Touch / Motivational */}
           <div className="bg-ocean/5 p-4 text-center dark:bg-aurora/5">
-            <p className="flex items-center justify-center gap-2 text-[10px] font-bold italic break-words text-ocean/60 dark:text-aurora/60">
+            <p className="flex items-center justify-center gap-2 text-xs font-bold italic break-words text-ocean/60 dark:text-aurora/60">
               <AlertCircle size={12} className="shrink-0" /> {ui("\"Ouve o conselho e recebe a instrução...\" — Provérbios 19:20")} </p>
           </div>
         </div>

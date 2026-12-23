@@ -1,3 +1,4 @@
+import { Lightbulb } from 'lucide-react';
 import { ui } from '../../utils/uiTranslation';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -64,8 +65,8 @@ export default function TabCompare({ userData }) {
               {[3, 6, 12, 24, 36].map(m => (
                 <button key={m} onClick={() => setMonths(m)} style={{
                   flex: "1 0 40px", padding: '8px 4px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                  background: months === m ? `linear-gradient(135deg,${G.credit},${G.credit2})` : G.muted3,
-                  color: months === m ? '#000' : G.muted, fontWeight: 700, fontSize: 13, fontFamily: 'inherit',
+                  background: months === m ? G.credit : G.muted3,
+                  color: months === m ? '#fff' : G.muted, fontWeight: 700, fontSize: 13, fontFamily: 'inherit',
                 }}>{m}m</button>
               ))}
             </div>
@@ -87,7 +88,7 @@ export default function TabCompare({ userData }) {
                   <div style={{ fontWeight: 700, color: opt.color }}>{ui(opt.name)}</div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                     <Badge label={isAnnual ? `${(opt.rate * 100).toFixed(1)}% AA` : `${(opt.rate * 100).toFixed(0)}%/mês`} color={opt.color} />
-                    {!isAffordable && <span style={{ fontSize: 9, fontWeight: 700, color: G.red, textTransform: 'uppercase' }}>{t('credit.compare.exceeds')}</span>}
+                    {!isAffordable && <span style={{ fontSize: 11, fontWeight: 700, color: G.red, }}>{t('credit.compare.exceeds')}</span>}
                   </div>
                 </div>
                 <div style={{ marginBottom: 12 }}>
@@ -96,11 +97,11 @@ export default function TabCompare({ userData }) {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: `1px solid ${opt.color}20`, paddingTop: 12 }}>
                   <div>
-                    <div style={{ fontSize: 10, color: G.muted }}>{t('credit.compare.total_pay')}</div>
+                    <div style={{ fontSize: 11, color: G.muted }}>{t('credit.compare.total_pay')}</div>
                     <div style={{ fontSize: 12, fontWeight: 700, color: G.text }}>{fmtShort(total)}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 10, color: G.muted }}>{t('credit.compare.interest_only')}</div>
+                    <div style={{ fontSize: 11, color: G.muted }}>{t('credit.compare.interest_only')}</div>
                     <div style={{ fontSize: 12, fontWeight: 700, color: opt.rate > 0 ? G.red : G.green }}>{fmtShort(juros)}</div>
                   </div>
                 </div>
@@ -111,7 +112,7 @@ export default function TabCompare({ userData }) {
 
         <div style={{ marginTop: 24, padding: 16, borderRadius: 12, background: 'rgba(16,185,129,0.1)', border: `1px solid ${G.credit}30` }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 20 }}>💡</span>
+            <span style={{ fontSize: 20 }}><Lightbulb size={15} aria-hidden="true" /></span>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: G.credit, marginBottom: 4 }}>{t('credit.compare.verdict_title')}</div>
               <div style={{ fontSize: 13, color: G.muted, lineHeight: 1.6 }}>

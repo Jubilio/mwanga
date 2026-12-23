@@ -26,7 +26,7 @@ export default function HousingHistoryTable({ rendas, currency, handleDelete, sh
       <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-black/2 dark:bg-white/2 text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold border-b border-black/5 dark:border-white/5">
+            <tr className="bg-black/2 dark:bg-white/2 text-xs text-slate-600 dark:text-slate-400 font-bold border-b border-black/5 dark:border-white/5">
               <th className="px-3 py-3 sm:px-6 font-bold">{t('housing.history.table_headers.month')}</th>
               <th className="px-3 py-3 sm:px-6 font-bold hidden sm:table-cell">{t('housing.history.table_headers.description')}</th>
               <th className="px-3 py-3 sm:px-6 font-bold">{t('housing.history.table_headers.value')}</th>
@@ -58,11 +58,11 @@ export default function HousingHistoryTable({ rendas, currency, handleDelete, sh
                   </td>
                   <td className="px-3 py-4 sm:px-6">
                     {r.estado === 'pago' ? (
-                      <span className="inline-flex items-center gap-1 px-2 sm:gap-2 sm:px-3 py-1 rounded-md bg-leaf/10 text-leaf text-[10px] font-bold uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1 px-2 sm:gap-2 sm:px-3 py-1 rounded-md bg-leaf/10 text-leaf text-xs font-bold">
                         <CheckCircle2 size={12} /> <span className="hidden xs:inline">{t('housing.form.status_pago')}</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 sm:gap-2 sm:px-3 py-1 rounded-md bg-coral/10 text-coral text-[10px] font-bold uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1 px-2 sm:gap-2 sm:px-3 py-1 rounded-md bg-coral/10 text-coral text-xs font-bold">
                         <AlertCircle size={12} /> <span className="hidden xs:inline">{t('housing.form.status_pendente')}</span>
                       </span>
                     )}

@@ -187,11 +187,11 @@ export default function QuickAddNotificationModal({
       <div className="fixed inset-0 bg-[#03141d]/70 backdrop-blur-md" onClick={onClose} />
 
       <div className="relative w-full max-w-2xl rounded-[2.5rem] border border-white/10 bg-white shadow-[0_30px_100px_rgba(3,20,29,0.3)]">
-        <div className="relative overflow-hidden rounded-t-[2.5rem] bg-linear-to-br from-ocean to-[#088395] px-6 pb-6 pt-16 sm:py-8 text-white">
+        <div className="relative overflow-hidden rounded-t-[2.5rem] bg-ocean px-6 pb-6 pt-16 sm:py-8 text-white">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.28),transparent_42%)]" />
           <div className="relative flex items-start justify-between gap-4">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em]">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
                 <Wallet size={12} /> {t('quick_add.title')}
               </div>
               <h2 className="text-2xl font-bold tracking-tight">{isVoiceShortcut ? t('quick_add.voice.header') : t('quick_add.header')}</h2>
@@ -226,7 +226,7 @@ export default function QuickAddNotificationModal({
                   <Mic size={22} />
                 </span>
                 <span>
-                  <span className="block text-sm font-bold uppercase tracking-[0.18em]">
+                  <span className="block text-sm font-bold">
                     {listening ? t('quick_add.voice.listening') : t('quick_add.voice.button')}
                   </span>
                   <span className="block text-xs text-white/80">
@@ -267,7 +267,7 @@ export default function QuickAddNotificationModal({
                     <Icon size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold uppercase tracking-[0.2em]">
+                    <div className="text-sm font-bold">
                       {item.value === 'receita' ? t('dashboard.quick_actions.income') : t('dashboard.quick_actions.expense')}
                     </div>
                     <div className={`text-xs ${active ? 'text-white/75' : 'text-slate-600 dark:text-slate-400'}`}>
@@ -281,7 +281,7 @@ export default function QuickAddNotificationModal({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-slate-400">
+              <label className="mb-2 block text-[11px] font-bold text-slate-600 dark:text-slate-400">
                 {t('quick_add.fields.date')}
               </label>
               <input
@@ -293,7 +293,7 @@ export default function QuickAddNotificationModal({
             </div>
 
             <div>
-              <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-slate-400">
+              <label className="mb-2 block text-[11px] font-bold text-slate-600 dark:text-slate-400">
                 {t('quick_add.fields.value')}
               </label>
               <input
@@ -308,7 +308,7 @@ export default function QuickAddNotificationModal({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-slate-400">
+              <label className="mb-2 block text-[11px] font-bold text-slate-600 dark:text-slate-400">
                 {t('quick_add.fields.description')}
               </label>
               <input
@@ -321,7 +321,7 @@ export default function QuickAddNotificationModal({
             </div>
 
             <div>
-              <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-slate-400">
+              <label className="mb-2 block text-[11px] font-bold text-slate-600 dark:text-slate-400">
                 {t('quick_add.fields.category')}
               </label>
               <select
@@ -338,7 +338,7 @@ export default function QuickAddNotificationModal({
             </div>
 
             <div>
-              <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-slate-400">
+              <label className="mb-2 block text-[11px] font-bold text-slate-600 dark:text-slate-400">
                 {t('quick_add.fields.account')}
               </label>
               <select
@@ -356,7 +356,7 @@ export default function QuickAddNotificationModal({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-slate-400">
+              <label className="mb-2 block text-[11px] font-bold text-slate-600 dark:text-slate-400">
                 {t('quick_add.fields.note')}
               </label>
               <input
@@ -377,7 +377,7 @@ export default function QuickAddNotificationModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-ocean px-6 py-4 text-sm font-bold uppercase tracking-[0.18em] text-white shadow-[0_12px_30px_rgba(10,77,104,0.25)] transition hover:bg-[#088395] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-ocean px-6 py-4 text-sm font-bold text-white shadow-[0_12px_30px_rgba(10,77,104,0.25)] transition hover:bg-[#088395] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Plus size={16} />
               {isSubmitting ? t('quick_add.saving') : t('quick_add.save')}

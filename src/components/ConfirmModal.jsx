@@ -81,9 +81,9 @@ export default function ConfirmModal({
               <div className="flex flex-col w-full gap-3">
                 <button
                   onClick={onConfirm}
-                  className="w-full py-4 rounded-2xl font-bold text-sm tracking-wider uppercase transition-all active:scale-95"
+                  className="w-full py-4 rounded-2xl font-bold text-sm transition-all active:scale-95"
                   style={{ 
-                    background: variant === 'danger' ? 'linear-gradient(135deg, #FF4C4C, #e04444)' : 'linear-gradient(135deg, var(--color-ocean), var(--color-sky))',
+                    background: variant === 'danger' ? '#b3432b' : 'var(--color-ocean)',
                     color: '#fff',
                     boxShadow: variant === 'danger' ? '0 8px 20px rgba(255, 76, 76, 0.3)' : '0 8px 20px rgba(10, 77, 104, 0.3)'
                   }}

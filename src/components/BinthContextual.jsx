@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '../utils/api';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, ArrowRight, RefreshCw } from 'lucide-react';
+import { ArrowRight, RefreshCw, BookOpen } from 'lucide-react';
 import { useFinance } from '../hooks/useFinance';
 import { generateLocalBinthInsight } from '../utils/binthLogic';
 
@@ -45,7 +45,7 @@ export default function BinthContextual({ page }) {
     warning:     'rgba(245,158,11,0.4)',
     opportunity: 'rgba(0,214,143,0.4)',
     celebration: 'rgba(0,214,143,0.5)',
-    action:      'rgba(99,102,241,0.4)',
+    action:      'rgba(26,143,168,0.4)',
     info:        'rgba(255,255,255,0.12)',
   };
   const borderColor = INSIGHT_BORDER[insight?.insight_type] || INSIGHT_BORDER.info;
@@ -56,19 +56,14 @@ export default function BinthContextual({ page }) {
       className={`glass-card p-4 relative overflow-hidden group transition-all duration-500 ${isHighUrgency ? 'ring-2 ring-coral/20 bg-coral/5 dark:bg-coral/10' : ''}`} 
       style={{ borderLeft: `3px solid ${borderColor}` }}
     >
-      {/* Background Sparkle Effect */}
-      <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-        <Sparkles size={48} className="text-gold" />
-      </div>
-
       <div className="flex items-start gap-3 relative z-10">
-        <div className="w-10 h-10 rounded-full bg-linear-to-br from-gold to-yellow-600 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center shrink-0">
           <span className="text-lg font-bold text-white">B</span>
         </div>
         
         <div className="flex-1 min-w-0">
           <div className="flex justify-between items-center mb-1">
-            <span className="text-[10px] uppercase tracking-widest font-bold text-gold">{t('binth_local.title')}</span>
+            <span className="text-xs font-bold text-gold">{t('binth_local.title')}</span>
             <button onClick={() => fetchInsight(undefined, true)} aria-label={t('binth_local.refresh')} disabled={loading} className="text-slate-600 dark:text-slate-400 hover:text-gold transition-colors">
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             </button>
@@ -88,7 +83,7 @@ export default function BinthContextual({ page }) {
               {/* ─ Biblical Insight ─ */}
               {insight.biblical_insight && (
                 <div className="mt-2 flex items-start gap-2 text-[11px] text-amber-600 dark:text-amber-400">
-                  <span className="mt-px shrink-0">&#128214;</span>
+                  <BookOpen size={14} aria-hidden="true" className="mt-px shrink-0" />
                   <em className="opacity-90">{insight.biblical_insight}</em>
                 </div>
               )}
@@ -103,7 +98,7 @@ export default function BinthContextual({ page }) {
               <div className="mt-3 flex flex-wrap gap-2">
                 {isHighUrgency && (
                   <button 
-                    className="text-[11px] bg-coral/20 hover:bg-coral/30 text-coral dark:text-coral-light px-3 py-2 rounded-lg font-bold uppercase tracking-widest transition-all border border-coral/20"
+                    className="text-[11px] bg-coral/20 hover:bg-coral/30 text-coral dark:text-coral-light px-3 py-2 rounded-lg font-bold transition-all border border-coral/20"
                     onClick={() => navigate('/orcamento')}
                   >
                     {t('binth_local.review')}

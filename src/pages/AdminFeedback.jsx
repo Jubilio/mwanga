@@ -144,7 +144,7 @@ export default function AdminFeedback() {
                   {new Date(item.created_at).toLocaleDateString(uiLocale(), { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                 </div>
                 {item.screenshot_url && (
-                  <span style={{ fontSize: '10px', fontWeight: 700, color: G.blue, background: `${G.blue}15`, padding: '4px 8px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: 700, color: G.blue, background: `${G.blue}15`, padding: '4px 8px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <ImageIcon size={10} /> {ui("Inclui Screenshot")} </span>
                 )}
               </div>

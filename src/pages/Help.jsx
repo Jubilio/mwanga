@@ -177,7 +177,7 @@ export default function Help() {
       )}
 
       {searching && (
-        <p className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400" style={{ margin: '0 0 12px' }} aria-live="polite">
+        <p className="px-1 text-xs font-bold text-slate-600 dark:text-slate-400" style={{ margin: '0 0 12px' }} aria-live="polite">
           {t(results.length === 1 ? 'help.results_one' : 'help.results_other', { count: results.length })}
         </p>
       )}
@@ -186,7 +186,7 @@ export default function Help() {
         <div style={{ display: 'grid', gap: 12 }}>
           {groups.map((group) => (
             <section key={group.id} className="glass-card" style={{ margin: 0, padding: '16px 16px 4px' }}>
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-ocean dark:text-sky-light">
+              <div className="flex items-center gap-2 text-[11px] font-bold text-ocean dark:text-sky-light">
                 <group.icon size={14} /> {t(`help.categories.${group.id}`)}
               </div>
               <div style={{ marginTop: 4 }}>

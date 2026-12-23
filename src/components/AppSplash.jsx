@@ -109,7 +109,7 @@ export default function AppSplash() {
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}
           >
             <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: '0.08em', color: '#f1f5f9' }}>MWANGA</span>
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.28em', color: '#7dd3fc' }}>FINANCIAL LIGHT</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#7dd3fc' }}>FINANCIAL LIGHT</span>
           </MotionDiv>
 
           <MotionDiv

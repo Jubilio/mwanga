@@ -1,16 +1,14 @@
 import { uiLocale } from '../utils/uiTranslation';
-import { Plus, ArrowUpRight, Coins, Target, MessageSquare, PieChart, CreditCard, Brain } from 'lucide-react';
+import { Plus, ArrowUpRight, ChevronRight, Coins, MessageSquare } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import BinthContextual from '../components/BinthContextual';
 import BalanceTrendChart from '../components/BalanceTrendChart';
 import { useFinance } from '../hooks/useFinance';
 import {
   calcFinancialScore,
   calcMonthlyTotals,
-  calcSavingsRate,
   fmt,
   getFinancialMonthKey
 } from '../utils/calculations';
@@ -24,7 +22,7 @@ import DataLoadErrorBanner from '../components/dashboard/DataLoadErrorBanner';
 import TrialBanner from '../components/dashboard/TrialBanner';
 import DashboardHero from '../components/dashboard/DashboardHero';
 import DashboardQuickActions from '../components/dashboard/DashboardQuickActions';
-import { HealthCard, AlertsCard, AccountsCard, CashFlowCard, StewardshipCard } from '../components/dashboard/DashboardCards';
+import { HealthCard, AccountsCard, StewardshipCard } from '../components/dashboard/DashboardCards';
 import FinancialCoachCard from '../components/dashboard/FinancialCoachCard';
 import DashboardTransactions from '../components/dashboard/DashboardTransactions';
 import { useStewardship } from '../hooks/useStewardship';
@@ -58,14 +56,15 @@ export default function Dashboard() {
 
   const totals = calcMonthlyTotals(state.transacoes, monthKey, state.rendas, startDay);
   const score = calcFinancialScore(state.transacoes, state.budgets, monthKey, state.rendas, startDay);
-  const savingsRate = calcSavingsRate(totals.totalIncome, totals.totalExpenses);
 
   const totalContas = state.contas?.reduce((acc, curr) => acc + Number(curr.current_balance || 0), 0) || 0;
   const cashSetting = Number(state.settings.cash_balance || 0);
   const realBalance = totalContas + cashSetting;
   const pendingHousing = state.rendas.filter(r => r.estado === 'pendente').length;
   const pendingDebts = state.dividas.filter(d => Number(d.remaining_amount || 0) > 0).length;
-  const totalAlerts = pendingDebts + pendingHousing;
+  const pending = pendingDebts > 0
+    ? { label: t('dashboard.pending_debts', { count: pendingDebts }), to: '/dividas' }
+    : pendingHousing > 0 ? { label: t('dashboard.pending_housing', { count: pendingHousing }), to: '/habitacao' } : null;
 
   const latestTransactions = useMemo(() =>
     [...state.transacoes]
@@ -89,24 +88,16 @@ export default function Dashboard() {
   const scoreColor = score > 70 ? 'text-leaf dark:text-leaf-light' : score > 40 ? 'text-gold dark:text-gold-light' : 'text-coral';
   const scoreLabel = score > 70 ? t('dashboard.health.excellent') : score > 40 ? t('dashboard.health.moderate') : t('dashboard.health.attention');
 
-  // Atalhos do Início: as tarefas do dia a dia, sem abrir menus.
+  // Atalhos do Início: só o que se faz todos os dias. Metas, orçamento e dívidas estão em Planear.
   const quickActions = [
-    { icon: Plus, label: t('nav.expense'), gradient: 'from-coral to-coral-light', shadow: 'shadow-coral/20',
+    { icon: Plus, label: t('nav.expense'),
       onClick: () => navigate('/transacoes', { state: { openModal: true, tipo: 'despesa' } }) },
-    { icon: ArrowUpRight, label: t('nav.income'), gradient: 'from-leaf to-leaf-light', shadow: 'shadow-leaf/20',
+    { icon: ArrowUpRight, label: t('nav.income'),
       onClick: () => navigate('/transacoes', { state: { openModal: true, tipo: 'receita' } }) },
-    { icon: MessageSquare, label: t('nav.sms_short'), gradient: 'from-ocean to-sky', shadow: 'shadow-ocean/20',
+    { icon: MessageSquare, label: t('nav.sms_short'),
       onClick: () => navigate('/sms-import') },
-    { icon: Coins, label: t('nav.xitique'), gradient: 'from-gold to-gold-light', shadow: 'shadow-gold/20',
+    { icon: Coins, label: t('nav.xitique'),
       onClick: () => navigate('/xitique') },
-    { icon: Target, label: t('nav.goals'), gradient: 'from-sky to-ocean', shadow: 'shadow-ocean/20',
-      onClick: () => navigate('/metas') },
-    { icon: PieChart, label: t('nav.budget'), gradient: 'from-leaf-light to-sky', shadow: 'shadow-sky/20',
-      onClick: () => navigate('/orcamento') },
-    { icon: CreditCard, label: t('nav.debts'), gradient: 'from-coral-light to-gold', shadow: 'shadow-coral/20',
-      onClick: () => navigate('/dividas') },
-    { icon: Brain, label: t('nav.ask_binth'), gradient: 'from-gold-deep to-ocean', shadow: 'shadow-ocean/20',
-      onClick: () => navigate('/insights') },
   ];
 
   const formattedBalance = useMemo(() => {
@@ -172,6 +163,8 @@ export default function Dashboard() {
     >
       <DashboardHero 
         greeting={greeting}
+        firstName={`${state.user?.name || ''}`.trim().split(/\s+/)[0]}
+        startDay={startDay}
         handleRefresh={handleRefresh}
         isRefreshing={isRefreshing}
         t={t}
@@ -188,10 +181,22 @@ export default function Dashboard() {
 
       <TrialBanner />
 
-      <DashboardQuickActions 
-        quickActions={quickActions} 
-        itemVariants={itemVariants} 
-      />
+      <DashboardQuickActions quickActions={quickActions} itemVariants={itemVariants} />
+
+      {!state.loadError && <FirstStepsCard />}
+
+      {pending && (
+        <button
+          type="button"
+          onClick={() => navigate(pending.to)}
+          className="glass-card min-h-12 px-6 py-4 text-left text-sm font-bold text-[var(--color-text)]"
+          // Inline flex: the unlayered .glass-card and button rules beat Tailwind's layout utilities.
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
+        >
+          {pending.label}
+          <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[var(--color-muted)]" />
+        </button>
+      )}
 
       {!state.loadError && (
         <MotionDiv variants={itemVariants}>
@@ -199,206 +204,41 @@ export default function Dashboard() {
         </MotionDiv>
       )}
 
-      {!state.loadError && <FeesCard hidden={!showBalance} />}
-
-      {!state.loadError && <FirstStepsCard />}
-
-      <JourneySummary />
-
-      <MotionDiv variants={itemVariants}>
-        <FinancialCoachCard 
-          coach={coach} 
-          loading={binthLoading} 
-          error={binthError} 
-          onRefresh={refetchBinth} 
-        />
-      </MotionDiv>
-
-      {/* Harness Design: Dynamic Layout Engine */}
-      {(() => {
-        const priorityId = coach?.priority?.id;
-        const isCritical = ['emergency_liquidity', 'severe_overbudget', 'debt_pressure', 'housing_pending'].includes(priorityId);
-        const isGrowth = ['goal_accelerator', 'stability_celebration'].includes(priorityId);
-
-        if (isCritical) {
-          return (
-            <>
-              {/* Critical State: Alerts & Cash Flow taking precedence */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <AlertsCard 
-                  navigate={navigate}
-                  totalAlerts={totalAlerts}
-                  pendingDebts={pendingDebts}
-                  pendingHousing={pendingHousing}
-                  itemVariants={itemVariants}
-                />
-                <CashFlowCard 
-                  navigate={navigate}
-                  totals={totals}
-                  showBalance={showBalance}
-                  currency={currency}
-                  savingsRate={savingsRate}
-                  itemVariants={itemVariants}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <HealthCard 
-                  navigate={navigate}
-                  score={score}
-                  scoreColor={scoreColor}
-                  scoreLabel={scoreLabel}
-                  itemVariants={itemVariants}
-                  t={t}
-                />
-                <AccountsCard 
-                  navigate={navigate}
-                  state={state}
-                  showBalance={showBalance}
-                  currency={currency}
-                  maxContaBalance={maxContaBalance}
-                  totalContas={totalContas}
-                  itemVariants={itemVariants}
-                />
-                <StewardshipCard
-                  navigate={navigate}
-                  stats={stats}
-                  badges={badges}
-                  itemVariants={itemVariants}
-                />
-              </div>
-
-              <MotionDiv variants={itemVariants}>
-                <BalanceTrendChart data={trendData} currency={currency} />
-              </MotionDiv>
-            </>
-          );
-        }
-
-        if (isGrowth) {
-          return (
-            <>
-              {/* Growth State: Gamification (Stewardship) & Health prioritized */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <HealthCard 
-                  navigate={navigate}
-                  score={score}
-                  scoreColor={scoreColor}
-                  scoreLabel={scoreLabel}
-                  itemVariants={itemVariants}
-                  t={t}
-                />
-                <div className="lg:col-span-2 relative">
-                   <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-gold to-leaf opacity-20 blur-md pointer-events-none"></div>
-                   <StewardshipCard
-                     navigate={navigate}
-                     stats={stats}
-                     badges={badges}
-                     itemVariants={itemVariants}
-                   />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <AccountsCard 
-                  navigate={navigate}
-                  state={state}
-                  showBalance={showBalance}
-                  currency={currency}
-                  maxContaBalance={maxContaBalance}
-                  totalContas={totalContas}
-                  itemVariants={itemVariants}
-                />
-                <AlertsCard 
-                  navigate={navigate}
-                  totalAlerts={totalAlerts}
-                  pendingDebts={pendingDebts}
-                  pendingHousing={pendingHousing}
-                  itemVariants={itemVariants}
-                />
-                <CashFlowCard 
-                  navigate={navigate}
-                  totals={totals}
-                  showBalance={showBalance}
-                  currency={currency}
-                  savingsRate={savingsRate}
-                  itemVariants={itemVariants}
-                />
-              </div>
-
-              <MotionDiv variants={itemVariants}>
-                <BalanceTrendChart data={trendData} currency={currency} />
-              </MotionDiv>
-            </>
-          );
-        }
-
-        // Default State (Maintenance / Neutral)
-        return (
-          <>
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-              <HealthCard 
-                navigate={navigate}
-                score={score}
-                scoreColor={scoreColor}
-                scoreLabel={scoreLabel}
-                itemVariants={itemVariants}
-                t={t}
-              />
-              <StewardshipCard
-                navigate={navigate}
-                stats={stats}
-                badges={badges}
-                itemVariants={itemVariants}
-              />
-              <AlertsCard 
-                navigate={navigate}
-                totalAlerts={totalAlerts}
-                pendingDebts={pendingDebts}
-                pendingHousing={pendingHousing}
-                itemVariants={itemVariants}
-              />
-            </div>
-
-            <MotionDiv variants={itemVariants}>
-              <BalanceTrendChart data={trendData} currency={currency} />
-            </MotionDiv>
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <AccountsCard 
-                navigate={navigate}
-                state={state}
-                showBalance={showBalance}
-                currency={currency}
-                maxContaBalance={maxContaBalance}
-                totalContas={totalContas}
-                itemVariants={itemVariants}
-              />
-              <CashFlowCard 
-                navigate={navigate}
-                totals={totals}
-                showBalance={showBalance}
-                currency={currency}
-                savingsRate={savingsRate}
-                itemVariants={itemVariants}
-              />
-            </div>
-          </>
-        );
-      })()}
-
-      <MotionDiv variants={itemVariants}>
-         <BinthContextual page="dashboard" />
-      </MotionDiv>
-
-      <DashboardTransactions 
+      <DashboardTransactions
         latestTransactions={latestTransactions}
         navigate={navigate}
         showBalance={showBalance}
         currency={currency}
         itemVariants={itemVariants}
-        t={t}
       />
+
+      {!state.loadError && <FeesCard hidden={!showBalance} />}
+
+      <MotionDiv variants={itemVariants}>
+        <FinancialCoachCard coach={coach} loading={binthLoading} error={binthError} onRefresh={refetchBinth} />
+      </MotionDiv>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <AccountsCard
+          navigate={navigate}
+          state={state}
+          showBalance={showBalance}
+          currency={currency}
+          maxContaBalance={maxContaBalance}
+          totalContas={totalContas}
+          itemVariants={itemVariants}
+        />
+        <MotionDiv variants={itemVariants}>
+          <BalanceTrendChart data={trendData} currency={currency} />
+        </MotionDiv>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <HealthCard navigate={navigate} score={score} scoreColor={scoreColor} scoreLabel={scoreLabel} itemVariants={itemVariants} t={t} />
+        <StewardshipCard navigate={navigate} stats={stats} badges={badges} itemVariants={itemVariants} />
+      </div>
+
+      <JourneySummary />
     </MotionDiv>
   );
 }

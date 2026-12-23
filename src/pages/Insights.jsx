@@ -2,7 +2,8 @@ import { ui, useUiLanguage } from '../utils/uiTranslation';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext, useLocation, useNavigate } from 'react-router-dom';
-import { Send, Sparkles, Brain, Mic, MicOff, Database, Layers, Compass, AlertTriangle } from 'lucide-react';
+import { Send, Lightbulb, Brain, Mic, MicOff, Database, Layers, Compass, AlertTriangle, BookOpen
+} from 'lucide-react';
 import api from '../utils/api';
 import { db } from '../db/db';
 import { ensureChatOwner } from '../utils/localChat';
@@ -19,7 +20,7 @@ const INSIGHT_COLORS = {
   warning:     { bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.3)',  dot: 'var(--ins-amber)' },
   opportunity: { bg: 'rgba(0,214,143,0.08)',   border: 'rgba(0,214,143,0.3)',   dot: 'var(--ins-green)' },
   celebration: { bg: 'rgba(0,214,143,0.1)',    border: 'rgba(0,214,143,0.4)',   dot: 'var(--ins-green)' },
-  action:      { bg: 'rgba(99,102,241,0.08)',  border: 'rgba(99,102,241,0.3)', dot: 'var(--ins-violet)' },
+  action:      { bg: 'rgba(26,143,168,0.08)',  border: 'rgba(26,143,168,0.3)', dot: 'var(--ins-accent)' },
   info:        { bg: 'var(--ins-surface)', border: 'var(--ins-border)', dot: 'var(--ins-soft)' },
   wisdom:      { bg: 'rgba(212,175,55,0.08)',  border: 'rgba(212,175,55,0.4)',  dot: 'var(--ins-gold)' },
 };
@@ -41,7 +42,7 @@ function TypingDots() {
       {[0, 1, 2].map(i => (
         <div key={i} style={{
           width: 7, height: 7, borderRadius: '50%',
-          background: '#7C3AED',
+          background: '#0a4d68',
           animation: `binthBounce 1.2s ease-in-out ${i * 0.2}s infinite`,
         }} />
       ))}
@@ -68,7 +69,7 @@ function ScoreRing({ score, label, biblicalLabel }) {
       </svg>
       <div>
         <div style={{ fontSize: 26, fontWeight: 700, color, lineHeight: 1 }}>{pct}</div>
-        <div style={{ fontSize: 11, color: 'var(--ins-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 4 }}>{ui(label)}</div>
+        <div style={{ fontSize: 11, color: 'var(--ins-muted)', marginTop: 4 }}>{ui(label)}</div>
         {biblicalLabel && (
           <div style={{ fontSize: 11, color, fontWeight: 700, marginTop: 4 }}>{ui(biblicalLabel)}</div>
         )}
@@ -286,7 +287,7 @@ export default function Insights() {
           cat: tr.category,
           account_id: state.settings.default_expense_account_id || null
         }).then(() => {
-          showToast(ui("Transação registada pela Binth! 🚀"), 'success');
+          showToast(ui("Transação registada pela Binth!"), 'success');
           // Update state manually or reload
           window.location.reload(); 
         });
@@ -363,10 +364,10 @@ export default function Insights() {
           0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
           30% { transform: translateY(-6px); opacity: 1; }
         }
-        .binth-input:focus { outline: none; border-color: rgba(124,58,237,0.4) !important; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+        .binth-input:focus { outline: none; border-color: rgba(10,77,104,0.4) !important; box-shadow: 0 0 0 3px rgba(10,77,104,0.1); }
         .binth-send:hover:not(:disabled) { background: #6D28D9 !important; transform: scale(1.05); }
         .binth-send:disabled { opacity: 0.4; cursor: not-allowed; }
-        .binth-qa:hover { background: rgba(124,58,237,0.15) !important; border-color: rgba(124,58,237,0.4) !important; }
+        .binth-qa:hover { background: rgba(10,77,104,0.15) !important; border-color: rgba(10,77,104,0.4) !important; }
         .cfg-input:focus { outline: none; border-color: rgba(245,158,11,0.4) !important; }
         .msg-appear { animation: msgIn 0.25s cubic-bezier(0.34,1.56,0.64,1); }
         @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -381,17 +382,17 @@ export default function Insights() {
           {/* Binth Avatar */}
           <div style={{
             width: 52, height: 52, borderRadius: 16, flexShrink: 0,
-            background: 'linear-gradient(135deg, #7C3AED, #4F46E5)',
+            background: 'var(--color-ocean)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 0 20px rgba(124,58,237,0.4)',
+            boxShadow: '0 0 20px rgba(10,77,104,0.4)',
           }}>
             <Brain size={26} color="#fff" />
           </div>
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--color-text)', letterSpacing: '-0.02em', margin: 0 }}>
-              Binth <span style={{ color: '#7C3AED' }}>{t('insights.title').split(' ')[1]}</span>
+              Binth <span style={{ color: 'var(--ins-accent)' }}>{t('insights.title').split(' ')[1]}</span>
             </h1>
-            <p style={{ fontSize: 12, color: 'var(--ins-muted)', margin: '4px 0 0', letterSpacing: '0.04em' }}>
+            <p style={{ fontSize: 12, color: 'var(--ins-muted)', margin: '4px 0 0', }}>
               {t('insights.subtitle')}
             </p>
           </div>
@@ -423,7 +424,7 @@ export default function Insights() {
                 <div style={{
                   maxWidth: '85%',
                   background: isUser
-                    ? 'linear-gradient(135deg, #7C3AED, #4F46E5)'
+                    ? 'var(--color-ocean)'
                     : colors.bg,
                   border: isUser ? 'none' : `1px solid ${colors.border}`,
                   borderRadius: isUser ? '18px 18px 4px 18px' : '4px 18px 18px 18px',
@@ -431,12 +432,12 @@ export default function Insights() {
                   color: 'var(--color-text)',
                   fontSize: 14,
                   lineHeight: 1.65,
-                  boxShadow: isUser ? '0 4px 20px rgba(124,58,237,0.3)' : 'none',
+                  boxShadow: isUser ? '0 4px 20px rgba(10,77,104,0.3)' : 'none',
                 }}>
                   {!isUser && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                       <div style={{ width: 6, height: 6, borderRadius: '50%', background: colors.dot }} />
-                      <span style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: colors.dot, fontWeight: 700 }}>Binth</span>
+                      <span style={{ fontSize: 11, color: colors.dot, fontWeight: 700 }}>Binth</span>
                     </div>
                   )}
                   {(msg.content || '').split('\n').map((line, li) => (
@@ -451,7 +452,7 @@ export default function Insights() {
                       display: 'flex', gap: 8, alignItems: 'flex-start',
                       fontSize: 11, color: 'var(--ins-gold)', lineHeight: 1.5,
                     }}>
-                      <span style={{ flexShrink: 0 }}>&#128214;</span>
+                      <BookOpen size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
                       <em>{msg.biblical_insight}</em>
                     </div>
                   )}
@@ -479,7 +480,7 @@ export default function Insights() {
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <button type="button" onClick={() => resolveProposal(msg, true)} disabled={actionBusy !== null} style={{
                         minHeight: 44, padding: '8px 20px', borderRadius: 22, fontSize: 13, fontWeight: 700,
-                        background: '#7C3AED', color: '#fff', border: 'none', cursor: 'pointer',
+                        background: '#0a4d68', color: '#fff', border: 'none', cursor: 'pointer',
                       }}>{actionBusy === msg.timestamp ? t('binth_actions.saving') : t('binth_actions.confirm')}</button>
                       <button type="button" onClick={() => resolveProposal(msg, false)} disabled={actionBusy !== null} style={{
                         minHeight: 44, padding: '8px 20px', borderRadius: 22, fontSize: 13, fontWeight: 700,
@@ -525,9 +526,9 @@ export default function Insights() {
                         disabled={loading}
                         style={{
                           padding: '4px 12px', borderRadius: 20, fontSize: 12,
-                          background: 'rgba(124,58,237,0.08)',
-                          border: '1px solid rgba(124,58,237,0.25)',
-                          color: 'var(--ins-violet)', cursor: 'pointer',
+                          background: 'rgba(10,77,104,0.08)',
+                          border: '1px solid rgba(10,77,104,0.25)',
+                          color: 'var(--ins-accent)', cursor: 'pointer',
                           transition: 'all 0.15s', fontFamily: "'DM Sans', sans-serif",
                         }}
                       >{ui(qa)}</button>
@@ -542,7 +543,7 @@ export default function Insights() {
           {loading && (
             <div className="msg-appear" style={{ display: 'flex', alignItems: 'flex-start' }}>
               <div style={{
-                background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.2)',
+                background: 'rgba(10,77,104,0.08)', border: '1px solid rgba(10,77,104,0.2)',
                 borderRadius: '4px 18px 18px 18px',
               }}>
                 <TypingDots />
@@ -577,7 +578,6 @@ export default function Insights() {
             </button>
           )}
           <div style={{ flex: 1, position: 'relative' }}>
-            <Sparkles size={14} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--ins-muted)', pointerEvents: 'none' }} />
             <input
               ref={inputRef}
               className="binth-input"
@@ -589,7 +589,7 @@ export default function Insights() {
               style={{
                 width: '100%', background: 'var(--ins-surface-2)',
                 border: '1px solid var(--ins-border)',
-                borderRadius: 12, padding: '12px 16px 12px 40px',
+                borderRadius: 12, padding: '12px 16px',
                 color: 'var(--color-text)', fontSize: 14,
                 fontFamily: "'DM Sans', sans-serif",
                 boxSizing: 'border-box', transition: 'border-color 0.2s, box-shadow 0.2s',
@@ -602,9 +602,9 @@ export default function Insights() {
             disabled={loading || !input.trim()}
             style={{
               width: 44, height: 44, borderRadius: 12, border: 'none', flexShrink: 0,
-              background: '#7C3AED', color: '#fff', cursor: 'pointer',
+              background: '#0a4d68', color: '#fff', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              transition: 'all 0.15s', boxShadow: '0 4px 14px rgba(124,58,237,0.35)',
+              transition: 'all 0.15s', boxShadow: '0 4px 14px rgba(10,77,104,0.35)',
             }}
           >
             <Send size={18} />
@@ -626,15 +626,15 @@ export default function Insights() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
               width: 36, height: 36, borderRadius: 10,
-              background: 'rgba(124,58,237,0.1)',
+              background: 'rgba(10,77,104,0.1)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              border: '1px solid rgba(124,58,237,0.2)'
+              border: '1px solid rgba(10,77,104,0.2)'
             }}>
-              <Database size={18} color="#a78bfa" />
+              <Database size={18} color="var(--ins-accent)" />
             </div>
             <div>
               <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-text)', margin: 0 }}> {ui("Como a Binth Aprende dos Teus Dados")} </h3>
-              <p style={{ fontSize: 11, color: 'var(--ins-muted)', margin: '4px 0 0' }}> {ui("IA ativa a mapear o teu ecossistema financeiro real")} </p>
+              <p style={{ fontSize: 11, color: 'var(--ins-muted)', margin: '4px 0 0' }}> {ui("A ler os teus movimentos reais")} </p>
             </div>
           </div>
           
@@ -648,7 +648,7 @@ export default function Insights() {
               width: 6, height: 6, borderRadius: '50%',
               background: '#00D68F',
               animation: 'binthBounce 1.2s infinite'
-            }} /> {ui("APRENDIZADO ATIVO (100%)")} </div>
+            }} /> {ui("Aprendizado ativo (100%)")} </div>
         </div>
 
         {/* Dynamic Learning Stats */}
@@ -660,17 +660,17 @@ export default function Insights() {
         }}>
           {/* 1. Transactions Synced */}
           <div style={{ background: 'var(--ins-surface)', border: '1px solid var(--ins-border)', borderRadius: 14, padding: 16 }}>
-            <span style={{ fontSize: 10, color: 'var(--ins-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>{ui("Dados Mapeados")}</span>
+            <span style={{ fontSize: 11, color: 'var(--ins-muted)', fontWeight: 700 }}>{ui("Dados Mapeados")}</span>
             <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginTop: 4, display: 'flex', alignItems: 'baseline', gap: 4 }}>
               {state.transacoes?.length || 0}
               <span style={{ fontSize: 11, color: 'var(--ins-muted)', fontWeight: 400 }}>{ui("itens")}</span>
             </div>
-            <p style={{ fontSize: 10, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("Padrões de gastos e receitas analisados automaticamente.")} </p>
+            <p style={{ fontSize: 11, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("Padrões de gastos e receitas analisados automaticamente.")} </p>
           </div>
 
           {/* 2. Savings Rate */}
           <div style={{ background: 'var(--ins-surface)', border: '1px solid var(--ins-border)', borderRadius: 14, padding: 16 }}>
-            <span style={{ fontSize: 10, color: 'var(--ins-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>{ui("Taxa de Poupança")}</span>
+            <span style={{ fontSize: 11, color: 'var(--ins-muted)', fontWeight: 700 }}>{ui("Taxa de Poupança")}</span>
             <div style={{
               fontSize: 20, fontWeight: 700,
               color: stats.savingsRate > 20 ? 'var(--ins-green)' : stats.savingsRate > 0 ? 'var(--ins-amber)' : 'var(--ins-red)',
@@ -678,40 +678,40 @@ export default function Insights() {
             }}>
               {stats.savingsRate ? `${Math.round(stats.savingsRate)}%` : '0%'}
             </div>
-            <p style={{ fontSize: 10, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("Margem livre detetada após subtrair despesas de receitas.")} </p>
+            <p style={{ fontSize: 11, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("Margem livre detetada após subtrair despesas de receitas.")} </p>
           </div>
 
           {/* 3. Cash Runway */}
           <div style={{ background: 'var(--ins-surface)', border: '1px solid var(--ins-border)', borderRadius: 14, padding: 16 }}>
-            <span style={{ fontSize: 10, color: 'var(--ins-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>{ui("Reserva de Emergência")}</span>
+            <span style={{ fontSize: 11, color: 'var(--ins-muted)', fontWeight: 700 }}>{ui("Reserva de Emergência")}</span>
             <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginTop: 4, display: 'flex', alignItems: 'baseline', gap: 4 }}>
               {stats.runwayMonths || 0}
               <span style={{ fontSize: 11, color: 'var(--ins-muted)', fontWeight: 400 }}>{ui("meses")}</span>
             </div>
-            <p style={{ fontSize: 10, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("Tempo que sobreviverias com os saldos líquidos atuais.")} </p>
+            <p style={{ fontSize: 11, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("Tempo que sobreviverias com os saldos líquidos atuais.")} </p>
           </div>
 
           {/* 4. Active Accounts */}
           <div style={{ background: 'var(--ins-surface)', border: '1px solid var(--ins-border)', borderRadius: 14, padding: 16 }}>
-            <span style={{ fontSize: 10, color: 'var(--ins-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>{ui("Canais Conectados")}</span>
+            <span style={{ fontSize: 11, color: 'var(--ins-muted)', fontWeight: 700 }}>{ui("Canais Conectados")}</span>
             <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--color-text)', marginTop: 4, display: 'flex', alignItems: 'baseline', gap: 4 }}>
               {state.contas?.length || 0}
               <span style={{ fontSize: 11, color: 'var(--ins-muted)', fontWeight: 400 }}>{ui("contas")}</span>
             </div>
-            <p style={{ fontSize: 10, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("M-Pesa, e-mola, carteira física e contas sincronizadas.")} </p>
+            <p style={{ fontSize: 11, color: 'var(--ins-soft)', margin: '8px 0 0', lineHeight: 1.4 }}> {ui("M-Pesa, e-mola, carteira física e contas sincronizadas.")} </p>
           </div>
         </div>
 
         {/* AI Recommendations */}
         <div style={{
-          background: 'rgba(124,58,237,0.04)',
-          border: '1px solid rgba(124,58,237,0.12)',
+          background: 'rgba(10,77,104,0.04)',
+          border: '1px solid rgba(10,77,104,0.12)',
           borderRadius: 16,
           padding: '16px 16px'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <Sparkles size={14} color="#a78bfa" />
-            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ins-violet)', textTransform: 'uppercase', letterSpacing: '0.05em' }}> {ui("Intervenções Inteligentes Recomendadas")} </span>
+            <Lightbulb size={14} color="var(--ins-accent)" />
+            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ins-accent)', }}> {ui("Acções recomendadas")} </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -740,7 +740,7 @@ export default function Insights() {
                 <Layers size={14} color="#F59E0B" style={{ marginTop: 4, flexShrink: 0 }} />
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-text)' }}>{ui("Criar Limites de Orçamento")}</div>
-                  <p style={{ fontSize: 11, color: 'var(--ins-soft)', margin: '4px 0 0', lineHeight: 1.4 }}> {ui("Sem limites definidos, o teu dinheiro flui sem direção. Cria o teu primeiro orçamento para ensinar a IA a proteger o teu consumo.")} </p>
+                  <p style={{ fontSize: 11, color: 'var(--ins-soft)', margin: '4px 0 0', lineHeight: 1.4 }}> {ui("Ainda não tens limites por categoria. Cria o primeiro orçamento para saberes quando estás perto do limite.")} </p>
                 </div>
               </div>
             )}
@@ -771,7 +771,7 @@ export default function Insights() {
       {score?.factors?.length > 0 && (
         <div style={{ marginTop: 24, background: 'var(--ins-surface)', border: '1px solid var(--ins-border)', borderRadius: 16, padding: '16px 24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ins-muted)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ins-muted)', }}>
               {t('insights.score_section.title')}
             </div>
             {score.biblical_label && (
@@ -795,7 +795,7 @@ export default function Insights() {
                     <div>
                       <span style={{ fontSize: 12, color: 'var(--ins-soft)' }}>{ui(f.name)}</span>
                       {f.biblical_principle && (
-                        <span style={{ fontSize: 10, color: 'var(--ins-gold)', marginLeft: 8, opacity: 0.8 }}>&#128214; {f.biblical_principle}</span>
+                        <span style={{ fontSize: 11, color: 'var(--ins-gold)', marginLeft: 8, opacity: 0.8 }}>{f.biblical_principle}</span>
                       )}
                     </div>
                     <span style={{ fontSize: 12, color: col, fontWeight: 700 }}>{f.pts}/{f.max} · {f.value}</span>

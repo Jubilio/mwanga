@@ -1,3 +1,4 @@
+import { Crown } from 'lucide-react';
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,12 +30,12 @@ export function Card({ children, style = {}, onClick, glow }) {
 export function Btn({ children, onClick, variant = "gold", size = "md", disabled, style = {} }) {
   useUiLanguage();
   const bg = {
-    gold: `linear-gradient(135deg,${G.gold},${G.gold2})`,
-    green: `linear-gradient(135deg,${G.credit},${G.credit2})`,
+    gold: G.gold,
+    green: G.credit,
     ghost: "transparent",
-    danger: `linear-gradient(135deg,${G.danger},#b91c1c)`,
+    danger: G.danger,
   }[variant];
-  const clr = variant === "ghost" ? G.muted : "#000";
+  const clr = variant === "ghost" ? G.muted : variant === "green" ? "#fff" : "#000";
   const border = variant === "ghost" ? `1px solid ${G.border}` : "none";
   const pad = { sm: "8px 16px", md: "12px 24px", lg: "16px 32px" }[size];
   const fs = { sm: 12, md: 14, lg: 16 }[size];
@@ -116,7 +117,7 @@ export function ProGate({ children, isPro, title, description }) {
         background: "var(--credit-overlay, rgba(7,9,15,0.72))", backdropFilter: "blur(2px)",
         borderRadius: 20, border: `1px solid ${G.gold}40`,
       }}>
-        <div style={{ fontSize: 36 }}>👑</div>
+        <div style={{ fontSize: 36 }}><Crown size={27} aria-hidden="true" /></div>
         <div style={{ fontSize: 16, fontWeight: 700, color: G.gold, fontFamily: "Sora,sans-serif", textAlign: "center" }}>
           {title || t('credit.pro_gate.title')}
         </div>
@@ -125,7 +126,7 @@ export function ProGate({ children, isPro, title, description }) {
         </div>
         <a href="/pricing" style={{
           marginTop: 4, padding: "12px 32px", borderRadius: 12,
-          background: `linear-gradient(135deg,${G.gold},${G.gold2})`,
+          background: G.gold,
           color: "#000", fontWeight: 700, fontSize: 14, textDecoration: "none",
           boxShadow: `0 4px 18px ${G.goldGlow}`,
         }}>{t('credit.pro_gate.btn')}</a>

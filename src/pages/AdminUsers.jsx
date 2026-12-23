@@ -158,7 +158,7 @@ export default function AdminUsers() {
           <div style={{ fontWeight: 700, marginBottom: '8px' }}>{`Recuperação de senha para ${resetInfo.email}`}</div>
           <div style={{ color: G.muted, marginBottom: '12px' }}>{ui("Válido durante 24 horas. Envie só depois de confirmar que é a pessoa.")}</div>
           <div style={{ wordBreak: 'break-all', marginBottom: '8px' }}>{resetInfo.url}</div>
-          <div style={{ marginBottom: '12px' }}>{ui("Código")}: <strong style={{ letterSpacing: '0.2em', fontSize: '15px' }}>{resetInfo.code}</strong></div>
+          <div style={{ marginBottom: '12px' }}>{ui("Código")}: <strong style={{ fontSize: '15px' }}>{resetInfo.code}</strong></div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button onClick={copyReset} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', borderRadius: '10px', background: G.card, border: `1px solid ${G.border}`, color: G.text, cursor: 'pointer', fontWeight: 700, fontSize: '12px' }}>
               <Copy size={14} /> {copied ? ui("Copiado") : ui("Copiar mensagem")}
@@ -182,7 +182,7 @@ export default function AdminUsers() {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ color: G.muted, fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', borderBottom: `1px solid ${G.border}` }}>
+              <tr style={{ color: G.muted, fontSize: '11px', fontWeight: 700, borderBottom: `1px solid ${G.border}` }}>
                 <th style={{ padding: '16px 16px', textAlign: 'left' }}>{ui("Utilizador")}</th>
                 <th style={{ padding: '16px 16px', textAlign: 'left' }}>KYC</th>
                 <th style={{ padding: '16px 16px', textAlign: 'left' }}>Score</th>
@@ -196,7 +196,7 @@ export default function AdminUsers() {
                   <td style={{ padding: '16px' }}>
                     <div style={{ fontWeight: 700 }}>{user.name}</div>
                     <div style={{ fontSize: '11px', color: G.muted }}>{user.email}</div>
-                    <div style={{ fontSize: '10px', color: G.muted, marginTop: '4px' }}>
+                    <div style={{ fontSize: '11px', color: G.muted, marginTop: '4px' }}>
                       {user.role === 'admin' ? '🛡️ Admin' : ui("Utilizador")}
                     </div>
                   </td>
@@ -216,7 +216,7 @@ export default function AdminUsers() {
                           type="button"
                           onClick={() => openProtectedFile(protectedFilePath('kyc', doc.document_url)).catch(() => {})}
                           style={{
-                            fontSize: '10px', padding: '4px 8px', borderRadius: '6px',
+                            fontSize: '11px', padding: '4px 8px', borderRadius: '6px',
                             background: G.card, border: `1px solid ${G.border}`,
                             color: G.muted, textDecoration: 'none', cursor: 'pointer',
                           }}

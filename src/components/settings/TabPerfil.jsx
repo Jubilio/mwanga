@@ -1,5 +1,5 @@
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
-import { User, Sparkles, Home as HomeIcon, Heart, Lock, MessageSquare } from 'lucide-react';
+import { User, Home as HomeIcon, Heart, Lock, MessageSquare, Crown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export default function TabPerfil({ form, setFormDirty, state }) {
@@ -13,10 +13,10 @@ export default function TabPerfil({ form, setFormDirty, state }) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold/15 text-[var(--color-gold-text)]">
-              <Sparkles size={20} aria-hidden="true" />
+              <Crown size={20} aria-hidden="true" />
             </div>
             <div>
-              {tier !== 'admin' && <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-muted)]">{t('settings.reliable.subscription')}</p>}
+              {tier !== 'admin' && <p className="text-xs font-bold text-[var(--color-muted)]">{t('settings.reliable.subscription')}</p>}
               <p className="text-lg font-bold text-[var(--color-text)]">{t(`settings.reliable.tiers.${tier}`, { defaultValue: t('settings.reliable.tiers.free') })}</p>
             </div>
           </div>
@@ -32,7 +32,7 @@ export default function TabPerfil({ form, setFormDirty, state }) {
         </div>
 
         <div className="flex items-center gap-4 mb-10">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-500 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+          <div className="w-12 h-12 rounded-2xl bg-cyan-700 flex items-center justify-center text-white shadow-lg shadow-cyan-200">
             <User size={24} />
           </div>
           <div>
@@ -47,11 +47,11 @@ export default function TabPerfil({ form, setFormDirty, state }) {
               <div className="p-2 rounded-xl bg-teal-500/10 text-teal-400">
                 <User size={18} />
               </div>
-              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest">{t('settings.perfil.personal_info')}</h3>
+              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">{t('settings.perfil.personal_info')}</h3>
             </div>
 
             <div className="group transition-all">
-              <label htmlFor="settings-user_name" className="block text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-2 ml-1">{t('settings.perfil.user_name_label')}</label>
+              <label htmlFor="settings-user_name" className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2 ml-1">{t('settings.perfil.user_name_label')}</label>
               <div className="relative">
                 <input id="settings-user_name"
                   type="text"
@@ -60,13 +60,10 @@ export default function TabPerfil({ form, setFormDirty, state }) {
                   className="premium-input"
                   placeholder={t('settings.perfil.user_name_placeholder')}
                 />
-                <div className="absolute right-5 top-1/2 -translate-y-1/2 opacity-20 group-focus-within:opacity-100 transition-opacity">
-                  <Sparkles size={18} className="text-teal-400" />
-                </div>
               </div>
             </div>
             <div className="group transition-all mt-6">
-              <label htmlFor="settings-whatsapp_number" className="block text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-2 ml-1">{ui("Número de WhatsApp")}</label>
+              <label htmlFor="settings-whatsapp_number" className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2 ml-1">{ui("Número de WhatsApp")}</label>
               <div className="relative">
                 <input
                   id="settings-whatsapp_number" type="tel" autoComplete="tel"
@@ -79,7 +76,7 @@ export default function TabPerfil({ form, setFormDirty, state }) {
                   <MessageSquare size={18} className="text-teal-400" />
                 </div>
               </div>
-              <p className="mt-2 text-[10px] text-slate-600 dark:text-slate-400 italic"> {ui("Usado para falar com a Binth via WhatsApp e receber alertas críticos.")} </p>
+              <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 italic"> {ui("Usado para falar com a Binth via WhatsApp e receber alertas críticos.")} </p>
             </div>
 
 
@@ -90,11 +87,11 @@ export default function TabPerfil({ form, setFormDirty, state }) {
               <div className="p-2 rounded-xl bg-sky-500/10 text-sky-400">
                 <HomeIcon size={18} />
               </div>
-              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest">{t('settings.perfil.family_info')}</h3>
+              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">{t('settings.perfil.family_info')}</h3>
             </div>
 
             <div className="group transition-all">
-              <label htmlFor="settings-household_name" className="block text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-2 ml-1">{t('settings.perfil.household_name_label')}</label>
+              <label htmlFor="settings-household_name" className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2 ml-1">{t('settings.perfil.household_name_label')}</label>
               <div className="relative">
                 <input id="settings-household_name"
                   type="text"

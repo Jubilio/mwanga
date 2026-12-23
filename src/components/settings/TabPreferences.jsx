@@ -46,11 +46,11 @@ export default function TabPreferences({
               <div className="p-2 rounded-xl bg-teal-500/10 text-teal-600">
                 <Globe size={18} />
               </div>
-              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest">{t('settings.pref.region_section')}</h3>
+              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">{t('settings.pref.region_section')}</h3>
             </div>
 
             <div className="group">
-              <label htmlFor="settings-currency" className="block text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-2">{t('settings.pref.currency_label')}</label>
+              <label htmlFor="settings-currency" className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">{t('settings.pref.currency_label')}</label>
               <select id="settings-currency"
                 value={form.currency}
                 onChange={(e) => setFormDirty(f => ({ ...f, currency: e.target.value }))}
@@ -66,18 +66,18 @@ export default function TabPreferences({
 
           <div className="space-y-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600">
+              <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-800">
                 <Zap size={18} />
               </div>
-              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest">{t('settings.pref.personalization_section')}</h3>
+              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">{t('settings.pref.personalization_section')}</h3>
             </div>
 
             <div className="group">
-              <label htmlFor="settings-financial_month_start_day" className="block text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-2">{t('settings.pref.reset_day_label')}</label>
+              <label htmlFor="settings-financial_month_start_day" className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">{t('settings.pref.reset_day_label')}</label>
               <select id="settings-financial_month_start_day"
                 value={form.financial_month_start_day}
                 onChange={(e) => setFormDirty(f => ({ ...f, financial_month_start_day: e.target.value }))}
-                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-6 py-4 text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500/40 transition-all appearance-none cursor-pointer font-normal"
+                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-6 py-4 text-slate-800 dark:text-slate-100 outline-none focus:border-cyan-500/40 transition-all appearance-none cursor-pointer font-normal"
               >
                 {[...Array(31)].map((_, i) => (
                   <option className="text-slate-900 bg-white dark:bg-slate-800 dark:text-white" key={i + 1} value={i + 1}>{t('settings.pref.reset_day_option', { day: i + 1 })}</option>
@@ -90,7 +90,7 @@ export default function TabPreferences({
               className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 cursor-pointer hover:bg-white transition-all group shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-xl ${state.darkMode ? 'bg-amber-100 text-amber-600' : 'bg-indigo-100 text-indigo-600'}`}>
+                <div className={`p-2 rounded-xl ${state.darkMode ? 'bg-amber-100 text-amber-600' : 'bg-cyan-100 text-cyan-800'}`}>
                   {state.darkMode ? <Sun size={20} /> : <Moon size={20} />}
                 </div>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{t('settings.pref.dark_mode_label')}</span>
@@ -109,10 +109,10 @@ export default function TabPreferences({
           <div className="bg-white/5 backdrop-blur-3xl rounded-[1.4rem] p-6">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between mb-8">
               <div className="flex-1 min-w-0">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.11em]">
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold">
                   <Bell size={12} /> {t('settings.pref.push.tag')}
                 </div>
-                <h5 className="text-sm font-bold uppercase tracking-[0.11em]">{t('settings.pref.push.title')}</h5>
+                <h5 className="text-sm font-bold">{t('settings.pref.push.title')}</h5>
                 <p className="mt-2 text-[12px] text-white/75 leading-relaxed">
                   {t('settings.pref.push.description')}
                 </p>
@@ -133,7 +133,7 @@ export default function TabPreferences({
                       showToast(t(`settings.toasts.push_errors.${reason.key}`, reason.values), 'error');
                     }
                   }}
-                  className="rounded-2xl bg-white px-6 py-3 text-xs font-bold uppercase tracking-widest text-ocean hover:bg-slate-50 dark:bg-slate-900 transition-all disabled:opacity-50 shadow-xl"
+                  className="rounded-2xl bg-white px-6 py-3 text-xs font-bold text-ocean hover:bg-slate-50 dark:bg-slate-900 transition-all disabled:opacity-50 shadow-xl"
                 >
                   {isSubscribed ? t('settings.pref.push.btn_on') : t('settings.pref.push.btn_off')}
                 </button>
@@ -142,7 +142,7 @@ export default function TabPreferences({
                     type="button"
                     disabled={isPushLoading}
                     onClick={async () => { try { await disablePush(); showToast(t('settings.reliable.push_disabled'), 'success'); } catch { showToast(t('settings.reliable.push_disable_error'), 'error'); } }}
-                    className="px-6 py-2 text-[10px] font-bold text-white/50 hover:text-white transition-colors"
+                    className="px-6 py-2 text-xs font-bold text-white/50 hover:text-white transition-colors"
                   >
                     {t('settings.pref.push.disable_btn')}
                   </button>
@@ -154,7 +154,7 @@ export default function TabPreferences({
               <div role="alert" className="mb-4 rounded-2xl border border-rose-300/30 bg-rose-500/15 p-4 text-[12px] leading-relaxed text-white">
                 <p className="font-bold">{t('settings.toasts.push_error')}</p>
                 <p className="mt-1 text-white/85">{t(`settings.toasts.push_errors.${pushError.key}`, pushError.values)}</p>
-                <p className="mt-2 font-mono text-[10px] text-white/60 break-all">{t('settings.toasts.push_errors.code', { code: pushError.code, interpolation: { escapeValue: false } })}</p>
+                <p className="mt-2 font-mono text-xs text-white/60 break-all">{t('settings.toasts.push_errors.code', { code: pushError.code, interpolation: { escapeValue: false } })}</p>
               </div>
             ) : null}
             {!isSupported ? <p role="status" className="mb-4 text-sm">{t('settings.reliable.push_unsupported')}</p> : null}
@@ -164,7 +164,7 @@ export default function TabPreferences({
                   <AlertTriangle size={20} />
                 </div>
                 <div>
-                  <h6 className="text-[12px] font-bold uppercase tracking-widest text-amber-200 mb-1">
+                  <h6 className="text-[12px] font-bold text-amber-200 mb-1">
                     {t('settings.pref.push.blocked_title')}
                   </h6>
                   <p className="text-[11px] text-white/80 leading-relaxed font-normal">
@@ -181,7 +181,7 @@ export default function TabPreferences({
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <Calendar size={14} className="text-teal-300" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('settings.pref.push.daily_reminder')}</span>
+                    <span className="text-xs font-bold">{t('settings.pref.push.daily_reminder')}</span>
                   </div>
                   <input
                     type="checkbox"
@@ -200,7 +200,7 @@ export default function TabPreferences({
                     disabled={!form.daily_entry_reminder_enabled}
                     className="bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-xs font-normal text-white outline-none focus:border-teal-400 disabled:opacity-30"
                   />
-                  <span className="text-[9px] text-white/40 italic">{t('settings.pref.push.daily_reminder_tip')}</span>
+                  <span className="text-[11px] text-white/40 italic">{t('settings.pref.push.daily_reminder_tip')}</span>
                 </div>
               </div>
 
@@ -209,7 +209,7 @@ export default function TabPreferences({
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <Banknote size={14} className="text-amber-300" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('settings.pref.push.commitments')}</span>
+                    <span className="text-xs font-bold">{t('settings.pref.push.commitments')}</span>
                   </div>
                   <input
                     type="checkbox"
@@ -233,7 +233,7 @@ export default function TabPreferences({
                     value={form.monthly_due_reminder_period}
                     onChange={(e) => setFormDirty(f => ({ ...f, monthly_due_reminder_period: e.target.value }))}
                     disabled={!form.monthly_due_reminder_enabled}
-                    className="flex-1 bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-[10px] font-bold text-white outline-none focus:border-teal-400 disabled:opacity-30 uppercase tracking-tighter"
+                    className="flex-1 bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none focus:border-teal-400 disabled:opacity-30 tracking-tighter"
                   >
                     <option value="inicio" className="text-slate-900 bg-white dark:bg-slate-800 dark:text-white bg-ocean">{t('settings.pref.push.period_start')}</option>
                     <option value="fim" className="text-slate-900 bg-white dark:bg-slate-800 dark:text-white bg-ocean">{t('settings.pref.push.period_end')}</option>
@@ -246,7 +246,7 @@ export default function TabPreferences({
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <ShieldAlert size={14} className="text-rose-400" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('settings.pref.push.debt_reminder')}</span>
+                    <span className="text-xs font-bold">{t('settings.pref.push.debt_reminder')}</span>
                   </div>
                   <input
                     type="checkbox"
@@ -257,12 +257,12 @@ export default function TabPreferences({
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] text-white/40 italic">{t('settings.pref.push.debt_reminder_tip')}</span>
+                  <span className="text-[11px] text-white/40 italic">{t('settings.pref.push.debt_reminder_tip')}</span>
                 </div>
               </div>
             </div>
 
-            <p className="mt-4 text-[9px] text-white/30 text-center uppercase tracking-[0.2em]">
+            <p className="mt-4 text-[11px] text-white/30 text-center">
               {t('settings.pref.push.ai_sync')}
             </p>
           </div>

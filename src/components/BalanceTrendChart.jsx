@@ -14,7 +14,7 @@ export default function BalanceTrendChart({ data, currency }) {
     return (
       <div className="glass-card p-6 flex flex-col items-center justify-center min-h-[200px] text-center">
         <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center mb-3 text-slate-600 dark:text-slate-400"><TrendingUp size={20} aria-hidden="true" /></div>
-        <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">{t('dashboard.charts.trend_empty') || ui("Tendência não disponível")}</p>
+        <p className="text-xs font-bold text-slate-600 dark:text-slate-400">{t('dashboard.charts.trend_empty') || ui("Tendência não disponível")}</p>
       </div>
     );
   }
@@ -27,12 +27,12 @@ export default function BalanceTrendChart({ data, currency }) {
     >
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400">{ui("Fluxo de Património")}</h3>
+          <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400">{ui("Saldo ao longo dos meses")}</h3>
           <p className="text-xs font-bold text-midnight dark:text-white mt-1">{ui("Histórico dos últimos meses")}</p>
         </div>
         <div className="flex items-center gap-2">
            <div className="h-2 w-2 rounded-full bg-sky" />
-           <span className="text-[9px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{ui("Saldo Consolidado")}</span>
+           <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">{ui("Saldo do mês")}</span>
         </div>
       </div>
 
@@ -50,13 +50,13 @@ export default function BalanceTrendChart({ data, currency }) {
               dataKey="name" 
               axisLine={false} 
               tickLine={false} 
-              tick={{ fontSize: 9, fontWeight: 700, fill: '#94a3b8' }}
+              tick={{ fontSize: 11, fontWeight: 700, fill: '#94a3b8' }}
               dy={10}
             />
             <YAxis 
               axisLine={false} 
               tickLine={false} 
-              tick={{ fontSize: 9, fontWeight: 700, fill: '#94a3b8' }}
+              tick={{ fontSize: 11, fontWeight: 700, fill: '#94a3b8' }}
               tickFormatter={(val) => val >= 1000 ? `${(val/1000).toFixed(0)}k` : val}
             />
             <Tooltip 
@@ -68,7 +68,7 @@ export default function BalanceTrendChart({ data, currency }) {
                 boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
               }}
               itemStyle={{ color: '#fff', fontSize: '11px', fontWeight: 700 }}
-              labelStyle={{ color: 'rgba(255,255,255,0.5)', fontSize: '9px', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}
+              labelStyle={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}
               formatter={(value) => [fmt(value, currency), ui("Saldo")]}
             />
             <Area 

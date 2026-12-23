@@ -64,7 +64,7 @@ e o [`DESIGN.md`](../../../DESIGN.md) na raiz. Se as duas skills discordarem, ga
 
 ## 5. Um botão principal por ecrã
 
-- Um só `.btn-primary` visível por ecrã (o gradiente oceano). Fora do menu e de modais.
+- Um só `.btn-primary` visível por ecrã (oceano liso, sem gradiente). Fora do menu e de modais.
 - O resto é `.btn-secondary` (fundo oceano 8%, texto oceano) ou `.btn-ghost`.
 - Em cartões escuros, o secundário é `bg-white/10 text-white`.
 - Separadores e filtros selecionados (`bg-ocean` num grupo de opções) não contam como botão principal.

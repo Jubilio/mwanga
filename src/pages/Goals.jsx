@@ -24,8 +24,7 @@ import {
   X,
   ShieldCheck,
   PiggyBank,
-  Loader2
-} from 'lucide-react';
+  Loader2, Flag } from 'lucide-react';
 import { fmt, daysUntil } from '../utils/calculations';
 import BinthContextual from '../components/BinthContextual';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -152,15 +151,15 @@ export default function Goals() {
             
             <div className="mt-6 flex flex-wrap gap-6">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider">{t('goals.stats.accumulated')}</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{t('goals.stats.accumulated')}</span>
                 <div className="text-2xl font-bold text-leaf-light">{fmt(stats.totalSaved, currency)}</div>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider">{t('goals.stats.final_target')}</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{t('goals.stats.final_target')}</span>
                 <div className="text-2xl font-bold text-white">{fmt(stats.totalTarget, currency)}</div>
               </div>
               <div className="hidden sm:block">
-                <span className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider">{t('goals.stats.global_progress')}</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{t('goals.stats.global_progress')}</span>
                 <div className="text-2xl font-bold text-sky">{Math.round(stats.globalProgress)}%</div>
               </div>
             </div>
@@ -181,7 +180,7 @@ export default function Goals() {
                 </svg>
                 <div className="absolute flex flex-col items-center">
                   <span className="text-xl font-bold text-white">{Math.round(stats.globalProgress)}%</span>
-                  <span className="text-[8px] uppercase font-bold text-slate-600 dark:text-slate-400 tracking-tighter">{t('goals.stats.completed')}</span>
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 tracking-tighter">{t('goals.stats.completed')}</span>
                 </div>
              </div>
           </div>
@@ -208,7 +207,7 @@ export default function Goals() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.name_label')}</label>
+                  <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.name_label')}</label>
                   <input 
                     type="text" 
                     className="form-input" 
@@ -219,7 +218,7 @@ export default function Goals() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.target_label', { currency })}</label>
+                  <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.target_label', { currency })}</label>
                   <input 
                     type="number" 
                     className="form-input" 
@@ -230,7 +229,7 @@ export default function Goals() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.saved_label', { currency })}</label>
+                  <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.saved_label', { currency })}</label>
                   <input 
                     type="number" 
                     className="form-input" 
@@ -240,7 +239,7 @@ export default function Goals() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.deadline_label')}</label>
+                  <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.deadline_label')}</label>
                   <input 
                     type="date" 
                     className="form-input" 
@@ -251,7 +250,7 @@ export default function Goals() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.icon_label')}</label>
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.form.icon_label')}</label>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(GOAL_ICONS).map(([key, IconComp]) => (
                     <button
@@ -274,7 +273,7 @@ export default function Goals() {
                 <button 
                   type="button" 
                   onClick={() => setIsFormOpen(false)}
-                  className="px-6 py-3 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest"
+                  className="px-6 py-3 text-xs font-bold text-slate-600 dark:text-slate-400"
                 >
                   {t('goals.form.btn_cancel')}
                 </button>
@@ -293,7 +292,7 @@ export default function Goals() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {state.metas?.length === 0 ? (
           <div className="col-span-full py-16 text-center">
-            <div className="text-6xl mb-4">🚩</div>
+            <div className="text-6xl mb-4"><Flag size={18} aria-hidden="true" /></div>
             <p className="text-slate-600 dark:text-slate-400 font-bold">{t('goals.empty_state.title')}</p>
             <p className="text-slate-600 dark:text-slate-400 text-xs mt-1">{t('goals.empty_state.subtitle')}</p>
           </div>
@@ -306,9 +305,9 @@ export default function Goals() {
             
             const themes = [
               'from-sky to-ocean',
-              'from-gold to-gold-light',
+              'from-gold to-gold',
               'from-leaf-light to-leaf',
-              'from-coral to-coral-light',
+              'from-coral to-coral',
               'from-midnight to-dark-light'
             ];
             const theme = themes[i % themes.length];
@@ -324,7 +323,7 @@ export default function Goals() {
                       <GoalIcon size={24} strokeWidth={2.2} />
                     </div>
                     {days !== null && !isComplete && (
-                      <div className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-tighter shadow-sm ${
+                      <div className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-tighter shadow-sm ${
                         days < 30 ? 'bg-coral/10 text-coral ' : 'bg-leaf/10 text-leaf '
                       }`}>
                         <Clock size={11} className="inline mr-1" />
@@ -332,7 +331,7 @@ export default function Goals() {
                       </div>
                     )}
                     {isComplete && (
-                      <div className="bg-leaf/10 text-leaf dark:text-leaf-light px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-tighter">
+                      <div className="bg-leaf/10 text-leaf dark:text-leaf-light px-3 py-1 rounded-full text-[11px] font-bold tracking-tighter">
                         {t('goals.card.completed_badge')}
                       </div>
                     )}
@@ -341,7 +340,7 @@ export default function Goals() {
                   <h3 className="font-bold text-base dark:text-white mb-1">{m.nome}</h3>
                   <div className="text-xl font-bold text-midnight dark:text-white mb-4">
                     {fmt(m.poupado, currency)}
-                    <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase ml-2 tracking-widest">
+                    <span className="text-xs text-slate-600 dark:text-slate-400 font-bold ml-2">
                       {t('goals.card.of', { amount: fmt(m.alvo, currency) })}
                     </span>
                   </div>
@@ -353,7 +352,7 @@ export default function Goals() {
                     />
                   </div>
 
-                  <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">
+                  <div className="flex justify-between items-center text-xs font-bold text-slate-600 dark:text-slate-400">
                     <span>{t('goals.card.executed', { pct })}</span>
                     <span className="text-ocean dark:text-sky">
                       {t('goals.card.remaining', { amount: fmt(Number(m.alvo || 0) - Number(m.poupado || 0), currency) })}
@@ -435,12 +434,12 @@ export default function Goals() {
             >
               <div className="p-6 border-b border-black/5 dark:border-white/5 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-leaf to-leaf-light text-white flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-leaf to-leaf text-white flex items-center justify-center">
                     <PiggyBank size={20} />
                   </div>
                   <div>
                     <h3 className="font-bold text-lg dark:text-white">{t('goals.deposit_modal.title')}</h3>
-                    <p className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider">{t('goals.deposit_modal.meta_label', { name: selectedGoal?.nome })}</p>
+                    <p className="text-xs font-bold text-slate-600 dark:text-slate-400">{t('goals.deposit_modal.meta_label', { name: selectedGoal?.nome })}</p>
                   </div>
                 </div>
                 <button onClick={() => setIsDepositModalOpen(false)} className="p-2 text-slate-600 dark:text-slate-400 hover:text-white transition-colors">
@@ -450,7 +449,7 @@ export default function Goals() {
 
               <form onSubmit={handleConfirmDeposit} className="p-6 space-y-6">
                 <div className="space-y-2">
-                  <label className="text-[11px] uppercase font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.deposit_modal.amount_label')}</label>
+                  <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.deposit_modal.amount_label')}</label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-600 dark:text-slate-400 text-lg">{currency}</span>
                     <input 
@@ -466,7 +465,7 @@ export default function Goals() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[11px] uppercase font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.deposit_modal.account_label')}</label>
+                  <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 ml-1">{t('goals.deposit_modal.account_label')}</label>
                   <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1 custom-scrollbar">
                     {state.contas?.length > 0 ? (
                       state.contas.map(acc => (
@@ -486,7 +485,7 @@ export default function Goals() {
                              </div>
                              <div className="text-left">
                                 <div className="text-sm font-bold dark:text-white leading-tight">{acc.name}</div>
-                                <div className="text-[10px] text-slate-600 dark:text-slate-400">{t('goals.deposit_modal.balance_label', { balance: fmt(acc.current_balance, currency) })}</div>
+                                <div className="text-xs text-slate-600 dark:text-slate-400">{t('goals.deposit_modal.balance_label', { balance: fmt(acc.current_balance, currency) })}</div>
                              </div>
                           </div>
                           {depositForm.account_id === acc.id && (

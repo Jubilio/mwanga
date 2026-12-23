@@ -1,7 +1,7 @@
 import { ui, useUiLanguage } from '../utils/uiTranslation';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router-dom';
-import { Download } from 'lucide-react';
+import { Download, ChartColumn } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -110,11 +110,11 @@ export default function Reports() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 700, color: risk.color, lineHeight: 1 }}>
                   {score}
                 </div>
-                <div style={{ fontSize: '0.65rem', color: 'var(--color-muted)' }}>{t('reports.metrics.of_100')}</div>
+                <div style={{ fontSize: '0.6875rem', color: 'var(--color-muted)' }}>{t('reports.metrics.of_100')}</div>
               </div>
             </div>
             <div style={{ fontSize: '0.85rem', fontWeight: 700, marginTop: '0.5rem' }}>
-              {risk.emoji} {ui(risk.label)}
+              <span aria-hidden="true" style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 99, background: risk.color, marginRight: 6 }} />{ui(risk.label)}
             </div>
           </div>
 
@@ -123,7 +123,7 @@ export default function Reports() {
             <Metric label={t('reports.metrics.expenses')} value={fmt(totals.totalExpenses, currency)} color="var(--color-coral)" />
             <Metric label={t('reports.metrics.balance')} value={fmt(totals.saldo, currency)} color={totals.saldo >= 0 ? 'var(--color-leaf)' : 'var(--color-coral)'} />
             <div>
-              <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--color-muted)', marginBottom: '0.25rem' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginBottom: '0.25rem' }}>
                 {t('reports.metrics.savings_rate')}
               </div>
               <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>{savingsRate}%</div>
@@ -158,7 +158,7 @@ export default function Reports() {
       <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
         {categories.length === 0 ? (
           <div className="empty-state">
-            <div className="icon">📊</div>
+            <div className="icon"><ChartColumn size={18} aria-hidden="true" /></div>
             <div className="title">{t('reports.empty_state')}</div>
           </div>
         ) : (
@@ -185,7 +185,7 @@ export default function Reports() {
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={history}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
-                <XAxis dataKey="label" tick={{ fontSize: 10 }} tickFormatter={value => value.split(' ')[0].slice(0, 3)} />
+                <XAxis dataKey="label" tick={{ fontSize: 11 }} tickFormatter={value => value.split(' ')[0].slice(0, 3)} />
                 <YAxis tick={{ fontSize: 11 }} tickFormatter={value => `${(value / 1000).toFixed(0)}k`} />
                 <RTooltip formatter={value => fmt(value, currency)} />
                 <Legend iconSize={10} wrapperStyle={{ fontSize: '0.75rem' }} />
@@ -238,7 +238,7 @@ function Metric({ label, value, color }) {
   useUiLanguage();
   return (
     <div>
-      <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--color-muted)', marginBottom: '0.25rem' }}>
+      <div style={{ fontSize: '0.72rem', color: 'var(--color-muted)', marginBottom: '0.25rem' }}>
         {ui(label)}
       </div>
       <div style={{ fontWeight: 700, fontSize: '1.1rem', color }}>{value}</div>

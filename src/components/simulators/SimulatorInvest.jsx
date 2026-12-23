@@ -40,15 +40,15 @@ export default function SimulatorInvest({ currency }) {
 
       <div className="grid md:grid-cols-3 gap-4 mb-8">
         <div className="rounded-2xl bg-ocean/5 border border-ocean/10 p-6 text-center">
-          <div className="text-[11px] font-bold uppercase text-ocean mb-1">{t('simulators.invest.summary.final_balance')}</div>
+          <div className="text-[11px] font-bold text-ocean mb-1">{t('simulators.invest.summary.final_balance')}</div>
           <div className="text-2xl font-bold dark:text-white">{fmt(summary.balance, currency)}</div>
         </div>
         <div className="rounded-2xl bg-leaf/5 border border-leaf/10 p-6 text-center">
-          <div className="text-[11px] font-bold uppercase text-leaf mb-1">{t('simulators.invest.summary.total_invested')}</div>
+          <div className="text-[11px] font-bold text-leaf mb-1">{t('simulators.invest.summary.total_invested')}</div>
           <div className="text-2xl font-bold dark:text-white">{fmt(summary.invested, currency)}</div>
         </div>
         <div className="rounded-2xl bg-gold/5 border border-gold/10 p-6 text-center">
-          <div className="text-[11px] font-bold uppercase text-gold mb-1">{t('simulators.invest.summary.gains')}</div>
+          <div className="text-[11px] font-bold text-gold mb-1">{t('simulators.invest.summary.gains')}</div>
           <div className="text-2xl font-bold dark:text-white">{fmt(summary.balance - summary.invested, currency)}</div>
         </div>
       </div>
@@ -63,8 +63,8 @@ export default function SimulatorInvest({ currency }) {
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-            <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#6b7fa3' }} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#6b7fa3' }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+            <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#6b7fa3' }} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#6b7fa3' }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
             <RTooltip formatter={(v) => fmt(v, currency)} />
             <Area type="monotone" dataKey="balance" stroke="var(--color-ocean)" strokeWidth={3} fill="url(#investmentGradient)" />
           </AreaChart>
