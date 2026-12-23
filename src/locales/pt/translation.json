@@ -2548,7 +2548,9 @@
     "sSplashWaking": "O servidor está a acordar, pode levar até um minuto...",
     "sSplashAlmost": "Quase pronto, a terminar de carregar os teus dados...",
     "sa1c0f0d3e201": "DRE",
-    "sa1c0f0d3e202": "Pirâmide"
+    "sa1c0f0d3e202": "Pirâmide",
+    "sBalanceGapOut": "{{p0}}: saíram {{p1}} MT entre {{p2}} e {{p3}} sem SMS que o explique ({{p4}} falha(s) no total).",
+    "sBalanceGapIn": "{{p0}}: entraram {{p1}} MT entre {{p2}} e {{p3}} sem SMS que o explique ({{p4}} falha(s) no total)."
   },
   "journey": {
     "nav": "Jornada financeira",
