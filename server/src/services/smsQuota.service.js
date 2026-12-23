@@ -9,6 +9,11 @@ const SMS_NOTE_SQL = '(^|\\|\\s*)SMS(_REF)?:';
 
 const isSmsNote = (note) => typeof note === 'string' && SMS_NOTE.test(note);
 
+// A taxa lida na SMS é gravada como linha própria (categoria Taxas) com a mesma nota.
+// Não é um SMS a mais, por isso não conta para o limite do plano grátis.
+const FEE_CATEGORY = 'fees';
+const countsTowardSmsQuota = (data = {}) => isSmsNote(data.note) && data.category !== FEE_CATEGORY;
+
 /** Plano pago ainda válido, ou período de teste a decorrer. */
 function hasUnlimitedSms(settings = {}, now = new Date()) {
   const tier = settings.subscription_tier || 'free';
@@ -43,8 +48,9 @@ async function assertSmsQuota(householdId, userId, now = new Date()) {
   const month = now.toISOString().slice(0, 7);
   const countResult = await db.execute({
     sql: `SELECT COUNT(*)::int AS count FROM transactions
-          WHERE household_id = ? AND LEFT(CAST(date AS TEXT), 7) = ? AND note ~ ?`,
-    args: [householdId, month, SMS_NOTE_SQL],
+          WHERE household_id = ? AND LEFT(CAST(date AS TEXT), 7) = ? AND note ~ ?
+            AND COALESCE(category, '') <> ?`,
+    args: [householdId, month, SMS_NOTE_SQL, FEE_CATEGORY],
   });
   if (Number(countResult.rows[0]?.count || 0) >= SMS_FREE_MONTHLY_LIMIT) {
     const error = new Error('SMS_LIMIT_REACHED');
@@ -53,4 +59,4 @@ async function assertSmsQuota(householdId, userId, now = new Date()) {
   }
 }
 
-module.exports = { SMS_FREE_MONTHLY_LIMIT, isSmsNote, hasUnlimitedSms, hasUnlimitedPlanUsage, assertSmsQuota };
+module.exports = { SMS_FREE_MONTHLY_LIMIT, FEE_CATEGORY, isSmsNote, countsTowardSmsQuota, hasUnlimitedSms, hasUnlimitedPlanUsage, assertSmsQuota };

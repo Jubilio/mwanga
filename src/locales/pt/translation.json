@@ -1313,6 +1313,7 @@
       }
     },
     "current": "O seu plano actual",
+    "renew": "Renovar (termina a {{date}})",
     "admin_description": "Esta conta inclui todas as funcionalidades do Mwanga sem assinatura.",
     "includes": "O que inclui:",
     "payment": {

@@ -2,7 +2,7 @@ const { z } = require('zod');
 const logger = require('../utils/logger');
 const transactionService = require('../services/transaction.service');
 const { transactionSchema } = require('../schemas/transaction.schema');
-const { isSmsNote, assertSmsQuota } = require('../services/smsQuota.service');
+const { countsTowardSmsQuota, assertSmsQuota } = require('../services/smsQuota.service');
 
 const getTransactions = async (req, res) => {
   try {
@@ -20,7 +20,7 @@ const getTransactions = async (req, res) => {
 const createTransaction = async (req, res, next) => {
   try {
     const data = transactionSchema.parse(req.body);
-    if (isSmsNote(data.note)) await assertSmsQuota(req.user.householdId, req.user.id);
+    if (countsTowardSmsQuota(data)) await assertSmsQuota(req.user.householdId, req.user.id);
     const result = await transactionService.createTransaction(req.user.id, req.user.householdId, data);
     res.status(201).json(result);
   } catch (error) {

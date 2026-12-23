@@ -74,6 +74,10 @@ async function initPaymentsTable() {
       )
     `);
     await db.execute('CREATE INDEX IF NOT EXISTS idx_payments_household ON payments(household_id)');
+    // A API pública da Supabase (chave anon) não deve ver nem mexer nos pagamentos.
+    // O servidor liga-se como dono da tabela, por isso não é afetado pela RLS.
+    await db.execute('ALTER TABLE payments ENABLE ROW LEVEL SECURITY');
+    await db.execute('REVOKE ALL ON TABLE payments FROM anon, authenticated');
   } catch (error) {
     logger.warn('Failed to initialize payments table:', error.message);
   }

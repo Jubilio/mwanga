@@ -12,7 +12,7 @@ const DAYS_PER_MONTH = 30;
 
 export default function Pricing() {
   useUiLanguage();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { state } = useFinance();
   const { showToast } = useOutletContext?.() || { showToast: console.log };
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' or 'annual'
@@ -31,6 +31,12 @@ export default function Pricing() {
   }
 
   const currentTier = state.settings?.subscription_tier || 'free';
+  // Um plano pago com data de fim pode ser renovado antes de acabar: o servidor soma o novo período ao prazo atual.
+  const expiresAt = state.settings?.subscription_expires_at || '';
+  const expiresLabel = expiresAt && !Number.isNaN(new Date(expiresAt).getTime())
+    ? new Date(expiresAt).toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'pt-MZ')
+    : '';
+  const canRenew = (plan) => plan.premium && plan.id === currentTier && Boolean(expiresLabel);
   const supportUrl = getSupportWhatsAppUrl();
 
   const plans = [
@@ -75,7 +81,7 @@ export default function Pricing() {
   // Paga com M-Pesa, e-Mola ou cartão pela PaySuite. Se o pagamento não estiver configurado,
   // cai para o WhatsApp com a mensagem já escrita, para ninguém ficar sem forma de pagar.
   const handleChoosePlan = async (plan) => {
-    if (!plan.premium || plan.id === currentTier || checkoutPlan) return;
+    if (!plan.premium || checkoutPlan || (plan.id === currentTier && !canRenew(plan))) return;
     setCheckoutPlan(plan.id);
     try {
       await startCheckout(plan.id, billingCycle);
@@ -181,6 +187,8 @@ export default function Pricing() {
       }}>
         {plans.map((plan, idx) => {
           const isCurrent = plan.id === currentTier;
+          const renewable = canRenew(plan);
+          const locked = isCurrent && !renewable;
           return (
           <div key={plan.id} className="glass-card animate-fade-in-up" style={{ 
             padding: '2.5rem 2rem', 
@@ -274,18 +282,18 @@ export default function Pricing() {
             <button
               type="button"
               onClick={() => handleChoosePlan(plan)}
-              disabled={isCurrent || !plan.premium || Boolean(checkoutPlan)}
+              disabled={locked || !plan.premium || Boolean(checkoutPlan)}
               aria-busy={checkoutPlan === plan.id}
-              className={plan.premium && !isCurrent ? (plan.popular ? 'btn btn-primary' : 'btn btn-secondary') : 'btn btn-ghost'}
+              className={plan.premium && !locked ? (plan.popular ? 'btn btn-primary' : 'btn btn-secondary') : 'btn btn-ghost'}
               style={{ 
               width: '100%', 
               padding: '1rem', 
               fontSize: '0.95rem',
-              background: plan.premium && !isCurrent ? (plan.dark ? (plan.popular ? 'var(--color-gold)' : 'rgba(255,255,255,0.1)') : undefined) : 'rgba(0,0,0,0.05)',
-              cursor: isCurrent || !plan.premium ? 'default' : 'pointer',
+              background: plan.premium && !locked ? (plan.dark ? (plan.popular ? 'var(--color-gold)' : 'rgba(255,255,255,0.1)') : undefined) : 'rgba(0,0,0,0.05)',
+              cursor: locked || !plan.premium ? 'default' : 'pointer',
               color: plan.dark ? (plan.popular ? 'var(--color-dark)' : 'var(--color-gold-light)') : undefined
             }}>
-              {isCurrent ? t('pricing.current') : checkoutPlan === plan.id ? t('pricing.payment.opening') : plan.buttonText} {plan.premium && !isCurrent && <ArrowRight size={18} />}
+              {checkoutPlan === plan.id ? t('pricing.payment.opening') : renewable ? t('pricing.renew', { date: expiresLabel }) : isCurrent ? t('pricing.current') : plan.buttonText} {plan.premium && !locked && <ArrowRight size={18} />}
             </button>
           </div>
           );

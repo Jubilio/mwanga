@@ -18,6 +18,11 @@ describe('sms quota', () => {
     expect(isSmsTransaction({ nota: null })).toBe(false);
   });
 
+  it('does not count the fee line saved next to an SMS', () => {
+    expect(isSmsTransaction({ note: 'SMS_REF:123 | TX:ABC | FEE', cat: 'fees' })).toBe(false);
+    expect(isSmsTransaction({ ...sms('2026-10-01'), cat: 'Taxas' })).toBe(false);
+  });
+
   it('counts only this month', () => {
     const list = [sms('2026-10-01'), sms('2026-10-30'), sms('2026-09-30'), { data: '2026-10-05', nota: 'Pão' }];
     expect(countSmsThisMonth(list, now)).toBe(2);
