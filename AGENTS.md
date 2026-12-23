@@ -18,7 +18,7 @@
 - Use os comandos, as configurações e as exclusões oficiais do projeto. Em ajustes pequenos, valide o comportamento afetado. No fechamento, execute as checagens obrigatórias do repositório e repita as que forem afetadas por correções posteriores.
 - Use desenvolvimento ou teste para qualquer validação que grave dados. Em produção, limite testes e verificações a operações de leitura. Confirme o ambiente antes de executar scripts que possam escrever.
 - Use o mecanismo de segredos adotado pelo projeto. Mantenha credenciais fora do Git, de logs, de exemplos e de artefatos de teste compartilhados.
-- Confira o estado do Git antes de editar e de fazer commit. Isole frentes independentes quando necessário. Obtenha autorização explícita para ações destrutivas, push, deploy e publicação.
+- Confira o estado do Git antes de editar e de fazer commit. Isole frentes independentes quando necessário. Obtenha autorização explícita para ações destrutivas, deploy e publicação. Fazer push para a branch de trabalho não precisa de autorização.
 - Quando o escopo incluir o fechamento, valide, faça os commits, integre localmente na branch definida pelo projeto e limpe os recursos temporários que você criou.
 - Entregue um resumo do que mudou, das verificações realizadas e das pendências. Quando houver integração ou publicação, informe a branch ou o ambiente e o que foi verificado ali.
 
