@@ -27,6 +27,7 @@ const Patrimony = lazy(() => import('./pages/Patrimony'));
 const Xitique = lazy(() => import('./pages/Xitique'));
 const NexoVibe = lazy(() => import('./pages/NexoVibe'));
 const SmsImport = lazy(() => import('./pages/SmsImport'));
+const ConferirMes = lazy(() => import('./pages/ConferirMes'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Insights = lazy(() => import('./pages/Insights'));
@@ -192,6 +193,7 @@ export default function App() {
                 <Route path="relatorio" element={<ErrorBoundary context={ui("Relatórios")}><Reports /></ErrorBoundary>} />
                 <Route path="patrimonio" element={<ErrorBoundary context={ui("Património")}><Patrimony /></ErrorBoundary>} />
                 <Route path="sms-import" element={<ErrorBoundary context="SMS Import"><SmsImport /></ErrorBoundary>} />
+                <Route path="conferir-mes" element={<ErrorBoundary context="Conferir o mês"><ConferirMes /></ErrorBoundary>} />
                 <Route path="nexovibe" element={<ErrorBoundary context="NexoVibe"><NexoVibe /></ErrorBoundary>} />
                 <Route path="settings" element={<ErrorBoundary context={ui("Definições")}><Settings /></ErrorBoundary>} />
                 <Route path="pricing" element={<ErrorBoundary context="Pricing"><Pricing /></ErrorBoundary>} />

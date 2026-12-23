@@ -119,13 +119,44 @@ export function checkSmsBalances(smsList = []) {
 }
 
 const STORAGE_KEY = 'mwanga_balance_check';
+const MAX_GAPS = 200;
 
-/** Keeps the latest check on this device, for the screen that will show it. */
+/** Stable id of a gap, so the same gap found by two syncs is kept once. */
+export const gapKey = (gap) => `${gap.wallet}|${gap.fromTime}|${gap.toTime}`;
+
+/**
+ * Adds a new check to what this device already knows. A sync only reads the SMS since the
+ * last one, so replacing the stored check would forget older gaps: wallets take the newest
+ * balance, gaps are kept until the person registers or ignores them.
+ */
+export function mergeBalanceCheck(previous, result, now = Date.now()) {
+  const wallets = new Map((previous?.wallets || []).map((w) => [w.wallet, w]));
+  for (const w of result?.wallets || []) {
+    const old = wallets.get(w.wallet);
+    if (!old || (w.lastTime ?? 0) >= (old.lastTime ?? 0)) {
+      wallets.set(w.wallet, { wallet: w.wallet, checked: w.checked, lastBalance: w.lastBalance, lastTime: w.lastTime });
+    }
+  }
+  const gaps = new Map((previous?.gaps || []).map((g) => [gapKey(g), g]));
+  for (const g of result?.gaps || []) if (!gaps.has(gapKey(g))) gaps.set(gapKey(g), { ...g, status: 'open' });
+  const kept = [...gaps.values()].sort((a, b) => b.toTime - a.toTime).slice(0, MAX_GAPS);
+  return {
+    checkedAt: now,
+    wallets: [...wallets.values()],
+    gaps: kept,
+  };
+}
+
+/** Keeps the check on this device, merged with earlier ones, for the "Conferir o mês" screen. */
 export function saveBalanceCheck(result, now = Date.now()) {
   try {
-    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify({ checkedAt: now, ...result }));
+    const merged = mergeBalanceCheck(loadBalanceCheck(), result, now);
+    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(merged));
+    globalThis.dispatchEvent?.(new Event('mwanga-balance-check'));
+    return merged;
   } catch {
     // Private mode or full storage: the check is only a hint, losing it is fine.
+    return null;
   }
 }
 
@@ -136,4 +167,36 @@ export function loadBalanceCheck() {
   } catch {
     return null;
   }
+}
+
+/** Marks a gap as registered or ignored so it stops asking. */
+export function resolveGap(key, status) {
+  const current = loadBalanceCheck();
+  if (!current) return null;
+  const next = { ...current, gaps: (current.gaps || []).map((g) => (gapKey(g) === key ? { ...g, status } : g)) };
+  try {
+    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(next));
+    globalThis.dispatchEvent?.(new Event('mwanga-balance-check'));
+  } catch {
+    // See saveBalanceCheck.
+  }
+  return next;
+}
+
+/**
+ * Pasted text has no sender and no receive time. Each SMS is one block separated by a blank
+ * line (or one per line when there are no blank lines); the wallet comes from the person's
+ * choice, and the time from the date written in the SMS, keeping paste order within a day.
+ */
+export function pastedSmsList(text, wallet) {
+  const raw = String(text || '').trim();
+  if (!raw) return [];
+  let blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  if (blocks.length === 1) blocks = raw.split('\n').map((b) => b.trim()).filter(Boolean);
+  return blocks.map((body, index) => {
+    const parsed = parseMobileMoneySMS(body);
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(parsed?.formattedDate || '') ? parsed.formattedDate : null;
+    const time = day ? Date.parse(`${day}T10:00:00Z`) + index * 1000 : index;
+    return { address: wallet, body, date: time, dated: Boolean(day) };
+  });
 }

@@ -18,6 +18,7 @@ import JourneySummary from '../components/journey/JourneySummary';
 import FirstStepsCard from '../components/dashboard/FirstStepsCard';
 import TodayCard from '../components/dashboard/TodayCard';
 import FeesCard from '../components/dashboard/FeesCard';
+import CheckMonthCard from '../components/dashboard/CheckMonthCard';
 import DataLoadErrorBanner from '../components/dashboard/DataLoadErrorBanner';
 import TrialBanner from '../components/dashboard/TrialBanner';
 import DashboardHero from '../components/dashboard/DashboardHero';
@@ -212,6 +213,7 @@ export default function Dashboard() {
         itemVariants={itemVariants}
       />
 
+      {!state.loadError && <CheckMonthCard hidden={!showBalance} startDay={startDay} currency={currency} />}
       {!state.loadError && <FeesCard hidden={!showBalance} />}
 
       <MotionDiv variants={itemVariants}>

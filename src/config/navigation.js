@@ -7,6 +7,7 @@ import {
   CreditCard,
   Brain,
   MessageSquare,
+  ClipboardCheck,
   Landmark,
   Calculator,
   BarChart3,
@@ -40,6 +41,7 @@ export const PLAN_ITEMS = [
 export const MORE_ITEMS = [
   { to: '/insights', icon: Brain, label: 'nav.binth', desc: 'nav.desc_binth', feature: 'insights' },
   { to: '/sms-import', icon: MessageSquare, label: 'nav.sms', desc: 'nav.desc_sms', feature: 'sms-import' },
+  { to: '/conferir-mes', icon: ClipboardCheck, label: 'nav.check_month', desc: 'nav.desc_check_month', feature: 'sms-import' },
   { to: '/patrimonio', icon: Landmark, label: 'nav.patrimony', desc: 'nav.desc_patrimony', feature: 'patrimonio' },
   { to: '/simuladores', icon: Calculator, label: 'nav.simulators', desc: 'nav.desc_simulators', feature: 'simuladores' },
   { to: '/relatorio', icon: BarChart3, label: 'nav.report', desc: 'nav.desc_report', feature: 'relatorio' },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanceDelta, checkBalanceSequence, checkSmsBalances, smsToBalanceSteps } from './balanceSequence';
+import { balanceDelta, checkBalanceSequence, checkSmsBalances, gapKey, mergeBalanceCheck, pastedSmsList, smsToBalanceSteps } from './balanceSequence';
 
 const step = (time, delta, balanceAfter, wallet = 'M-PESA') => ({ wallet, time, delta, balanceAfter });
 
@@ -101,5 +101,56 @@ describe('checkSmsBalances (real SMS formats)', () => {
   it('keeps a balance-only SMS as a restart point', () => {
     const steps = smsToBalanceSteps([{ address: 'M-Pesa', date: 1, body: 'Recebeste um credito Txuna. Novo saldo: 5,000.00MT.' }]);
     expect(steps).toEqual([expect.objectContaining({ wallet: 'M-PESA', delta: null, balanceAfter: 5000 })]);
+  });
+});
+
+
+describe('mergeBalanceCheck', () => {
+  const gap = (toTime, difference = -100) => ({ wallet: 'M-PESA', fromTime: toTime - 1, toTime, difference });
+
+  it('keeps old gaps when a later sync finds none, and takes the newest balance', () => {
+    const first = mergeBalanceCheck(null, { wallets: [{ wallet: 'M-PESA', lastBalance: 300, lastTime: 2 }], gaps: [gap(2)] }, 10);
+    const second = mergeBalanceCheck(first, { wallets: [{ wallet: 'M-PESA', lastBalance: 250, lastTime: 5 }], gaps: [] }, 20);
+    expect(second.gaps).toHaveLength(1);
+    expect(second.gaps[0].status).toBe('open');
+    expect(second.wallets).toEqual([{ wallet: 'M-PESA', checked: undefined, lastBalance: 250, lastTime: 5 }]);
+    expect(second.checkedAt).toBe(20);
+  });
+
+  it('does not reopen a gap found again after it was resolved', () => {
+    const first = mergeBalanceCheck(null, { wallets: [], gaps: [gap(2)] });
+    first.gaps[0].status = 'registered';
+    const again = mergeBalanceCheck(first, { wallets: [], gaps: [gap(2)] });
+    expect(again.gaps).toHaveLength(1);
+    expect(again.gaps[0].status).toBe('registered');
+  });
+
+  it('ignores an older wallet balance', () => {
+    const a = mergeBalanceCheck(null, { wallets: [{ wallet: 'E', lastBalance: 9, lastTime: 9 }], gaps: [] });
+    const b = mergeBalanceCheck(a, { wallets: [{ wallet: 'E', lastBalance: 1, lastTime: 1 }], gaps: [] });
+    expect(b.wallets[0].lastBalance).toBe(9);
+  });
+
+  it('builds a stable key', () => {
+    expect(gapKey(gap(2))).toBe('M-PESA|1|2');
+  });
+});
+
+describe('pastedSmsList', () => {
+  const a = 'ID Trans: CO261102.1209.T42855. Efetuou um levantamento de 100.00MT no Agente ID 448365, ANIJA AMIMO as 12:09:38 02/11/2026. Taxa: 3.00MT. Novo saldo: 2,163.16MT.';
+  const b = 'DJV2M5U6H4I confirmado. Compraste 3.25GB atraves do M-Pesa no dia 03/11/26 as 9:05 PM no valor de 100.00MT. O novo saldo M-Pesa e de 1,563.16MT.';
+
+  it('splits on blank lines, dates each SMS and finds the gap between them', () => {
+    const list = pastedSmsList(`${a}\n\n${b}`, 'M-Pesa');
+    expect(list.map((s) => [s.address, s.dated])).toEqual([['M-Pesa', true], ['M-Pesa', true]]);
+    expect(list[0].date).toBeLessThan(list[1].date);
+    const { gaps } = checkSmsBalances(list);
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0]).toMatchObject({ wallet: 'M-PESA', difference: -500 });
+  });
+
+  it('falls back to one SMS per line', () => {
+    expect(pastedSmsList(`${a}\n${b}`, 'M-Pesa')).toHaveLength(2);
+    expect(pastedSmsList('   ', 'M-Pesa')).toEqual([]);
   });
 });
