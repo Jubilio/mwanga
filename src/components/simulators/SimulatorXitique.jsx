@@ -57,19 +57,19 @@ export default function SimulatorXitique({ currency }) {
 
         <div className="grid md:grid-cols-2 gap-4 content-start">
           <div className="rounded-[24px] bg-ocean/5 border border-ocean/10 p-6">
-            <div className="text-[10px] font-bold uppercase text-ocean mb-1">{t('simulators.xitique.summary.circle_amount')}</div>
+            <div className="text-xs font-bold text-ocean mb-1">{t('simulators.xitique.summary.circle_amount')}</div>
             <div className="text-2xl font-bold dark:text-white">{fmt(pool, currency)}</div>
           </div>
           <div className="rounded-[24px] bg-gold/5 border border-gold/10 p-6">
-            <div className="text-[10px] font-bold uppercase text-gold mb-1">{t('simulators.xitique.summary.months_to_receive')}</div>
+            <div className="text-xs font-bold text-gold mb-1">{t('simulators.xitique.summary.months_to_receive')}</div>
             <div className="text-2xl font-bold dark:text-white">{monthsUntilReceive}</div>
           </div>
           <div className="rounded-[24px] bg-leaf/5 border border-leaf/10 p-6">
-            <div className="text-[10px] font-bold uppercase text-leaf mb-1">{t('simulators.xitique.summary.immediate_liquidity')}</div>
+            <div className="text-xs font-bold text-leaf mb-1">{t('simulators.xitique.summary.immediate_liquidity')}</div>
             <div className="text-2xl font-bold dark:text-white">{fmt(liquidityGain, currency)}</div>
           </div>
           <div className="rounded-[24px] bg-coral/5 border border-coral/10 p-6">
-            <div className="text-[10px] font-bold uppercase text-coral mb-1">{t('simulators.xitique.summary.avoided_interest')}</div>
+            <div className="text-xs font-bold text-coral mb-1">{t('simulators.xitique.summary.avoided_interest')}</div>
             <div className="text-2xl font-bold dark:text-white">{fmt(equivalentBankInterest, currency)}</div>
           </div>
 

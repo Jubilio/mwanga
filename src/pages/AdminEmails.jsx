@@ -173,7 +173,7 @@ export default function AdminEmails() {
             { label: ui('Ritmo'), value: `~${perHour}/h`, hint: ui(`lotes de ${status.batchSize}`) },
           ].map((item) => (
             <div key={item.label} style={{ background: G.bg2, border: `1px solid ${G.border}`, borderRadius: '16px', padding: '16px' }}>
-              <div style={{ fontSize: '11px', color: G.muted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{item.label}</div>
+              <div style={{ fontSize: '11px', color: G.muted, fontWeight: 700, }}>{item.label}</div>
               <div style={{ fontSize: '22px', fontWeight: 700, margin: '8px 0 4px' }}>{item.value}</div>
               <div style={{ fontSize: '11px', color: G.muted }}>{item.hint}</div>
             </div>

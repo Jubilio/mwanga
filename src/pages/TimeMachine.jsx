@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFinance } from '../hooks/useFinance';
 import { fmt, calcMonthlyTotals, getFinancialMonthKey } from '../utils/calculations';
 import { motion } from 'framer-motion';
-import { Clock, TrendingUp, TrendingDown, Target, Brain, AlertTriangle, Sparkles } from 'lucide-react';
+import { Clock, TrendingUp, TrendingDown, Target, Brain, AlertTriangle, Lightbulb } from 'lucide-react';
 
 export default function TimeMachine() {
   const uiLanguage = useUiLanguage();
@@ -57,7 +57,7 @@ export default function TimeMachine() {
           appearance: none;
           width: 24px;
           height: 24px;
-          background: #7C3AED;
+          background: #0a4d68;
           border: 4px solid #fff;
           border-radius: 50%;
           cursor: pointer;
@@ -68,12 +68,12 @@ export default function TimeMachine() {
       {/* ─── HEADER ─── */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 text-white shadow-xl shadow-indigo-500/20">
+          <div className="p-3 rounded-2xl bg-ocean text-white">
             <Clock size={28} />
           </div>
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold dark:text-white tracking-tighter">{ui("Máquina do Tempo")}</h1>
-            <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">{ui("Simulação de Futuro Financeiro")}</p>
+            <p className="text-xs font-bold text-slate-600 dark:text-slate-400">{ui("Simulação de Futuro Financeiro")}</p>
           </div>
         </div>
       </div>
@@ -85,26 +85,26 @@ export default function TimeMachine() {
           <div className="glass-card p-6 space-y-8">
             <div>
               <div className="flex justify-between mb-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{ui("Horizonte Temporal")}</span>
-                <span className="text-lg font-bold text-indigo-500">{years} {ui("Anos")}</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{ui("Horizonte Temporal")}</span>
+                <span className="text-lg font-bold text-cyan-700">{years} {ui("Anos")}</span>
               </div>
               <input type="range" min="1" max="40" value={years} onChange={(e) => setYears(parseInt(e.target.value))} className="time-slider w-full h-2 bg-white/5 rounded-lg appearance-none cursor-pointer" />
             </div>
 
             <div>
               <div className="flex justify-between mb-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{ui("Rendimento anual")}</span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{ui("Rendimento anual")}</span>
                 <span className="text-lg font-bold text-emerald-500">{returnRate}%</span>
               </div>
               <input type="range" min="0" max="25" value={returnRate} onChange={(e) => setReturnRate(parseInt(e.target.value))} className="time-slider w-full h-2 bg-white/5 rounded-lg appearance-none cursor-pointer" />
-              <p className="mt-2 text-[10px] text-slate-600 dark:text-slate-400 leading-relaxed italic"> {ui("*Assume que investes a tua poupança mensal")} </p>
+              <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed italic"> {ui("*Assume que investes a tua poupança mensal")} </p>
             </div>
 
             <div className="pt-4 border-t border-white/5">
               <div className="flex justify-between mb-4">
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold uppercase tracking-widest text-white">{ui("Duração do Contrato")}</span>
-                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold">{ui("Meses com Salário Fixo")}</span>
+                  <span className="text-xs font-bold text-white">{ui("Duração do Contrato")}</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400 font-bold">{ui("Meses com Salário Fixo")}</span>
                 </div>
                 <span className="text-lg font-bold text-amber-500">{incomeMonths >= 120 ? ui("Vitalício") : ui("{{p0}} Meses", { p0: incomeMonths })}</span>
               </div>
@@ -112,21 +112,21 @@ export default function TimeMachine() {
             </div>
           </div>
 
-          <div className="glass-card p-6 border-indigo-500/20">
+          <div className="glass-card p-6 border-cyan-500/20">
             <div className="flex items-center gap-3 mb-4">
-              <Brain size={20} className="text-indigo-400" />
-              <span className="text-xs font-bold uppercase tracking-widest text-white">{ui("Veredicto da Binth")}</span>
+              <Brain size={20} className="text-sky" />
+              <span className="text-xs font-bold text-[var(--color-text)]">{ui("Veredicto da Binth")}</span>
             </div>
             <div className="space-y-4">
               {finalBalance < 0 ? (
                 <div className="p-4 rounded-2xl bg-coral/10 border border-coral/20">
-                  <div className="flex items-center gap-2 text-coral mb-2"><AlertTriangle size={16} /><span className="text-xs font-bold uppercase">{ui("Alerta Vermelho")}</span></div>
-                  <p className="text-xs text-coral-light leading-relaxed">{ui("A este ritmo, em")} {years} {ui("anos estarás numa situação de dívida acumulada.")}</p>
+                  <div className="flex items-center gap-2 text-coral mb-2"><AlertTriangle size={16} /><span className="text-xs font-bold">{ui("Alerta Vermelho")}</span></div>
+                  <p className="text-xs text-[var(--color-text)] leading-relaxed">{ui("A este ritmo, em")} {years} {ui("anos estarás numa situação de dívida acumulada.")}</p>
                 </div>
               ) : (
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                  <div className="flex items-center gap-2 text-indigo-400 mb-2"><Target size={16} /><span className="text-xs font-bold uppercase">{ui("Crescimento")}</span></div>
-                  <p className="text-xs text-gray-300 leading-relaxed">{ui("Estás num caminho")} {isPositive ? 'seguro' : ui("que precisa de atenção")}{ui(". Ajusta as tuas poupanças para acelerar.")}</p>
+                  <div className="flex items-center gap-2 text-ocean dark:text-cyan-300 mb-2"><Target size={16} /><span className="text-xs font-bold">{ui("Crescimento")}</span></div>
+                  <p className="text-xs text-[var(--color-muted)] leading-relaxed">{ui("Estás num caminho")} {isPositive ? 'seguro' : ui("que precisa de atenção")}{ui(". Ajusta as tuas poupanças para acelerar.")}</p>
                 </div>
               )}
             </div>
@@ -139,8 +139,8 @@ export default function TimeMachine() {
             <div className="absolute inset-0 opacity-10 pointer-events-none rounded-3xl" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
 
             <div className="flex flex-col items-center mb-12">
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-600 dark:text-slate-400 mb-2">{ui("Património Estimado em")} {new Date().getFullYear() + years}</span>
-              <motion.span key={finalBalance} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`text-3xl sm:text-5xl font-bold tabular-nums tracking-tighter ${isPositive ? 'text-white' : 'text-coral'}`}>
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">{ui("Património Estimado em")} {new Date().getFullYear() + years}</span>
+              <motion.span key={finalBalance} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`text-3xl sm:text-5xl font-bold tabular-nums tracking-tighter ${isPositive ? 'text-[var(--color-text)]' : 'text-coral'}`}>
                 {showBalance ? fmt(finalBalance, currency) : '••••'}
               </motion.span>
             </div>
@@ -155,15 +155,15 @@ export default function TimeMachine() {
                   <div key={idx} className="flex-1 flex flex-col items-center group relative h-full">
                     <div className="flex-1 w-full flex flex-col">
                        <div className="flex-1 flex flex-col justify-end">
-                          {!isNeg && <motion.div initial={{ height: 0 }} animate={{ height: `${height * 2}%` }} className="w-full rounded-t-lg bg-linear-to-t from-indigo-500 to-indigo-300 shadow-[0_0_20px_rgba(99,102,241,0.3)] transition-all group-hover:brightness-125" />}
+                          {!isNeg && <motion.div initial={{ height: 0 }} animate={{ height: `${height * 2}%` }} className="w-full rounded-t-lg bg-sky transition-all group-hover:brightness-125" />}
                        </div>
                        <div className="flex-1 flex flex-col justify-start">
                           {isNeg && <motion.div initial={{ height: 0 }} animate={{ height: `${height * 2}%` }} className="w-full rounded-b-lg bg-linear-to-b from-coral to-transparent transition-all group-hover:brightness-125" />}
                        </div>
                     </div>
-                    {idx % (years > 10 ? 5 : 1) === 0 && <span className="absolute -bottom-6 text-[9px] font-bold text-slate-600 dark:text-slate-400 uppercase">{new Date().getFullYear() + point.year}</span>}
+                    {idx % (years > 10 ? 5 : 1) === 0 && <span className="absolute -bottom-6 text-[11px] font-bold text-slate-600 dark:text-slate-400">{new Date().getFullYear() + point.year}</span>}
                     <div className="absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-midnight border border-white/10 p-2 rounded-lg z-20 pointer-events-none whitespace-nowrap">
-                       <p className="text-[10px] font-bold text-white">{showBalance ? fmt(point.balance, currency) : '••••'}</p>
+                       <p className="text-xs font-bold text-white">{showBalance ? fmt(point.balance, currency) : '••••'}</p>
                     </div>
                   </div>
                 );
@@ -172,11 +172,11 @@ export default function TimeMachine() {
 
             <div className="mt-12 flex justify-between border-t border-white/5 pt-6">
                <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 tracking-widest">{ui("Património Hoje")}</span>
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{ui("Património Hoje")}</span>
                   <span className="text-lg font-bold text-white">{showBalance ? fmt(currentNetWorth, currency) : '••••'}</span>
                </div>
                <div className="flex flex-col items-end">
-                  <span className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 tracking-widest">{ui("Ganho Estimado")}</span>
+                  <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{ui("Ganho Estimado")}</span>
                   <span className="text-lg font-bold text-emerald-400">
                     {showBalance ? `${finalBalance > currentNetWorth ? '+' : ''}${fmt(finalBalance - currentNetWorth, currency)}` : '••••'}
                   </span>

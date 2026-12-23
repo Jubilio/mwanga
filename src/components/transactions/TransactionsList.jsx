@@ -36,7 +36,7 @@ export default function TransactionsList({
               <div className="flex flex-col min-w-0">
                 <span className="text-sm font-bold text-midnight dark:text-white leading-tight truncate">{tr.desc}</span>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{tr.data}</span>
+                  <span className="whitespace-nowrap text-[11px] font-bold text-slate-600 dark:text-slate-400">{tr.data}</span>
                   <CategoryBadge category={tr.cat} />
                 </div>
               </div>

@@ -32,7 +32,7 @@ export function HubTiles({ items }) {
               <span className="flex items-center gap-2">
                 <span className="text-base font-bold text-midnight dark:text-white">{t(item.label)}</span>
                 {locked && (
-                  <span className="rounded-full bg-gold/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gold">
+                  <span className="rounded-full bg-gold/15 px-2 py-1 text-xs font-bold text-gold">
                     {paidPlan}
                   </span>
                 )}
@@ -63,7 +63,7 @@ export function HubSection({ title, children }) {
   const { t } = useTranslation();
   return (
     <section style={{ marginBottom: 24 }}>
-      <div className="px-1 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-600 dark:text-slate-400" style={{ marginBottom: 12 }}>{t(title)}</div>
+      <div className="px-1 text-[11px] font-bold text-slate-600 dark:text-slate-400" style={{ marginBottom: 12 }}>{t(title)}</div>
       {children}
     </section>
   );

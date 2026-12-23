@@ -1,5 +1,5 @@
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
-import { X, Bell, Home, Target, CreditCard, Sparkles, Info } from 'lucide-react';
+import { X, Bell, Home, Target, CreditCard, Lightbulb, Info } from 'lucide-react';
 
 const notificationTypePriority = {
   warning: 1,
@@ -47,7 +47,7 @@ function getNotificationIcon(type = '') {
   if (type.includes('meta')) return <Target size={14} className="text-green-500" />;
   if (type.includes('divida')) return <CreditCard size={14} className="text-red-500" />;
   if (type === 'warning') return <Bell size={14} className="text-amber-500" />;
-  if (type === 'motivation') return <Sparkles size={14} className="text-emerald-500" />;
+  if (type === 'motivation') return <Lightbulb size={14} className="text-emerald-500" />;
   return <Info size={14} className="text-ocean dark:text-aurora" />;
 }
 
@@ -89,7 +89,7 @@ export default function NotificationPanel({
             {notifications.length > 0 && (
               <button
                 onClick={onClearAllClick}
-                className="mr-2 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 transition-colors hover:text-coral"
+                className="mr-2 text-xs font-bold text-slate-600 dark:text-slate-400 transition-colors hover:text-coral"
               > {ui("Limpar Tudo")} </button>
             )}
             <button
@@ -133,12 +133,12 @@ export default function NotificationPanel({
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="mb-2 flex items-center gap-2">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] ${presentation.accentClass}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${presentation.accentClass}`}>
                           {getNotificationIcon(notification.type)}
                           {ui(presentation.label)}
                         </span>
                         {!notification.read && (
-                          <span className="inline-flex rounded-full bg-coral/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-coral"> {ui("Novo")} </span>
+                          <span className="inline-flex rounded-full bg-coral/10 px-2 py-1 text-xs font-bold text-coral"> {ui("Novo")} </span>
                         )}
                       </div>
                       <div className="pr-4 text-sm font-bold text-slate-800 dark:text-white">
@@ -155,7 +155,7 @@ export default function NotificationPanel({
                       {quickActions.map((item, idx) => (
                         <span
                           key={`${notification.id}-${ui(item?.title || item)}-${idx}`}
-                          className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${presentation.chipClass}`}
+                          className={`rounded-full px-3 py-1 text-xs font-bold ${presentation.chipClass}`}
                         >
                           {item?.title || item}
                         </span>
@@ -163,7 +163,7 @@ export default function NotificationPanel({
                     </div>
                   )}
 
-                  <span className="mt-3 block text-[10px] font-normal uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">
+                  <span className="mt-3 block text-xs font-normal text-slate-600 dark:text-slate-400">
                     {new Date(notification.created_at).toLocaleString()}
                   </span>
                 </div>

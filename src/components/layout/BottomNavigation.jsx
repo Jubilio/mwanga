@@ -17,7 +17,7 @@ export default function BottomNavigation({ items, currentPath, onAddClick }) {
                 </button>
               </div>
               <div className="h-8" />
-              <span className="text-[10px] font-bold text-ocean dark:text-sky">{t(item.label)}</span>
+              <span className="text-xs font-bold text-ocean dark:text-sky">{t(item.label)}</span>
             </div>
           );
         }
@@ -37,7 +37,7 @@ export default function BottomNavigation({ items, currentPath, onAddClick }) {
             <div className={`relative flex items-center justify-center rounded-xl px-3 py-1 transition-all duration-300 ${active ? 'bg-ocean/10 dark:bg-sky/15' : ''}`}>
               <item.icon size={22} strokeWidth={active ? 2.5 : 2} />
             </div>
-            <span className={`text-[10px] font-bold`}>{t(item.label)}</span>
+            <span className={`text-xs font-bold`}>{t(item.label)}</span>
           </NavLink>
         );
       })}

@@ -1,3 +1,4 @@
+import { Briefcase, Camera, CircleCheck, House, IdCard, Lock, PartyPopper } from 'lucide-react';
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,9 +41,9 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
   const totalDue = parcela * form.months;
 
   const PARTNERS = [
-    { id: "parceiro_a", name: t('credit.apply.partner_a_name'), rate: ui("5%/mês"), rating: "⭐⭐⭐⭐⭐", tempo: "2–4h" },
-    { id: "parceiro_b", name: t('credit.apply.partner_b_name'), rate: ui("8%/mês"), rating: "⭐⭐⭐⭐", tempo: "1–2h" },
-    { id: "parceiro_c", name: t('credit.apply.partner_c_name'), rate: ui("15%/mês"), rating: "⭐⭐⭐", tempo: "30min" },
+    { id: "parceiro_a", name: t('credit.apply.partner_a_name'), rate: ui("5%/mês"), rating: "5/5", tempo: "2–4h" },
+    { id: "parceiro_b", name: t('credit.apply.partner_b_name'), rate: ui("8%/mês"), rating: "4/5", tempo: "1–2h" },
+    { id: "parceiro_c", name: t('credit.apply.partner_c_name'), rate: ui("15%/mês"), rating: "3/5", tempo: "30min" },
   ];
 
   const PURPOSES = [
@@ -96,7 +97,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
   if (!scoreData?.eligible && step !== 5) {
     return (
       <Card style={{ textAlign: "center", padding: 40 }}>
-        <div style={{ fontSize: 40, marginBottom: 16 }}>🔒</div>
+        <div style={{ fontSize: 40, marginBottom: 16 }}><Lock size={30} aria-hidden="true" /></div>
         <div style={{ fontSize: 18, fontWeight: 700, color: G.red, marginBottom: 12 }}>{t('credit.apply.not_avail')}</div>
         <div style={{ fontSize: 14, color: G.muted, lineHeight: 1.7 }}>
           {t('credit.apply.not_avail_desc_1')}{scoreData?.score}/1000{t('credit.apply.not_avail_desc_2')}
@@ -121,12 +122,12 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   <div style={{
                     width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: done ? G.credit : active ? `linear-gradient(135deg,${G.credit},${G.credit2})` : G.muted3,
-                    color: done || active ? "#000" : G.muted, fontSize: 12, fontWeight: 700,
+                    background: done ? G.credit : active ? G.credit : G.muted3,
+                    color: done || active ? "#fff" : G.muted, fontSize: 12, fontWeight: 700,
                     boxShadow: active ? `0 0 16px ${G.credit}50` : "none",
                     transition: "all 0.3s"
                   }}>{done ? "✓" : sn}</div>
-                  <span style={{ fontSize: 10, color: active ? G.credit : done ? G.green : G.muted2, fontWeight: active ? 700 : 400, whiteSpace: "nowrap" }}>{s}</span>
+                  <span style={{ fontSize: 11, color: active ? G.credit : done ? G.green : G.muted2, fontWeight: active ? 700 : 400, whiteSpace: "nowrap" }}>{s}</span>
                 </div>
                 {i < steps.length - 1 && <div style={{ flex: 1, height: 2, background: done ? G.credit : G.muted3, marginBottom: 16, transition: "background 0.3s" }} />}
               </div>
@@ -139,7 +140,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
       {step === 1 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Card glow={G.credit} style={{ textAlign: "center", padding: "32px 24px" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>✅</div>
+            <div style={{ fontSize: 36, marginBottom: 12 }}><CircleCheck size={27} aria-hidden="true" /></div>
             <div style={{ fontSize: 18, fontWeight: 700, color: G.credit, fontFamily: "Sora,sans-serif", marginBottom: 8 }}>{t('credit.apply.pre_title')}</div>
             <div style={{ fontSize: 14, color: G.muted, lineHeight: 1.7, marginBottom: 24 }}>
               {t('credit.apply.pre_desc_1')}
@@ -153,7 +154,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
                 { l: t('credit.apply.pre_grid_3'), v: `${eligData.comprometimento_atual.toFixed(0)}%`, c: eligData.comprometimento_atual > 30 ? G.warn : G.green },
               ].map((s, i) => (
                 <div key={i} style={{ background: G.muted3, borderRadius: 12, padding: "12px 8px", textAlign: "center" }}>
-                  <div style={{ fontSize: 10, color: G.muted, marginBottom: 4 }}>{s.l}</div>
+                  <div style={{ fontSize: 11, color: G.muted, marginBottom: 4 }}>{s.l}</div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: s.c }}>{s.v}</div>
                 </div>
               ))}
@@ -172,7 +173,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
       {step === 2 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Card>
-            <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.apply.details_title')}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, marginBottom: 16 }}>{t('credit.apply.details_title')}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {/* Valor */}
               <div>
@@ -191,8 +192,8 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
                   {[1, 2, 3, 6, 12].map(m => (
                     <button key={m} onClick={() => setForm(f => ({ ...f, months: m }))} style={{
                       flex: 1, padding: "8px 4px", borderRadius: 10, border: "none", cursor: "pointer",
-                      background: form.months === m ? `linear-gradient(135deg,${G.credit},${G.credit2})` : G.muted3,
-                      color: form.months === m ? "#000" : G.muted, fontWeight: 700, fontSize: 13, fontFamily: "inherit",
+                      background: form.months === m ? G.credit : G.muted3,
+                      color: form.months === m ? "#fff" : G.muted, fontWeight: 700, fontSize: 13, fontFamily: "inherit",
                     }}>{m}m</button>
                   ))}
                 </div>
@@ -216,7 +217,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
 
           {/* Parceiro */}
           <Card>
-            <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.apply.choose_partner')}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, marginBottom: 16 }}>{t('credit.apply.choose_partner')}</div>
             {PARTNERS.map(p => (
               <div key={p.id} onClick={() => setForm(f => ({ ...f, partner: p.id }))} style={{
                 padding: "16px 16px", borderRadius: 14, cursor: "pointer", marginBottom: 12,
@@ -262,13 +263,13 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
       {step === 3 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Card>
-            <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.apply.docs_title')}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, marginBottom: 16 }}>{t('credit.apply.docs_title')}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {[
-                { key: "biDocument", label: t('credit.apply.doc_bi_label'), desc: t('credit.apply.doc_bi_desc'), icon: "🪪" },
-                { key: "residenciaDocument", label: t('credit.apply.doc_res_label'), desc: t('credit.apply.doc_res_desc'), icon: "🏠" },
-                { key: "rendaDocument", label: t('credit.apply.doc_rent_label'), desc: t('credit.apply.doc_rent_desc'), icon: "💼" },
-                { key: "selfieDocument", label: t('credit.apply.doc_selfie_label'), desc: t('credit.apply.doc_selfie_desc'), icon: "🤳" },
+                { key: "biDocument", label: t('credit.apply.doc_bi_label'), desc: t('credit.apply.doc_bi_desc'), icon: <IdCard size={18} aria-hidden="true" /> },
+                { key: "residenciaDocument", label: t('credit.apply.doc_res_label'), desc: t('credit.apply.doc_res_desc'), icon: <House size={18} aria-hidden="true" /> },
+                { key: "rendaDocument", label: t('credit.apply.doc_rent_label'), desc: t('credit.apply.doc_rent_desc'), icon: <Briefcase size={18} aria-hidden="true" /> },
+                { key: "selfieDocument", label: t('credit.apply.doc_selfie_label'), desc: t('credit.apply.doc_selfie_desc'), icon: <Camera size={18} aria-hidden="true" /> },
               ].map(doc => (
                 <div key={doc.key} onClick={() => docRefs[doc.key].current?.click()} style={{
                   display: "flex", alignItems: "center", gap: 16, padding: "16px 16px", borderRadius: 14,
@@ -278,7 +279,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
                 }}>
                   <input type="file" ref={docRefs[doc.key]} style={{ display: "none" }} accept="image/*,application/pdf" onChange={(e) => handleFileChange(doc.key, e)} />
                   <div style={{ width: 42, height: 42, borderRadius: 13, background: docs[doc.key] ? `${G.credit}20` : G.bg2, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
-                    {docs[doc.key] ? "✅" : doc.icon}
+                    {docs[doc.key] ? <CircleCheck size={18} aria-hidden="true" /> : doc.icon}
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: docs[doc.key] ? G.credit : G.text }}>{ui(doc.label)}</div>
@@ -316,7 +317,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
       {step === 4 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Card style={{ background: `${G.credit}06`, border: `1px solid ${G.credit}22` }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: G.credit, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.apply.review_title')}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: G.credit, marginBottom: 16 }}>{t('credit.apply.review_title')}</div>
             {[
               { l: t('credit.apply.rev_amount'), v: `${fmt(form.amount)}` },
               { l: t('credit.apply.rev_term'), v: `${form.months} ${form.months === 1 ? t('credit.simulator.month_single') : t('credit.simulator.months')}` },
@@ -370,7 +371,7 @@ export default function TabApplication({ scoreData, eligData, onSuccess }) {
       {/* Step 5 — Submetido */}
       {step === 5 && (
         <Card style={{ textAlign: "center", padding: "40px 24px" }}>
-          <div style={{ fontSize: 56, marginBottom: 24 }}>🎉</div>
+          <div style={{ fontSize: 56, marginBottom: 24 }}><PartyPopper size={40} aria-hidden="true" /></div>
           <div style={{ fontSize: 22, fontWeight: 700, color: G.credit, fontFamily: "Sora,sans-serif", marginBottom: 12 }}>
             {t('credit.apply.sub_title')}
           </div>

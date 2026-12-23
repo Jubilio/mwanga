@@ -56,8 +56,6 @@ export default function MwangaLogo({ variant = 'sidebar', adaptive = false }) {
         <span className={tagClass} style={{
           fontSize: isSidebar ? 10 : 12,
           fontWeight: 700,
-          letterSpacing: '0.22em',
-          textTransform: 'uppercase',
           lineHeight: 1.2,
         }}>
           FINANCIAL LIGHT

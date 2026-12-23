@@ -182,7 +182,7 @@ export default function Transactions() {
         account_id: state.settings.default_expense_account_id || null
       },
     });
-    showToast(ui("Poupança alocada com sucesso! 🚀"));
+    showToast(ui("Poupança alocada com sucesso!"));
     setAllocationPrompt({ isOpen: false, amount: 0 });
   }
 

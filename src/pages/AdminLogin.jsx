@@ -88,7 +88,7 @@ export default function AdminLogin() {
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <div style={{
               width: '64px', height: '64px',
-              background: 'linear-gradient(135deg, #F59E0B, #F97316)',
+              background: 'var(--color-gold)',
               borderRadius: '18px',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               margin: '0 auto 1.2rem',
@@ -134,7 +134,6 @@ export default function AdminLogin() {
               <label style={{
                 display: 'flex', alignItems: 'center', gap: '8px',
                 fontSize: '0.75rem', fontWeight: 700, color: '#6b7fa3',
-                textTransform: 'uppercase', letterSpacing: '0.08em',
                 marginBottom: '0.5rem',
               }}>
                 <Mail size={13} /> Email
@@ -166,7 +165,6 @@ export default function AdminLogin() {
               <label style={{
                 display: 'flex', alignItems: 'center', gap: '8px',
                 fontSize: '0.75rem', fontWeight: 700, color: '#6b7fa3',
-                textTransform: 'uppercase', letterSpacing: '0.08em',
                 marginBottom: '0.5rem',
               }}>
                 <Lock size={13} /> {ui("Senha")} </label>
@@ -202,13 +200,12 @@ export default function AdminLogin() {
                 marginTop: '0.5rem',
                 background: loading
                   ? 'rgba(245,158,11,0.4)'
-                  : 'linear-gradient(135deg, #F59E0B, #F97316)',
+                  : 'var(--color-gold)',
                 border: 'none',
                 borderRadius: '14px',
                 color: '#fff',
                 fontSize: '0.9rem',
                 fontWeight: 700,
-                letterSpacing: '0.06em',
                 cursor: loading ? 'wait' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -228,7 +225,7 @@ export default function AdminLogin() {
             paddingTop: '1.5rem',
             borderTop: '1px solid rgba(255,255,255,0.06)',
           }}>
-            <p style={{ color: '#4a5568', fontSize: '0.75rem', margin: 0 }}> {ui("Área restrita Mwanga Intelligence ✦")} </p>
+            <p style={{ color: '#4a5568', fontSize: '0.75rem', margin: 0 }}> {ui("Área restrita")} </p>
           </div>
         </div>
       </div>

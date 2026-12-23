@@ -209,7 +209,7 @@ export default function Admin() {
                 <th style={{ padding: '12px' }}>{ui("VALOR")}</th>
                 <th style={{ padding: '12px' }}>{ui("PRAZO")}</th>
                 <th style={{ padding: '12px' }}>{ui("PARCEIRO")}</th>
-                <th style={{ padding: '12px' }}>{ui("ACÇÕES")}</th>
+                <th style={{ padding: '12px' }}>{ui("Acções")}</th>
               </tr>
             </thead>
             <tbody>
@@ -260,7 +260,7 @@ export default function Admin() {
                   <th style={{ padding: '12px' }}>KYC</th>
                   <th style={{ padding: '12px' }}>SCORE</th>
                   <th style={{ padding: '12px' }}>DOCS</th>
-                  <th style={{ padding: '12px' }}>{ui("ACÇÕES")}</th>
+                  <th style={{ padding: '12px' }}>{ui("Acções")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -269,7 +269,7 @@ export default function Admin() {
                     <td style={{ padding: '16px 12px' }}>
                       <div style={{ fontWeight: 700 }}>{user.name}</div>
                       <div style={{ fontSize: '11px', color: G.muted }}>{user.email}</div>
-                      <div style={{ fontSize: '10px', color: G.muted, marginTop: '4px' }}>{user.role === 'admin' ? ui("Administrador") : ui("Utilizador")}</div>
+                      <div style={{ fontSize: '11px', color: G.muted, marginTop: '4px' }}>{user.role === 'admin' ? ui("Administrador") : ui("Utilizador")}</div>
                     </td>
                     <td style={{ padding: '16px 12px' }}>
                       <KycBadge status={user.kyc_status} />
@@ -285,7 +285,7 @@ export default function Admin() {
                             type="button"
                             onClick={() => openProtectedFile(protectedFilePath('kyc', doc.document_url)).catch(() => {})}
                             style={{
-                              fontSize: '10px', padding: '4px 8px', borderRadius: '4px',
+                              fontSize: '11px', padding: '4px 8px', borderRadius: '4px',
                               background: G.card, border: `1px solid ${G.border}`, color: G.muted,
                               textDecoration: 'none', cursor: 'pointer'
                             }}
@@ -446,7 +446,7 @@ function StatCard({ label, value, icon, color }) {
       <div style={{ position: 'absolute', right: '-10px', top: '-10px', opacity: 0.05, color }}>
         {icon}
       </div>
-      <div style={{ color: G.muted, fontSize: '12px', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '8px', textTransform: 'uppercase' }}>{ui(label)}</div>
+      <div style={{ color: G.muted, fontSize: '12px', fontWeight: 700, marginBottom: '8px', }}>{ui(label)}</div>
       <div style={{ fontSize: '24px', fontWeight: 700, fontFamily: 'Sora, sans-serif' }}>{value}</div>
     </div>
   );

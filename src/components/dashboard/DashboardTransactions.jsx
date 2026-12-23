@@ -8,8 +8,8 @@ export default function DashboardTransactions({ latestTransactions, navigate, sh
   return (
     <motion.div variants={itemVariants} className="flex flex-col gap-4">
       <div className="flex items-center justify-between px-2">
-         <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400">{ui("Últimos Registos")}</h3>
-         <button onClick={() => navigate('/transacoes')} className="text-[10px] font-bold uppercase tracking-widest text-ocean dark:text-sky hover:opacity-70 transition-opacity">{ui("Ver Tudo")}</button>
+         <h3 className="text-sm font-bold text-slate-600 dark:text-slate-400">{ui("Últimos Registos")}</h3>
+         <button onClick={() => navigate('/transacoes')} className="text-xs font-bold text-ocean dark:text-sky hover:opacity-70 transition-opacity">{ui("Ver Tudo")}</button>
       </div>
 
       <div className="glass-card divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
@@ -22,8 +22,8 @@ export default function DashboardTransactions({ latestTransactions, navigate, sh
               <div className="flex flex-col">
                 <span className="text-sm font-bold text-midnight dark:text-white leading-tight">{t.desc}</span>
                 <div className="mt-1 flex items-center gap-2">
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">{t.data}</span>
-                  <span className="text-[9px] font-bold text-ocean dark:text-sky/60 uppercase">{t.categoria}</span>
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">{t.data}</span>
+                  <span className="text-[11px] font-bold text-ocean dark:text-sky/60">{t.categoria}</span>
                 </div>
               </div>
             </div>

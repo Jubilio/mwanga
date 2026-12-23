@@ -1,5 +1,5 @@
 import {
-  Compass, ArrowRightLeft, MessageSquare, PiggyBank, Sparkles, Crown, ShieldCheck,
+  Compass, ArrowRightLeft, MessageSquare, PiggyBank, Lightbulb, Crown, ShieldCheck,
 } from 'lucide-react';
 
 /**
@@ -14,7 +14,7 @@ export const HELP_CATEGORIES = [
   { id: 'daily', icon: ArrowRightLeft },
   { id: 'sms', icon: MessageSquare },
   { id: 'plan', icon: PiggyBank },
-  { id: 'binth', icon: Sparkles },
+  { id: 'binth', icon: Lightbulb },
   { id: 'plans', icon: Crown },
   { id: 'account', icon: ShieldCheck },
 ];

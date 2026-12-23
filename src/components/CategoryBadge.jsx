@@ -44,7 +44,7 @@ export default function CategoryBadge({ category, className = "" }) {
   return (
     <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${config.bg} ${config.color} ${className}`}>
       <Icon size={12} strokeWidth={2.5} />
-      <span className="text-[10px] font-bold uppercase tracking-wider truncate max-w-[80px]">
+      <span className="text-xs font-bold truncate max-w-[80px]">
         {t(`common.categories.${key}`, { defaultValue: category })}
       </span>
     </div>

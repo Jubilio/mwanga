@@ -62,7 +62,7 @@ export default function SimulatorEstrutura({ salary: globalSalary, currency, dis
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2 block">{ui("Salário Base (MZN)")}</label>
+            <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-2 block">{ui("Salário Base (MZN)")}</label>
             <div className="relative">
               <input type="number" value={salary} onChange={(e) => setSalary(Number(e.target.value))} className="w-full bg-black/5 dark:bg-white/5 border-none rounded-2xl p-4 pr-4 pl-14 text-lg font-bold dark:text-white outline-none focus:ring-2 ring-ocean/50" />
               <Wallet className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none" size={18} />
@@ -74,7 +74,7 @@ export default function SimulatorEstrutura({ salary: globalSalary, currency, dis
               <div key={ui(item.name)} className="p-4 rounded-[20px] bg-black/5 dark:bg-white/5 border border-white/5 flex items-start gap-3 min-w-0 overflow-hidden">
                 <div style={{ width: 10, height: 10, borderRadius: '50%', background: item.color, marginTop: 4, flexShrink: 0 }} />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1 wrap-anywhere leading-tight">{ui(item.name)} {ui("(")}{item.percent}%)</div>
+                  <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1 wrap-anywhere leading-tight">{ui(item.name)} {ui("(")}{item.percent}%)</div>
                   <div className="text-sm md:text-base font-bold dark:text-white wrap-anywhere leading-tight">{fmt(item.value, currency)}</div>
                 </div>
               </div>
@@ -97,7 +97,7 @@ export default function SimulatorEstrutura({ salary: globalSalary, currency, dis
           </div>
           <div className="mt-6 text-center">
             <p className="text-xl md:text-2xl font-bold text-midnight dark:text-white">{fmt(salary, currency)}</p>
-            <p className="text-xs text-slate-600 dark:text-slate-400 uppercase tracking-widest font-bold mt-1">{ui("Total Distribuído")}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400 font-bold mt-1">{ui("Total Distribuído")}</p>
           </div>
         </div>
       </div>

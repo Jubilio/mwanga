@@ -91,21 +91,21 @@ export default function Dashboard() {
 
   // Atalhos do Início: as tarefas do dia a dia, sem abrir menus.
   const quickActions = [
-    { icon: Plus, label: t('nav.expense'), gradient: 'from-coral to-coral-light', shadow: 'shadow-coral/20',
+    { icon: Plus, label: t('nav.expense'),
       onClick: () => navigate('/transacoes', { state: { openModal: true, tipo: 'despesa' } }) },
-    { icon: ArrowUpRight, label: t('nav.income'), gradient: 'from-leaf to-leaf-light', shadow: 'shadow-leaf/20',
+    { icon: ArrowUpRight, label: t('nav.income'),
       onClick: () => navigate('/transacoes', { state: { openModal: true, tipo: 'receita' } }) },
-    { icon: MessageSquare, label: t('nav.sms_short'), gradient: 'from-ocean to-sky', shadow: 'shadow-ocean/20',
+    { icon: MessageSquare, label: t('nav.sms_short'),
       onClick: () => navigate('/sms-import') },
-    { icon: Coins, label: t('nav.xitique'), gradient: 'from-gold to-gold-light', shadow: 'shadow-gold/20',
+    { icon: Coins, label: t('nav.xitique'),
       onClick: () => navigate('/xitique') },
-    { icon: Target, label: t('nav.goals'), gradient: 'from-sky to-ocean', shadow: 'shadow-ocean/20',
+    { icon: Target, label: t('nav.goals'),
       onClick: () => navigate('/metas') },
-    { icon: PieChart, label: t('nav.budget'), gradient: 'from-leaf-light to-sky', shadow: 'shadow-sky/20',
+    { icon: PieChart, label: t('nav.budget'),
       onClick: () => navigate('/orcamento') },
-    { icon: CreditCard, label: t('nav.debts'), gradient: 'from-coral-light to-gold', shadow: 'shadow-coral/20',
+    { icon: CreditCard, label: t('nav.debts'),
       onClick: () => navigate('/dividas') },
-    { icon: Brain, label: t('nav.ask_binth'), gradient: 'from-gold-deep to-ocean', shadow: 'shadow-ocean/20',
+    { icon: Brain, label: t('nav.ask_binth'),
       onClick: () => navigate('/insights') },
   ];
 

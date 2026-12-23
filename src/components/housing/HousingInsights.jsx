@@ -11,7 +11,7 @@ export default function HousingInsights({ committedIncome, momComparison }) {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {/* Insight 1: % of salary */}
       <div className="glass-card p-6 group hover:-translate-y-1 transition-transform duration-300">
-        <div className="text-slate-600 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">{t('housing.insights.committed_income')}</div>
+        <div className="text-slate-600 dark:text-slate-400 text-xs font-bold mb-2">{t('housing.insights.committed_income')}</div>
         <div className="flex items-end gap-3">
           <div className="text-2xl font-bold text-gray-800 dark:text-white group-hover:text-ocean transition-colors">
             {committedIncome}%
@@ -24,7 +24,7 @@ export default function HousingInsights({ committedIncome, momComparison }) {
 
       {/* Insight 2: M-o-M Comparison */}
       <div className="glass-card p-6 group hover:-translate-y-1 transition-transform duration-300">
-        <div className="text-slate-600 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">{t('housing.insights.monthly_evolution')}</div>
+        <div className="text-slate-600 dark:text-slate-400 text-xs font-bold mb-2">{t('housing.insights.monthly_evolution')}</div>
         <div className="flex items-end gap-3">
           <div className="text-2xl font-bold text-gray-800 dark:text-white group-hover:text-ocean transition-colors">
             {Math.abs(momComparison)}%
@@ -39,7 +39,7 @@ export default function HousingInsights({ committedIncome, momComparison }) {
       {/* Insight 3: Auto Recommendation */}
       <div className="glass-card p-6 group hover:-translate-y-1 transition-transform duration-300 relative overflow-hidden">
         <div className="absolute right-0 top-0 w-16 h-16 bg-linear-to-br from-gold/5 to-transparent rounded-bl-full"></div>
-        <div className="text-slate-600 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">{t('housing.insights.nexo_recommendation')}</div>
+        <div className="text-slate-600 dark:text-slate-400 text-xs font-bold mb-2">{t('housing.insights.nexo_recommendation')}</div>
         <div className="flex items-start gap-3 mt-1">
           {isHealthy ? (
             <CheckCircle className="text-leaf shrink-0 mt-1" size={18} />

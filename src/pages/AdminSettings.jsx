@@ -99,7 +99,7 @@ export default function AdminSettings() {
           style={{
             display: 'flex', alignItems: 'center', gap: '8px',
             padding: '12px 24px', borderRadius: '14px',
-            background: saved ? G.green : `linear-gradient(135deg, ${G.gold}, ${G.gold2})`,
+            background: saved ? G.green : G.gold,
             border: 'none', color: '#fff', fontSize: '13px', fontWeight: 700,
             cursor: 'pointer', transition: 'all 0.3s',
             boxShadow: saved ? 'none' : `0 8px 20px rgba(245,158,11,0.25)`,

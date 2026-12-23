@@ -14,10 +14,11 @@ export default function DashboardQuickActions({ quickActions, itemVariants }) {
           onClick={action.onClick}
           className="group flex min-w-0 flex-col items-center gap-2 text-center"
         >
-          <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-linear-to-br ${action.gradient} text-white shadow-lg ${action.shadow} transition-transform group-hover:-translate-y-0.5 group-active:scale-95 sm:h-14 sm:w-14`}>
-            <action.icon size={22} strokeWidth={2.5} />
+          {/* Neutral tiles: eight differently coloured gradient squares read as a UI kit, not as Mwanga. */}
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ocean/[0.07] text-ocean transition-colors group-hover:bg-ocean/[0.12] group-active:scale-95 dark:bg-white/[0.06] dark:text-slate-200 dark:group-hover:bg-white/[0.1] sm:h-14 sm:w-14">
+            <action.icon size={22} strokeWidth={2} />
           </span>
-          <span className="w-full truncate text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300">
+          <span className="w-full truncate text-xs font-bold leading-tight text-slate-600 dark:text-slate-300">
             {action.label}
           </span>
         </button>

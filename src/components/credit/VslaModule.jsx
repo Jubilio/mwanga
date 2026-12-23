@@ -3,7 +3,7 @@ import { ui, useUiLanguage, uiLocale } from '../../utils/uiTranslation';
 import { useState } from 'react';
 import { useVsla } from '../../hooks/useVsla';
 import { useFinance } from '../../hooks/useFinance';
-import { Plus, Users, TrendingUp, ShieldCheck, Calendar, Info, ArrowRight } from 'lucide-react';
+import { Plus, Users, TrendingUp, ShieldCheck, Calendar, Info, ArrowRight, Construction, Handshake, Landmark, Palmtree } from 'lucide-react';
 
 const G = {
   bg: "var(--color-midnight)", bg2: "var(--color-midnight-light)", bg3: "var(--credit-bg3, #101620)",
@@ -65,7 +65,7 @@ export default function VslaModule() {
           marginBottom: 12 
         }}>
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-            <div style={{ fontSize: 32 }}>🤝</div>
+            <div style={{ fontSize: 32 }}><Handshake size={24} aria-hidden="true" /></div>
             <div>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: G.green }}>{ui("Crédito Comunitário (Digital VSLA)")}</h3>
               <p style={{ margin: '8px 0 0 0', fontSize: 13, color: G.muted, lineHeight: 1.6 }}> {ui("O Mwanga Community permite que cries ou participes em grupos de poupança autogeridos. Poupa em conjunto, recebe empréstimos a taxas justas e recebe os lucros no final do ciclo.")} </p>
@@ -78,11 +78,11 @@ export default function VslaModule() {
       {!activeGroup ? (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: G.muted, letterSpacing: '0.12em' }}>{ui("OS TEUS GRUPOS")}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: G.muted, }}>{ui("Os teus grupos")}</div>
             <button 
               onClick={() => setShowCreate(!showCreate)} 
               style={{ 
-                background: G.green, color: '#000', border: 'none', 
+                background: G.green, color: '#fff', border: 'none', 
                 borderRadius: 12, padding: '8px 16px', fontWeight: 700, 
                 fontSize: 12, cursor: 'pointer', display: 'flex', gap: 8, alignItems: 'center' 
               }}
@@ -152,7 +152,7 @@ export default function VslaModule() {
                   />
                 </div>
                 <div style={{ gridColumn: 'span 2', marginTop: 12 }}>
-                  <button type="submit" style={{ width: '100%', padding: 16, background: G.green, color: '#000', border: 'none', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}> {ui("Confirmar e Iniciar Grupo")} </button>
+                  <button type="submit" style={{ width: '100%', padding: 16, background: G.green, color: '#fff', border: 'none', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}> {ui("Confirmar e Iniciar Grupo")} </button>
                 </div>
               </form>
             </div>
@@ -160,7 +160,7 @@ export default function VslaModule() {
 
           {groups.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '64px 24px', background: G.card, borderRadius: 20, border: `1px dashed ${G.border}` }}>
-              <div style={{ fontSize: 48, marginBottom: 16 }}>🌴</div>
+              <div style={{ fontSize: 48, marginBottom: 16 }}><Palmtree size={36} aria-hidden="true" /></div>
               <h3 style={{ margin: 0, fontWeight: 700, color: G.text }}>{ui("Ainda não fazes parte de nenhum grupo")}</h3>
               <p style={{ color: G.muted, fontSize: 14, marginTop: 12 }}>{ui("Começa uma associação comunitária com os teus amigos ou família hoje mesmo.")}</p>
             </div>
@@ -183,16 +183,16 @@ export default function VslaModule() {
                         <ShieldCheck size={12} color={G.green} /> {group.role.toUpperCase()}
                       </div>
                     </div>
-                    <div style={{ fontSize: 24 }}>🏦</div>
+                    <div style={{ fontSize: 24 }}><Landmark size={18} aria-hidden="true" /></div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: autoGrid(120), gap: 12, marginBottom: 24 }}>
                     <div style={{ background: G.muted3, padding: 12, borderRadius: 12 }}>
-                      <div style={{ fontSize: 10, color: G.muted, textTransform: 'uppercase' }}>{ui("Valor Share")}</div>
+                      <div style={{ fontSize: 11, color: G.muted, }}>{ui("Valor Share")}</div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: G.green }}>{fmt(group.share_value)} {group.currency}</div>
                     </div>
                     <div style={{ background: G.muted3, padding: 12, borderRadius: 12 }}>
-                      <div style={{ fontSize: 10, color: G.muted, textTransform: 'uppercase' }}>Meeting</div>
+                      <div style={{ fontSize: 11, color: G.muted, }}>Meeting</div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: G.gold }}>{group.meeting_frequency}</div>
                     </div>
                   </div>
@@ -226,7 +226,7 @@ export default function VslaModule() {
              </div>
 
              <div style={{ textAlign: 'center', padding: '40px 0' }}>
-                <div style={{ fontSize: 64, marginBottom: 16 }}>🚧</div>
+                <div style={{ fontSize: 64, marginBottom: 16 }}><Construction size={40} aria-hidden="true" /></div>
                 <h3 style={{ color: G.text }}>{ui("Painel de Gestão desta Comunidade")}</h3>
                 <p style={{ color: G.muted }}>{ui("Estamos a preparar o módulo de reuniões e empréstimos internos para este grupo.")}</p>
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 24 }}>

@@ -112,7 +112,7 @@ export default function SmsPermissionSheet() {
 
                 {restricted ? (
                   <div className="rounded-2xl border border-gold/30 bg-gold/5 p-4 mb-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-gold mb-2">{t('sms_permission.restricted_title')}</p>
+                    <p className="text-xs font-bold text-gold mb-2">{t('sms_permission.restricted_title')}</p>
                     <ol className="list-decimal pl-6 space-y-2 text-sm text-midnight dark:text-slate-200">
                       {list('sms_permission.restricted_steps').map(step => <li key={step}>{step}</li>)}
                     </ol>
@@ -120,7 +120,7 @@ export default function SmsPermissionSheet() {
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-white/10 bg-black/5 dark:bg-white/5 p-4 mb-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-sky mb-2">{t('sms_permission.settings_title')}</p>
+                    <p className="text-xs font-bold text-sky mb-2">{t('sms_permission.settings_title')}</p>
                     <ol className="list-decimal pl-6 space-y-1 text-sm text-midnight dark:text-slate-200">
                       {list('sms_permission.settings_steps').map(step => <li key={step}>{step}</li>)}
                     </ol>
@@ -136,7 +136,7 @@ export default function SmsPermissionSheet() {
                   </details>
                 )}
 
-                <button type="button" onClick={openAppSettings} className="w-full py-4 rounded-2xl font-bold text-sm tracking-wider uppercase text-white flex items-center justify-center gap-2" style={{ background: 'linear-gradient(135deg, var(--color-ocean), var(--color-sky))' }}>
+                <button type="button" onClick={openAppSettings} className="w-full py-4 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2" style={{ background: 'var(--color-ocean)' }}>
                   <Settings2 size={16} /> {t('sms_permission.open_settings')}
                 </button>
                 <button type="button" onClick={openShareFallback} className="w-full py-3 mt-2 rounded-2xl font-bold text-sm text-sky border border-sky/30 hover:bg-sky/10 flex items-center justify-center gap-2">
@@ -163,7 +163,7 @@ export default function SmsPermissionSheet() {
                     </li>
                   ))}
                 </ul>
-                <button type="button" disabled={busy} onClick={handleAllow} className="w-full py-4 rounded-2xl font-bold text-sm tracking-wider uppercase text-white disabled:opacity-60" style={{ background: 'linear-gradient(135deg, var(--color-ocean), var(--color-sky))' }}>
+                <button type="button" disabled={busy} onClick={handleAllow} className="w-full py-4 rounded-2xl font-bold text-sm text-white disabled:opacity-60" style={{ background: 'var(--color-ocean)' }}>
                   {phase === 'denied_once' ? t('sms_permission.try_again') : t('sms_permission.allow')}
                 </button>
                 <button type="button" onClick={() => finish(false)} className="w-full py-3 mt-2 rounded-2xl font-bold text-sm text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/5">

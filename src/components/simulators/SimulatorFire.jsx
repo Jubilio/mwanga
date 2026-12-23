@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Flame, Sparkles } from 'lucide-react';
+import { Flame, Lightbulb, Lock } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from 'recharts';
 import { motion } from 'framer-motion';
 import { calcCompoundInterest, fmt } from '../../utils/calculations';
@@ -55,7 +55,7 @@ export default function SimulatorFire({ currency, isPro }) {
           <input type="number" value={returnRate}      onChange={(e) => setReturnRate(Number(e.target.value))}      className="w-full bg-white/5 p-4 rounded-2xl dark:text-white font-bold border-none" placeholder={t('simulators.fire.placeholders.return_rate')} />
 
           <div className="rounded-[24px] bg-gold/5 border border-gold/10 p-6">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-gold mb-1">{t('simulators.fire.summary.fire_number')}</div>
+            <div className="text-xs font-bold text-gold mb-1">{t('simulators.fire.summary.fire_number')}</div>
             <div className="text-3xl font-bold dark:text-white font-display">{fmt(fireTarget, currency)}</div>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-3">{t('simulators.fire.summary.fire_explainer', { amount: fmt(monthlyNeed, currency) })}</p>
           </div>
@@ -63,7 +63,7 @@ export default function SimulatorFire({ currency, isPro }) {
 
         <div className="rounded-[28px] bg-black/10 border border-white/5 p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Sparkles className="text-gold" size={20} />
+            <Lightbulb className="text-gold" size={20} />
             <div>
               <div className="text-lg font-bold dark:text-white">{t('simulators.fire.insight.title')}</div>
               <div className="text-xs text-slate-600 dark:text-slate-400">{t('simulators.fire.insight.subtitle')}</div>
@@ -77,17 +77,17 @@ export default function SimulatorFire({ currency, isPro }) {
                 <span className="text-gold">{fireProgress.toFixed(1)}%</span>
               </div>
               <div className="w-full h-3 bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-linear-to-r from-gold to-gold-light" style={{ width: `${fireProgress}%` }} />
+                <div className="h-full bg-gold" style={{ width: `${fireProgress}%` }} />
               </div>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4 min-w-0">
               <div className="rounded-2xl bg-white/5 border border-white/5 p-4">
-                <div className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">{t('simulators.fire.insight.suggested_monthly')}</div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">{t('simulators.fire.insight.suggested_monthly')}</div>
                 <div className="text-2xl font-bold text-white">{fmt(fireMonthlyNeeded, currency)}</div>
               </div>
               <div className="rounded-2xl bg-white/5 border border-white/5 p-4">
-                <div className="text-[10px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">{t('simulators.fire.insight.projected_balance')}</div>
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">{t('simulators.fire.insight.projected_balance')}</div>
                 <div className="text-2xl font-bold text-white">{fmt(fireProjectedBalance, currency)}</div>
               </div>
             </div>
@@ -111,8 +111,8 @@ export default function SimulatorFire({ currency, isPro }) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9ca3af' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9ca3af' }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#9ca3af' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#9ca3af' }} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
                 <RTooltip formatter={(v) => fmt(v, currency)} />
                 <Area type="monotone" dataKey="balance" stroke="var(--color-gold)" strokeWidth={3} fill="url(#fireGradient)" />
               </AreaChart>
@@ -133,13 +133,12 @@ export default function SimulatorFire({ currency, isPro }) {
           background: 'rgba(7, 20, 31, 0.72)', backdropFilter: 'blur(6px)',
           border: '1px solid rgba(201, 150, 58, 0.28)',
         }}>
-          <div style={{ fontSize: 42 }}>🔒</div>
+          <div style={{ fontSize: 42 }}><Lock size={31} aria-hidden="true" /></div>
           <div className="text-center text-xl font-bold text-gold font-display">{t('simulators.pro_gate.title')}</div>
           <p className="max-w-[320px] text-center text-sm text-white/70 leading-6">{t('simulators.pro_gate.description')}</p>
           <a href="/pricing" style={{
             padding: '12px 32px', borderRadius: 16, textDecoration: 'none', fontWeight: 700,
-            fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.08em',
-            background: 'linear-gradient(135deg, var(--color-gold), var(--color-gold-light))', color: '#08111a',
+            fontSize: 13, background: 'linear-gradient(135deg, var(--color-gold), var(--color-gold-light))', color: '#08111a',
           }}>
             {t('simulators.pro_gate.btn')}
           </a>

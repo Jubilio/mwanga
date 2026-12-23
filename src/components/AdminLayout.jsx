@@ -134,7 +134,7 @@ export default function AdminLayout() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '38px', height: '38px',
-              background: `linear-gradient(135deg, ${G.gold}, ${G.gold2})`,
+              background: G.gold,
               borderRadius: '12px',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: `0 4px 12px rgba(245,158,11,0.3)`,
@@ -145,7 +145,7 @@ export default function AdminLayout() {
               <div style={{ fontSize: '14px', fontWeight: 700, letterSpacing: '-0.01em' }}>
                 Mwanga <span style={{ color: G.gold }}>Admin</span>
               </div>
-              <div style={{ fontSize: '10px', color: G.muted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}> {ui("Gestão de plataforma")} </div>
+              <div style={{ fontSize: '11px', color: G.muted, fontWeight: 700, }}> {ui("Gestão de plataforma")} </div>
             </div>
           </div>
 
@@ -202,7 +202,7 @@ export default function AdminLayout() {
           }}>
             <div style={{
               width: '32px', height: '32px',
-              background: `linear-gradient(135deg, ${G.gold}, ${G.gold2})`,
+              background: G.gold,
               borderRadius: '10px',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '13px', fontWeight: 700, color: '#fff',
@@ -213,7 +213,7 @@ export default function AdminLayout() {
               <div style={{ fontSize: '12px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {user.name || 'Admin'}
               </div>
-              <div style={{ fontSize: '10px', color: G.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: '11px', color: G.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {user.email}
               </div>
             </div>
@@ -272,7 +272,7 @@ export default function AdminLayout() {
               <Menu size={20} />
             </button>
             <div>
-              <div style={{ fontSize: '10px', fontWeight: 700, color: G.gold, textTransform: 'uppercase', letterSpacing: '0.15em' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: G.gold, }}>
                 Mwanga Admin
               </div>
               <div style={{ fontSize: '16px', fontWeight: 700, letterSpacing: '-0.01em' }}>
@@ -298,7 +298,7 @@ export default function AdminLayout() {
             > {ui("Ir para App")} </button>
             <div style={{
               width: '36px', height: '36px',
-              background: `linear-gradient(135deg, ${G.gold}, ${G.gold2})`,
+              background: G.gold,
               borderRadius: '12px',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: '14px', fontWeight: 700, color: '#fff',

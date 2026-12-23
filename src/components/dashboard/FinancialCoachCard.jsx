@@ -1,8 +1,6 @@
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, RefreshCw, Sparkles, Target } from 'lucide-react';
-import api from '../../utils/api';
+import { RefreshCw } from 'lucide-react';
 
 const PAGE_MAP = {
   emergency_liquidity: '/transacoes',
@@ -27,88 +25,53 @@ export default function FinancialCoachCard({ coach, loading, error, onRefresh })
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#0a0f1c] p-6 shadow-2xl border border-indigo-500/20 w-full group">
-      {/* Dynamic Background Gradients */}
-      <div className="absolute top-0 right-0 -mt-16 -mr-16 h-64 w-64 rounded-full bg-indigo-600/20 blur-[80px] transition-all duration-1000 group-hover:bg-indigo-500/30"></div>
-      <div className="absolute bottom-0 left-0 -mb-16 -ml-16 h-64 w-64 rounded-full bg-purple-600/20 blur-[80px] transition-all duration-1000 group-hover:bg-purple-500/30"></div>
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-full bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-900/10 via-transparent to-transparent"></div>
-
-      {/* Header */}
-      <div className="relative flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
-            <Sparkles size={14} />
-          </div>
-          <span className="text-[10px] font-bold tracking-[0.25em] text-indigo-300 uppercase">Binth Intelligence</span>
-        </div>
+    <section aria-labelledby="coach-title" className="glass-card p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="coach-title" className="text-base font-bold text-[var(--color-text)]">{ui("O que a Binth viu nas tuas contas")}</h2>
         <button
           type="button"
           onClick={onRefresh}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 border border-white/10 text-slate-400 transition-all hover:bg-white/10 hover:text-white"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--color-muted)]"
           disabled={loading}
-          title={ui("Atualizar análise")}
+          aria-label={ui("Atualizar análise")}
         >
-          <RefreshCw size={14} className={loading ? 'animate-spin text-indigo-400' : ''} />
+          <RefreshCw size={16} aria-hidden="true" className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 
       {loading ? (
-        <div className="relative space-y-4 py-2">
-          <div className="h-6 w-3/4 rounded-lg bg-white/5 animate-pulse" />
-          <div className="h-4 w-full rounded-lg bg-white/5 animate-pulse" />
-          <div className="h-24 w-full rounded-2xl bg-white/5 animate-pulse mt-4" />
+        <div aria-busy="true" className="mt-4 space-y-4">
+          <div className="h-4 w-full rounded bg-black/5 dark:bg-white/10" />
+          <div className="h-4 w-3/4 rounded bg-black/5 dark:bg-white/10" />
         </div>
       ) : error ? (
-        <div className="relative space-y-4 py-4 text-center">
-          <p className="text-sm text-red-400/90 font-normal">{error}</p>
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-2 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/20"
-          >
-            <RefreshCw size={12} /> {ui("Tentar novamente")} </button>
+        <div className="mt-4">
+          <p className="text-sm text-[var(--color-muted)]">{error}</p>
+          <button type="button" onClick={onRefresh} className="btn btn-secondary mt-4">{ui("Tentar novamente")}</button>
         </div>
       ) : (
-        <div className="relative">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2 leading-tight"> {ui("A tua análise financeira")} <br className="hidden sm:block" />
-            <span className="text-indigo-300"> {ui("está pronta.")} </span>
-          </h2>
-          <p className="text-slate-400 text-sm leading-relaxed mb-6 max-w-2xl">
-            {coach.priority?.reason || ui("Os teus dados mostram um padrão interessante. Preparei um plano prático para otimizar os teus resultados esta semana.")}
+        <>
+          <p className="mt-2 text-sm text-[var(--color-muted)]">
+            {coach.priority?.reason || ui("Ainda não há nada urgente. Continua a registar os movimentos e a Binth avisa-te quando algo mudar.")}
           </p>
-
-          <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-6 backdrop-blur-md transition-all duration-300 hover:bg-white/[0.05] hover:border-white/[0.15] hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-500/10 to-transparent rounded-full blur-2xl -mr-10 -mt-10"></div>
-            
-            <div className="flex items-center gap-2 mb-3 relative z-10">
-              <Target size={14} className="text-amber-400" />
-              <span className="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">{ui("Prioridade Estratégica")}</span>
-            </div>
-            <p className="text-lg font-bold text-white mb-2 relative z-10">
-              {coach.priority?.priority || ui("Manter a disciplina financeira")}
+          {/* The gold rule is the "light" of the brand: it marks the one thing to do next. */}
+          <div className="mt-4 border-l-2 border-gold pl-4">
+            <p className="text-xs text-[var(--color-muted)]">{ui("Primeiro passo")}</p>
+            <p className="mt-1 text-base font-bold text-[var(--color-text)]">
+              {coach.priority?.priority || ui("Manter os registos em dia")}
             </p>
-            <p className="text-sm text-slate-400 relative z-10">
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
               {coach.priority?.nextAction || ui("Garantir que todas as pequenas transações do dia estão registadas.")}
             </p>
           </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={handleAction}
-              className="group relative flex items-center gap-2 overflow-hidden rounded-full bg-white/10 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-white/15"
-            >
-              <span>{ui("Ver plano detalhado")}</span>
-              <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={handleAction} className="btn btn-secondary">{ui("Ver plano detalhado")}</button>
+            <button type="button" onClick={() => navigate('/insights')} className="min-h-12 px-4 text-sm font-bold text-[var(--color-text)] underline underline-offset-4">
+              {ui("Falar com a Binth")}
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/insights')}
-              className="flex items-center gap-2 rounded-full bg-transparent px-6 py-3 text-xs font-bold uppercase tracking-wider text-slate-300 transition-all hover:bg-white/10 hover:text-white"
-            > {ui("Falar com a Binth")} </button>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </section>
   );
 }

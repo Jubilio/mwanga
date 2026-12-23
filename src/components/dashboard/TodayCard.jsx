@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, RefreshCw, Sparkles } from 'lucide-react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 import { apiCall } from '../../services/finance.service';
 import { useFinance } from '../../hooks/useFinance';
 import { maskAmounts, runProposal } from '../../utils/advisorProposal';
@@ -81,7 +81,7 @@ export default function TodayCard({ hidden = false }) {
     <section aria-labelledby="today-title" className="glass-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="today-title" className="flex items-center gap-2 text-sm font-bold text-[var(--color-muted)]">
-          <Sparkles size={16} aria-hidden="true" /> {t('advisor.today.title')}
+          {t('advisor.today.title')}
         </h2>
         <button type="button" onClick={() => navigate('/plano')} className="inline-flex min-h-12 items-center gap-1 text-sm font-bold text-[var(--color-text)] underline">
           {t('advisor.today.open_plan')} <ChevronRight size={16} aria-hidden="true" />

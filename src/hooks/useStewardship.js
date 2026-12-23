@@ -90,7 +90,7 @@ export function useStewardship() {
             spread: 70,
             origin: { y: 0.6 },
             disableForReducedMotion: true,
-            colors: ['#7C3AED', '#4F46E5', '#C9963A', '#00D68F']
+            colors: ['#0A4D68', '#1A8FA8', '#C9963A', '#00D68F']
           });
         } catch (confettiErr) {
           console.warn('Confetti failed:', confettiErr);
@@ -103,7 +103,7 @@ export function useStewardship() {
         for (const badgeId of newUnlocks) {
           const badge = badges.find(b => b.id === badgeId);
           await api.post('/notifications', {
-            title: `🏆 Conquista Desbloqueada: ${badge.label}`,
+            title: `Nova conquista: ${badge.label}`,
             message: ui("Parabéns, Explorador! Ganhaste o badge \"{{p0}}\". {{p1}}", { p0: badge.label, p1: badge.desc }),
             type: 'success',
             action_payload: { route: '/mordomia' }

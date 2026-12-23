@@ -41,7 +41,7 @@ export default function PageTabs({ tabs }) {
               style={{
                 flex: 1, minHeight: 44, padding: '12px 16px', borderRadius: 14, border: 'none',
                 cursor: 'pointer', fontSize: 14, fontWeight: 700, transition: 'background 0.2s, color 0.2s',
-                background: selected ? 'linear-gradient(135deg, var(--color-ocean), var(--color-sky))' : 'transparent',
+                background: selected ? 'var(--color-ocean)' : 'transparent',
                 color: selected ? '#fff' : 'var(--color-muted, #8a9ab8)',
                 boxShadow: selected ? '0 6px 18px rgba(10, 77, 104, 0.35)' : 'none',
               }}

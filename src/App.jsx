@@ -68,7 +68,7 @@ function PageLoader() {
         <div className="loading-logo-container">
           <img src="/splash-premium.png" alt="Mwanga Logo" className="loading-image" />
         </div>
-        <div className="loading-brand">Mwanga ✦</div>
+        <div className="loading-brand">Mwanga</div>
         <div className="loading-quote">"{ui(quote)}"</div>
         <div className="loading-progress-track">
           <div className="loading-progress-fill"></div>
@@ -100,7 +100,7 @@ function RequireAuth({ children }) {
         <div className="loading-logo-container">
           <img src="/splash-premium.png" alt="Mwanga Logo" className="loading-image" />
         </div>
-        <div className="loading-brand">Mwanga ✶</div>
+        <div className="loading-brand">Mwanga</div>
         <div className="loading-quote">
           "{ui(quote)}"
         </div>

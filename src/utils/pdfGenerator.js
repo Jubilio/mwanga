@@ -41,7 +41,7 @@ export const generateTransactionsPDF = (transactions, state) => {
     <body>
       <div class="header">
         <div>
-          <h1>MWANGA ✦</h1>
+          <h1>Mwanga</h1>
           <p>${ui("Relatório Financeiro Premium")}</p>
         </div>
         <div style="text-align: right">
@@ -90,7 +90,7 @@ export const generateTransactionsPDF = (transactions, state) => {
       </table>
 
       <div class="footer">
-        ${ui("Mwanga Finance - Gestão Inteligente e Mordomia Digital")}
+        ${ui("Mwanga · as finanças da tua família")}
       </div>
 
       <script>

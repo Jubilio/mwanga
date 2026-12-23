@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useFinance } from '../hooks/useFinance';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, AlertTriangle, CheckCircle, PieChart, BookOpen } from 'lucide-react';
+import { Plus, Trash2, AlertTriangle, CheckCircle, PieChart, BookOpen, TriangleAlert } from 'lucide-react';
 import { fmt, calcCategoryBreakdown, getFinancialMonthKey } from '../utils/calculations';
 import { normalizeCategory, MAIN_CATEGORIES } from '../utils/categories';
 
@@ -79,7 +79,7 @@ export default function Budget() {
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          <div className="flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-indigo-700 dark:border-indigo-700/30 dark:bg-indigo-900/10 dark:text-indigo-400">
+          <div className="flex items-start gap-2 rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-cyan-800 dark:border-cyan-700/30 dark:bg-cyan-900/10 dark:text-cyan-400">
             <BookOpen size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             <div className="text-[12px] leading-relaxed">
               <span className="font-bold">{t('budget.bible_principle_title')}: </span>
@@ -108,7 +108,7 @@ export default function Budget() {
                     )}
                     {isWarning && (
                       <span style={{ marginLeft: '0.5rem', fontSize: '0.75rem', color: 'var(--color-gold)', fontWeight: 700 }}>
-                        ⚠️ {t('budget.status.warning')}
+                        <TriangleAlert size={12} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} /> {t('budget.status.warning')}
                       </span>
                     )}
                     {!isOver && !isWarning && pct > 0 && (
@@ -148,7 +148,7 @@ export default function Budget() {
                 </div>
 
                 {isOver && (
-                  <div style={{ marginTop: '0.5rem', fontSize: '0.68rem', color: 'var(--color-coral)', display: 'flex', gap: 4, alignItems: 'flex-start', opacity: 0.9 }}>
+                  <div style={{ marginTop: '0.5rem', fontSize: '0.6875rem', color: 'var(--color-coral)', display: 'flex', gap: 4, alignItems: 'flex-start', opacity: 0.9 }}>
                     <BookOpen size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <em>{t('budget.over_principle')}</em>
                   </div>

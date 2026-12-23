@@ -1,3 +1,4 @@
+import { Lock, TriangleAlert, Banknote } from 'lucide-react';
 import { ui, useUiLanguage } from '../../utils/uiTranslation';
 import { useTranslation } from "react-i18next";
 import { G } from "../../theme/tokens";
@@ -14,7 +15,7 @@ export default function TabOverview({ onApply, scoreData, eligData, hist, isPro 
       <div style={{ display: "grid", gridTemplateColumns: autoGrid(240), gap: 16 }}>
         {/* Score */}
         <Card glow={scoreData.color} style={{ textAlign: "center", padding: "24px 16px" }}>
-          <div style={{ fontSize: 11, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.overview.score_title')}</div>
+          <div style={{ fontSize: 11, color: G.muted, marginBottom: 16 }}>{t('credit.overview.score_title')}</div>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
             <ScoreRing score={scoreData.score} color={scoreData.color} size={90} />
           </div>
@@ -26,7 +27,7 @@ export default function TabOverview({ onApply, scoreData, eligData, hist, isPro 
 
         {/* Elegibilidade */}
         <Card style={{ padding: "24px 16px" }}>
-          <div style={{ fontSize: 11, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.overview.capacity_title')}</div>
+          <div style={{ fontSize: 11, color: G.muted, marginBottom: 16 }}>{t('credit.overview.capacity_title')}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 4 }}>
@@ -58,7 +59,7 @@ export default function TabOverview({ onApply, scoreData, eligData, hist, isPro 
       {/* Score factors */}
       <ProGate isPro={isPro} title={t('credit.overview.factors_detail_title')} description={t('credit.overview.factors_detail_desc')}>
         <Card>
-          <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, letterSpacing: "0.12em", marginBottom: 16 }}>{t('credit.overview.score_factors')}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: G.muted, marginBottom: 16 }}>{t('credit.overview.score_factors')}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {scoreData.factors.map((f, i) => (
               <div key={i}>
@@ -81,7 +82,7 @@ export default function TabOverview({ onApply, scoreData, eligData, hist, isPro 
       {/* Aviso transparência */}
       <Card style={{ background: "rgba(245,158,11,0.06)", border: `1px solid rgba(245,158,11,0.22)` }}>
         <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-          <span style={{ fontSize: 22, flexShrink: 0 }}>⚠️</span>
+          <span style={{ fontSize: 22, flexShrink: 0 }}><TriangleAlert size={16} aria-hidden="true" /></span>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: G.gold, marginBottom: 8 }}>{t('credit.overview.transparency_title')}</div>
             <div style={{ fontSize: 12, color: G.muted, lineHeight: 1.7 }}>
@@ -94,11 +95,11 @@ export default function TabOverview({ onApply, scoreData, eligData, hist, isPro 
       {/* Histórico */}
       {hist.length > 0 && (
         <>
-          <div style={{ fontSize: 11, fontWeight: 700, color: G.muted, letterSpacing: "0.12em" }}>{t('credit.overview.history_title')}</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: G.muted, }}>{t('credit.overview.history_title')}</div>
           <Card style={{ padding: 0, overflow: "hidden" }}>
             {hist.map((l, i) => (
               <div key={l.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 16px", borderBottom: i < hist.length - 1 ? `1px solid ${G.border}` : "none" }}>
-                <div style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 13, background: `${G.credit}15`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>💸</div>
+                <div style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 13, background: `${G.credit}15`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}><Banknote size={20} aria-hidden="true" /></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: G.text }}>{fmtShort(l.valor)} · {l.meses} {t('credit.overview.history_months')}</div>
                   <div style={{ fontSize: 12, color: G.muted }}>{l.data} · {t('credit.overview.history_rate')} {(l.taxa * 100).toFixed(0)}{ui("%/mês ·")} {t('credit.overview.history_installment')} {fmtShort(l.parcela)}</div>
@@ -119,7 +120,7 @@ export default function TabOverview({ onApply, scoreData, eligData, hist, isPro 
         ) : null
       ) : (
         <Card style={{ background: "rgba(255,76,76,0.06)", border: `1px solid rgba(255,76,76,0.2)`, textAlign: "center", padding: 24 }}>
-          <div style={{ fontSize: 24, marginBottom: 12 }}>🔒</div>
+          <div style={{ fontSize: 24, marginBottom: 12 }}><Lock size={18} aria-hidden="true" /></div>
           <div style={{ fontSize: 15, fontWeight: 700, color: G.red, marginBottom: 8 }}>{t('credit.overview.insufficient_score')}</div>
           <div style={{ fontSize: 13, color: G.muted, lineHeight: 1.7 }}>
             {t('credit.overview.insufficient_desc')}

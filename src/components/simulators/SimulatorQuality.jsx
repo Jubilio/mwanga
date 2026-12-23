@@ -76,7 +76,7 @@ export default function SimulatorQuality() {
             <p className="text-sm text-slate-600 dark:text-slate-400"> {ui("Avalie qualquer negócio, imóvel ou oportunidade de investimento usando os 5 critérios rigorosos de aquisição do Warren Buffett.")} </p>
           </div>
           <div className="w-full md:w-auto p-6 rounded-[24px] bg-black/40 border border-white/5 flex flex-col items-center justify-center min-w-[200px]">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400 mb-2">Buffett Score</span>
+            <span className="text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">Buffett Score</span>
             <div className={`text-5xl font-bold ${getScoreColor()}`}>
               {score}<span className="text-2xl text-gray-600">%</span>
             </div>
@@ -102,14 +102,14 @@ export default function SimulatorQuality() {
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                 <button
                   onClick={() => handleToggle(q.id, true)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all flex items-center gap-2 ${
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                     val === true ? 'bg-leaf text-midnight' : 'bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-white/10'
                   }`}
                 >
                   <CheckCircle size={14} /> {ui("Sim")} </button>
                 <button
                   onClick={() => handleToggle(q.id, false)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all flex items-center gap-2 ${
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                     val === false ? 'bg-coral text-white' : 'bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-white/10'
                   }`}
                 >
@@ -122,7 +122,7 @@ export default function SimulatorQuality() {
 
       {isComplete && (
         <div className={`p-6 rounded-[24px] border ${score >= 80 ? 'bg-leaf/10 border-leaf/20' : score >= 60 ? 'bg-gold/10 border-gold/20' : 'bg-coral/10 border-coral/20'} animate-scale-in`}>
-          <h4 className={`text-sm font-bold uppercase tracking-widest mb-2 ${getScoreColor()}`}>{ui("Veredicto")}</h4>
+          <h4 className={`text-sm font-bold mb-2 ${getScoreColor()}`}>{ui("Veredicto")}</h4>
           <p className="text-sm text-gray-300 leading-relaxed">{getScoreMessage()}</p>
         </div>
       )}

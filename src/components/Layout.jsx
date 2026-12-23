@@ -261,7 +261,7 @@ export default function Layout() {
           const todayStr = new Date().toISOString().split('T')[0];
           const lastNotified = localStorage.getItem('mwanga-last-daily-alert');
           if (lastNotified !== todayStr) {
-            new Notification(ui("Mwanga ✦ Lembrete"), {
+            new Notification(ui("Mwanga Lembrete"), {
               body: ui("Ainda não registaste os teus gastos de hoje. Que tal fazê-lo agora?"),
               icon: '/favicon.png'
             });

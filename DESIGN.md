@@ -37,7 +37,7 @@ Regras:
 - Cor nos dados, não na moldura. Navegação e cartões neutros.
 - `leaf` e `coral` dizem bom ou mau, não sobe ou desce.
 - No máximo quatro tons num ecrã; um tom por gráfico.
-- Texto em gradiente proibido. Gradiente só no `.btn-primary` (oceano).
+- Texto em gradiente proibido. O `.btn-primary` é oceano liso (desde 2026-12-23); gradiente só quando mostra um dado.
 
 ## Tipo
 
@@ -47,8 +47,9 @@ Regras:
 | Título de ecrã | Playfair Display | 20-24px | 700 |
 | Título de cartão | DM Sans | 16px | 700 |
 | Texto | DM Sans | 14-16px (16px em campos) | 400 |
-| Rótulo | DM Sans | 12-14px, mínimo 11px | 400 ou 700 |
+| Rótulo | DM Sans | 12-14px, mínimo 11px, frase normal | 400 ou 700 |
 
+- Rótulos em frase normal, nunca MAIÚSCULAS espaçadas (`uppercase tracking-*`).
 - Só pesos 400 e 700 (são os únicos que `index.html` carrega).
 - Números sempre com `fmt()` e `tabular-nums`; alinhados à direita em listas.
 
@@ -65,7 +66,7 @@ Regras:
 - **Botão principal** `.btn-primary`: um por ecrã, 48px de altura, nome da ação.
 - **Botão secundário** `.btn-secondary`: oceano a 8%, texto oceano.
 - **Alvos de toque**: 44x44px mínimo, 8px entre eles.
-- **Ícones**: `lucide-react`, contorno, 14-20px, cinzentos. Nunca emoji como ícone.
+- **Ícones**: `lucide-react`, contorno, 14-20px, cinzentos. Nunca emoji como ícone, nem `Sparkles` para dizer "IA" (a Binth usa a lâmpada). Mosaicos de ícone neutros, sem uma cor por atalho.
 - **Pills**: fundo pálido do tom, texto escuro do mesmo tom, sem borda.
 - **Estados**: zero real ("0 MT"), sem valor ("—"), vazio com ação, a carregar com o
   layout final, erro dentro do bloco com "Tentar de novo".
@@ -81,5 +82,5 @@ Regras:
 ## Voz
 
 Português de Moçambique, por "tu". Rótulos com o verbo da ação ("Importar SMS",
-"Pagar renda"). Estados vazios dizem o próximo passo. Sem "desbloqueia", "potencia",
+"Pagar renda"). Estados vazios dizem o próximo passo. Sem "desbloqueia", "potencia", "inteligente", "IA" como adjectivo,
 "sem esforço".

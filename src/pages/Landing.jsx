@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Capacitor } from '@capacitor/core';
-import { ArrowRight, ChevronDown, Smartphone, Wallet, Users, ShieldCheck, MapPin, MessageCircle, Info, MessageSquare, Sparkles, Receipt } from 'lucide-react';
+import { ArrowRight, ChevronDown, Smartphone, Wallet, Users, ShieldCheck, MapPin, MessageCircle, Info, MessageSquare, Lightbulb, Receipt } from 'lucide-react';
 import { useUiLanguage } from '../utils/uiTranslation';
 import { getSupportWhatsAppUrl } from '../utils/support';
 import MwangaLogo from '../components/MwangaLogo';
@@ -13,7 +13,7 @@ import { useSeo, DEFAULT_SEO } from '../utils/seo';
 import { trackEvent } from '../utils/analytics';
 import { PLAN_PRICES, SMS_FREE_MONTHLY_LIMIT, TRIAL } from '../config/features';
 
-const FEATURE_ICONS = [MessageSquare, Sparkles, Receipt, Users];
+const FEATURE_ICONS = [MessageSquare, Lightbulb, Receipt, Users];
 const REGISTER_PATH = '/login?modo=registo';
 
 // Answers come from the Help centre (help.faq.*) so the public page never says
