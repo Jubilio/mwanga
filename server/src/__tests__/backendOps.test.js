@@ -130,7 +130,7 @@ describe('validation errors carry details (zod 4 uses .issues)', () => {
   it('returns the failing field in details', async () => {
     jest.resetModules();
     jest.doMock('../services/transaction.service', () => ({ createTransaction: jest.fn() }));
-    jest.doMock('../services/smsQuota.service', () => ({ isSmsNote: () => false, assertSmsQuota: jest.fn() }));
+    jest.doMock('../services/smsQuota.service', () => ({ isSmsNote: () => false, countsTowardSmsQuota: () => false, assertSmsQuota: jest.fn() }));
     const { createTransaction } = require('../controllers/transaction.controller');
     const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
 

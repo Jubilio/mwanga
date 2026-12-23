@@ -1267,6 +1267,7 @@
       }
     },
     "current": "Your current plan",
+    "renew": "Renew (ends {{date}})",
     "admin_description": "This account includes all Mwanga features without a subscription.",
     "includes": "What's included:",
     "payment": {

@@ -3,7 +3,7 @@ jest.mock('../config/db', () => ({ db: { execute: jest.fn(), withTransaction: je
 jest.mock('../utils/redis', () => null);
 const { db } = require('../config/db');
 const { buildDeletionPlan, addChildSteps, whereFor, runPlan, deleteAccount } = require('../services/accountDeletion.service');
-const { hasUnlimitedSms, assertSmsQuota, isSmsNote } = require('../services/smsQuota.service');
+const { hasUnlimitedSms, assertSmsQuota, isSmsNote, countsTowardSmsQuota } = require('../services/smsQuota.service');
 
 beforeEach(() => { jest.clearAllMocks(); db.execute.mockReset(); });
 
@@ -104,7 +104,13 @@ describe('SMS quota on the server', () => {
   test('blocks the 31st SMS of the month on the free plan', async () => {
     db.execute.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ count: 30 }] });
     await expect(assertSmsQuota(3, 21, now)).rejects.toThrow('SMS_LIMIT_REACHED');
-    expect(db.execute.mock.calls[1][0].args).toEqual([3, '2026-11', expect.any(String)]);
+    expect(db.execute.mock.calls[1][0].args).toEqual([3, '2026-11', expect.any(String), 'fees']);
+  });
+
+  test('the fee line saved next to an SMS does not count as another SMS', () => {
+    expect(countsTowardSmsQuota({ note: 'SMS_REF:1 | TX:AB1', category: 'groceries' })).toBe(true);
+    expect(countsTowardSmsQuota({ note: 'SMS_REF:1 | TX:AB1 | FEE', category: 'fees' })).toBe(false);
+    expect(countsTowardSmsQuota({ note: 'Jantar', category: 'food' })).toBe(false);
   });
 
   test('allows it below the limit', async () => {

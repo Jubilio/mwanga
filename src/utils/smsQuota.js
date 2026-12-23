@@ -1,12 +1,18 @@
 import { SMS_FREE_MONTHLY_LIMIT, SUBSCRIPTION_TIERS } from '../config/features';
+import { normalizeCategory } from './categories';
 
 // Imported SMS are recognised by the marker each import path writes in the note:
 // the SMS import page ends it with "SMS: <texto>", the Android sync starts it with "SMS_REF:".
 const SMS_NOTE = /(^|\|\s*)SMS(_REF)?:/;
 
+// The fee read from an SMS is saved as its own line (category "fees") with the same note.
+// It is not another SMS, so it does not use up the free allowance.
+const FEE_CATEGORY = 'fees';
+
 export function isSmsTransaction(transaction = {}) {
   const note = transaction.nota ?? transaction.note ?? '';
-  return typeof note === 'string' && SMS_NOTE.test(note);
+  const category = transaction.cat ?? transaction.category;
+  return typeof note === 'string' && SMS_NOTE.test(note) && normalizeCategory(category) !== FEE_CATEGORY;
 }
 
 function monthKey(value) {
