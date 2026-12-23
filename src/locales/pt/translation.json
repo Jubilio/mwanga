@@ -442,16 +442,34 @@
       "see": "Ver",
       "detail": "{{count}} taxas do M-Pesa, e-Mola ou banco, lidas nas SMS."
     },
-    "cloth": {
-      "spent": "Gastaste {{amount}} este mês",
-      "empty": "O pano deste mês ainda está por tecer",
+    "map": {
+      "title": "Mapa de gastos",
+      "view": "Período do mapa",
+      "views": {
+        "month": "Mês",
+        "weeks": "4 meses"
+      },
+      "last_months": "Últimos 4 meses",
+      "spent": "Gastaste {{amount}}",
+      "empty": "Ainda sem gastos registados",
       "less": "Menos {{percent}}% do que nesta altura do mês passado.",
       "more": "Mais {{percent}}% do que nesta altura do mês passado.",
       "more_than_double": "Mais do dobro do que nesta altura do mês passado.",
       "same": "Quase o mesmo que nesta altura do mês passado.",
-      "top": "O dia mais caro foi {{date}}, com {{amount}}.",
-      "key": "Cada losango é um dia. Quanto maior, mais gastaste. O dourado é hoje.",
-      "alt": "Pano do mês: gastaste {{amount}}. Dias até ao fim do mês: {{count}}.",
+      "previous_month": "Mês anterior",
+      "next_month": "Mês seguinte",
+      "previous_day": "Dia anterior",
+      "next_day": "Dia seguinte",
+      "today": "Hoje",
+      "no_spending": "Sem gastos",
+      "legend_less": "Menos",
+      "legend_more": "Mais",
+      "free_days_one": "{{count}} dia sem gastar",
+      "free_days_other": "{{count}} dias sem gastar",
+      "free_days": "{{count}} dias sem gastar",
+      "more_items_one": "e mais {{count}} gasto",
+      "more_items_other": "e mais {{count}} gastos",
+      "more_items": "e mais {{count}} gastos",
       "left": "Sobra este mês",
       "short": "Falta este mês"
     },
@@ -1051,6 +1069,14 @@
         "blocked_title": "Notificações Bloqueadas",
         "blocked_desc": "O navegador bloqueou os alertas. Para ativar, clica no ícone de ajustes (ou cadeado) na barra de endereços acima e altera 'Notificações' para 'Permitir'.",
         "blocked_btn": "Ver Como Desbloquear"
+      },
+      "map_theme_label": "Cores do mapa de gastos",
+      "map_theme_note": "Muda as cores dos dias no Início. Fica guardado neste aparelho.",
+      "map_themes": {
+        "ocean": "Oceano",
+        "leaf": "Folha",
+        "coral": "Coral",
+        "moon": "Luar"
       }
     },
     "sidebar": {

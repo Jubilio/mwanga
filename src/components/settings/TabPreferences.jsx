@@ -3,6 +3,7 @@ import { Palette, Globe, Zap, Sun, Moon, Bell, AlertTriangle, Calendar, Banknote
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import MapThemePicker from './MapThemePicker';
 import { describePushError } from '../../services/pushErrors';
 
 export default function TabPreferences({
@@ -87,7 +88,7 @@ export default function TabPreferences({
 
             <button type="button" role="switch" aria-checked={state.darkMode} aria-label={t('settings.pref.dark_mode_label')}
               onClick={() => dispatch({ type: 'TOGGLE_DARK_MODE' })}
-              className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 cursor-pointer hover:bg-white transition-all group shadow-sm"
+              className="flex w-full items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 cursor-pointer hover:bg-white transition-all group shadow-sm"
             >
               <div className="flex items-center gap-3">
                 <div className={`p-2 rounded-xl ${state.darkMode ? 'bg-amber-100 text-amber-600' : 'bg-cyan-100 text-cyan-800'}`}>
@@ -99,6 +100,8 @@ export default function TabPreferences({
                 <div className={`w-3 h-3 rounded-full bg-white transition-all ${state.darkMode ? 'translate-x-5' : 'translate-x-0'}`} />
               </div>
             </button>
+
+            <MapThemePicker />
           </div>
         </div>
 

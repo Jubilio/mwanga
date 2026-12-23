@@ -442,16 +442,34 @@
       "see": "See",
       "detail": "{{count}} M-Pesa, e-Mola or bank fees, read from your SMS."
     },
-    "cloth": {
-      "spent": "You spent {{amount}} this month",
-      "empty": "This month's cloth is still to be woven",
+    "map": {
+      "title": "Spending map",
+      "view": "Map period",
+      "views": {
+        "month": "Month",
+        "weeks": "4 months"
+      },
+      "last_months": "Last 4 months",
+      "spent": "You spent {{amount}}",
+      "empty": "No spending recorded yet",
       "less": "{{percent}}% less than at this point last month.",
       "more": "{{percent}}% more than at this point last month.",
       "more_than_double": "More than double this point last month.",
       "same": "About the same as at this point last month.",
-      "top": "The most expensive day was {{date}}, with {{amount}}.",
-      "key": "Each diamond is a day. The bigger it is, the more you spent. Gold is today.",
-      "alt": "Cloth of the month: you spent {{amount}}. Days left in the month: {{count}}.",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "previous_day": "Previous day",
+      "next_day": "Next day",
+      "today": "Today",
+      "no_spending": "No spending",
+      "legend_less": "Less",
+      "legend_more": "More",
+      "free_days_one": "{{count}} day without spending",
+      "free_days_other": "{{count}} days without spending",
+      "free_days": "{{count}} days without spending",
+      "more_items_one": "and {{count}} more expense",
+      "more_items_other": "and {{count}} more expenses",
+      "more_items": "and {{count}} more expenses",
       "left": "Left this month",
       "short": "Short this month"
     },
@@ -1051,6 +1069,14 @@
         "blocked_btn": "See How to Unblock",
         "debt_reminder": "Debt reminders",
         "debt_reminder_tip": "Receive reminders about upcoming debt payments."
+      },
+      "map_theme_label": "Spending map colours",
+      "map_theme_note": "Changes the colours of the days on the home screen. Saved on this device.",
+      "map_themes": {
+        "ocean": "Ocean",
+        "leaf": "Leaf",
+        "coral": "Coral",
+        "moon": "Moonlight"
       }
     },
     "sidebar": {

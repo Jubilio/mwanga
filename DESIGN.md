@@ -85,6 +85,12 @@ Português de Moçambique, por "tu". Rótulos com o verbo da ação ("Importar S
 "Pagar renda"). Estados vazios dizem o próximo passo. Sem "desbloqueia", "potencia", "inteligente", "IA" como adjectivo,
 "sem esforço".
 
-## O pano do mês (Início)
+## O mapa de gastos (Início)
 
-O elemento só do Mwanga. Cada losango é um dia do mês financeiro e a área cresce com o que se gastou nesse dia. O contorno dourado é hoje, e é o único dourado do cartão. Vive em `MonthCloth.jsx` e `monthCloth.js`. Não o uses como enfeite noutros ecrãs: só aparece onde mostra dados reais.
+Um quadrado por dia, ao estilo dos commits do GitHub: quanto mais claro, mais se gastou. Substituiu o "pano do mês" em losangos, que não se explicava sozinho e parecia antigo. Vive em `SpendingMap.jsx` e `spendingMap.js`.
+
+- Duas vistas: **Mês** (com o número do dia) e **4 meses** (17 semanas). Tocar num dia mostra a data, o total e os gastos.
+- A cor vem dos quartis dos dias com gastos das últimas 17 semanas, igual nas duas vistas. Assim a renda não apaga os outros dias.
+- Quatro temas de cor (Oceano, Folha, Coral, Luar), escolhidos em Definições, Idioma e aparência (`MapThemePicker.jsx`) e guardados no aparelho. Um tema novo precisa de 4 tons do escuro para o claro e de 4.5:1 com o número: branco nos dois primeiros, `midnight` nos dois últimos.
+- O contorno dourado é hoje e é o único dourado do cartão; o branco é o dia escolhido.
+- Sem motivos, losangos nem molduras de capulana. O saldo fica sempre em cima, como estava.
