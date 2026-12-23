@@ -84,3 +84,7 @@ Regras:
 Português de Moçambique, por "tu". Rótulos com o verbo da ação ("Importar SMS",
 "Pagar renda"). Estados vazios dizem o próximo passo. Sem "desbloqueia", "potencia", "inteligente", "IA" como adjectivo,
 "sem esforço".
+
+## O pano do mês (Início)
+
+O elemento só do Mwanga. Cada losango é um dia do mês financeiro e a área cresce com o que se gastou nesse dia. O contorno dourado é hoje, e é o único dourado do cartão. Vive em `MonthCloth.jsx` e `monthCloth.js`. Não o uses como enfeite noutros ecrãs: só aparece onde mostra dados reais.

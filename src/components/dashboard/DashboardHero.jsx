@@ -1,11 +1,38 @@
-import { ui, useUiLanguage } from '../../utils/uiTranslation';
-import { RefreshCw, Eye, EyeOff, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
+import { useMemo } from 'react';
+import { Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
 import { fmt } from '../../utils/calculations';
+import { buildMonthCloth } from '../../utils/monthCloth';
+import { ui, uiLocale } from '../../utils/uiTranslation';
+import MonthCloth from './MonthCloth';
+
+const HIDDEN = '••••';
+
+function dayLabel(date) {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+
+function localToday() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+/**
+ * Less, more or about the same as at this point last month. Null without a month to compare,
+ * or when the month's total holds rent with no date, which the cloth cannot place on a day.
+ */
+function comparison(cloth, spent) {
+  if (cloth.previousTotal <= 0 || cloth.total <= 0 || Math.abs(spent - cloth.total) >= 0.01) return null;
+  const percent = Math.round((cloth.total / cloth.previousTotal - 1) * 100);
+  if (Math.abs(percent) < 3) return { key: 'dashboard.cloth.same' };
+  // "Mais 640%" says nothing useful; past double, say so in words.
+  if (percent > 100) return { key: 'dashboard.cloth.more_than_double' };
+  return { key: percent < 0 ? 'dashboard.cloth.less' : 'dashboard.cloth.more', percent: Math.abs(percent) };
+}
 
 export default function DashboardHero({
   greeting,
+  firstName,
   handleRefresh,
   isRefreshing,
   t,
@@ -15,111 +42,86 @@ export default function DashboardHero({
   currency,
   totals,
   state,
-  itemVariants
+  startDay,
+  itemVariants,
 }) {
-  useUiLanguage();
+  const cloth = useMemo(() => buildMonthCloth(state.transacoes, localToday(), startDay), [state.transacoes, startDay]);
+  const spent = totals.totalExpenses;
+  const left = totals.totalIncome - spent;
+  const versus = comparison(cloth, spent);
+  const cash = Number(state.settings.cash_balance || 0);
+  const money = (value) => (showBalance ? fmt(value, currency) : HIDDEN);
+  const rows = [
+    { label: ui('Rendimentos'), value: totals.totalIncome },
+    totals.totalIncome > 0 && { label: t(left >= 0 ? 'dashboard.cloth.left' : 'dashboard.cloth.short'), value: Math.abs(left) },
+    cash > 0 && { label: ui('Dinheiro'), value: cash },
+  ].filter(Boolean);
+
   return (
-    <motion.div variants={itemVariants} className="relative overflow-hidden rounded-[32px] bg-linear-to-br from-midnight via-[#12232e] to-midnight p-8 shadow-2xl">
-      {/* Soft light for depth. Static: a looping pulse behind the balance only distracts. */}
-      <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-ocean/10 blur-[100px]" />
-      <div className="absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-gold/5 blur-[100px]" />
-
-      <div className="relative z-10 flex flex-col items-center">
-        <div className="mb-4 flex items-center justify-center gap-2">
-          <span className="text-xs font-bold text-slate-300">{greeting}</span>
-          <div className="h-1 w-1 rounded-full bg-gold/50" />
-          <button
-            onClick={handleRefresh}
-            disabled={isRefreshing}
-            aria-label={ui("Actualizar dados")}
-            className="group p-1 text-slate-300 hover:text-gold transition-colors disabled:opacity-50"
-          >
-            <RefreshCw
-              size={10}
-              className={`transition-transform duration-500 ${
-                isRefreshing ? 'animate-spin' : 'group-hover:rotate-180'
-              }`}
-            />
-          </button>
-        </div>
-
-        <span className="mb-2 text-sm text-slate-300">{t('dashboard.available_balance')}</span>
-
-        <div className="flex w-full flex-col items-center gap-4 px-4 sm:flex-row sm:justify-center">
-          <div className="flex items-baseline gap-1 text-white tracking-tighter">
-            {showBalance ? (
-              <>
-                <span className="text-4xl font-bold sm:text-5xl">{formattedBalance.integer}</span>
-                <span className="text-xl font-bold opacity-60 sm:text-2xl">{formattedBalance.separator || ','}{formattedBalance.decimal}</span>
-                <span className="ml-2 text-base font-bold text-gold-light sm:text-lg">{currency}</span>
-              </>
-            ) : (
-              <span className="text-4xl opacity-10 font-bold sm:text-5xl">•••••</span>
-            )}
-          </div>
-          <button
-            onClick={toggleBalance}
-            aria-label={showBalance ? t('dashboard.hide_balance') : t('dashboard.show_balance')}
-            aria-pressed={!showBalance}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-slate-300 backdrop-blur-md transition-all hover:bg-white/10 hover:text-white active:scale-90"
-          >
-            {showBalance ? <Eye size={18} /> : <EyeOff size={18} />}
-          </button>
-        </div>
-
-        {/* Flow Indicator Chips */}
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <div className={`flex items-center gap-2 rounded-2xl bg-white/5 py-2 px-4 backdrop-blur-xl border border-white/5 ${totals.saldo >= 0 ? 'text-leaf-light' : 'text-coral-light'}`}>
-               {totals.saldo >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-               <span className="text-[11px] font-bold tabular-nums">
-                 {showBalance ? `${totals.saldo >= 0 ? '+' : ''}${fmt(totals.saldo, currency)}` : '••••'}
-               </span>
-            </div>
-           {state.settings.cash_balance !== undefined && (
-             <div className="flex items-center gap-2 rounded-2xl bg-white/5 py-2 px-4 backdrop-blur-xl border border-white/5 text-gold-light">
-               <Wallet size={14} />
-               <span className="text-[11px] font-bold tabular-nums">
-                 {showBalance ? fmt(state.settings.cash_balance, currency) : '••••'} {ui("Dinheiro")} </span>
-             </div>
-           )}
-        </div>
-
-        {/* Premium Split-Tile Stats */}
-        <div className="mt-10 flex w-full items-stretch border-t border-white/5 pt-6">
-          {/* Income Tile */}
-          <div className="flex flex-1 flex-col items-center gap-2 px-2">
-            <span className="text-[11px] font-bold text-slate-300">{ui("Rendimentos")}</span>
-            <span className="text-sm font-bold tabular-nums text-leaf-light sm:text-base">
-              {showBalance ? fmt(totals.totalIncome, currency) : '••••'}
-            </span>
-            <div className="mt-1 h-1.5 w-full max-w-[140px] overflow-hidden rounded-full bg-white/5">
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={{ width: '100%' }}
-                className="h-full bg-leaf-light" 
-              />
-            </div>
-          </div>
-
-          {/* Vertical Divider */}
-          <div className="w-[1px] self-stretch bg-linear-to-b from-transparent via-white/10 to-transparent" />
-
-          {/* Expense Tile */}
-          <div className="flex flex-1 flex-col items-center gap-2 px-2">
-            <span className="text-[11px] font-bold text-slate-300">{ui("Despesas")}</span>
-            <span className="text-sm font-bold tabular-nums text-coral-light sm:text-base">
-              {showBalance ? fmt(totals.totalExpenses, currency) : '••••'}
-            </span>
-            <div className="mt-1 h-1.5 w-full max-w-[140px] overflow-hidden rounded-full bg-white/5">
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.min((totals.totalExpenses / Math.max(totals.totalIncome, 1)) * 100, 100)}%` }}
-                className="h-full bg-coral-light" 
-              />
-            </div>
-          </div>
-        </div>
+    <motion.section variants={itemVariants} aria-label={t('dashboard.available_balance')} className="rounded-[28px] bg-midnight p-6 ring-1 ring-white/10">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="min-w-0 break-words font-display text-xl font-bold text-white">
+          {firstName ? `${greeting}, ${firstName}` : greeting}
+        </h1>
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+          aria-label={ui('Actualizar dados')}
+          className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 hover:text-white disabled:opacity-50"
+        >
+          <RefreshCw size={16} aria-hidden="true" className={isRefreshing ? 'animate-spin' : ''} />
+        </button>
       </div>
-    </motion.div>
+
+      <p className="mt-4 text-sm text-slate-300">{t('dashboard.available_balance')}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 text-4xl font-bold tabular-nums tracking-tight text-white">
+          {showBalance ? (
+            <>
+              {formattedBalance.integer}
+              <span className="text-xl text-slate-300">{formattedBalance.separator || ','}{formattedBalance.decimal} {currency}</span>
+            </>
+          ) : HIDDEN}
+        </p>
+        <button
+          type="button"
+          onClick={toggleBalance}
+          aria-label={showBalance ? t('dashboard.hide_balance') : t('dashboard.show_balance')}
+          aria-pressed={!showBalance}
+          className="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 hover:text-white"
+        >
+          {showBalance ? <Eye size={18} aria-hidden="true" /> : <EyeOff size={18} aria-hidden="true" />}
+        </button>
+      </div>
+
+      <figure className="mt-6">
+        <MonthCloth
+          days={showBalance ? cloth.days : cloth.days.map(day => ({ ...day, amount: 0, scale: 0 }))}
+          label={t('dashboard.cloth.alt', { amount: money(spent), count: cloth.daysLeft })}
+        />
+        <figcaption className="mt-4 text-sm text-slate-300">
+          <span className="block text-base font-bold text-white">
+            {spent > 0 ? t('dashboard.cloth.spent', { amount: money(spent) }) : t('dashboard.cloth.empty')}
+          </span>
+          {cloth.total > 0 && showBalance && (
+            <span className="mt-1 block">
+              {versus && `${t(versus.key, { percent: versus.percent })} `}
+              {t('dashboard.cloth.top', { date: dayLabel(cloth.top.date), amount: money(cloth.top.amount) })}
+            </span>
+          )}
+          <span className="mt-1 block text-xs">{t('dashboard.cloth.key')}</span>
+        </figcaption>
+      </figure>
+
+      <dl className="mt-6 space-y-2 border-t border-white/10 pt-4 text-sm">
+        {rows.map(row => (
+          <div key={row.label} className="flex items-baseline justify-between gap-4">
+            <dt className="text-slate-300">{row.label}</dt>
+            <dd className="font-bold tabular-nums text-white">{money(row.value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </motion.section>
   );
 }

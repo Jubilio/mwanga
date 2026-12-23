@@ -441,7 +441,26 @@
       "detail_other": "{{count}} taxas do M-Pesa, e-Mola ou banco, lidas nas SMS.",
       "see": "Ver",
       "detail": "{{count}} taxas do M-Pesa, e-Mola ou banco, lidas nas SMS."
-    }
+    },
+    "cloth": {
+      "spent": "Gastaste {{amount}} este mês",
+      "empty": "O pano deste mês ainda está por tecer",
+      "less": "Menos {{percent}}% do que nesta altura do mês passado.",
+      "more": "Mais {{percent}}% do que nesta altura do mês passado.",
+      "more_than_double": "Mais do dobro do que nesta altura do mês passado.",
+      "same": "Quase o mesmo que nesta altura do mês passado.",
+      "top": "O dia mais caro foi {{date}}, com {{amount}}.",
+      "key": "Cada losango é um dia. Quanto maior, mais gastaste. O dourado é hoje.",
+      "alt": "Pano do mês: gastaste {{amount}}. Dias até ao fim do mês: {{count}}.",
+      "left": "Sobra este mês",
+      "short": "Falta este mês"
+    },
+    "pending_debts_one": "{{count}} dívida por pagar",
+    "pending_debts_other": "{{count}} dívidas por pagar",
+    "pending_housing_one": "{{count}} despesa da casa por pagar",
+    "pending_housing_other": "{{count}} despesas da casa por pagar",
+    "pending_debts": "{{count}} dívidas por pagar",
+    "pending_housing": "{{count}} despesas da casa por pagar"
   },
   "transactions": {
     "title": "Transações",

@@ -441,7 +441,26 @@
       "detail_other": "{{count}} M-Pesa, e-Mola or bank fees, read from your SMS.",
       "see": "See",
       "detail": "{{count}} M-Pesa, e-Mola or bank fees, read from your SMS."
-    }
+    },
+    "cloth": {
+      "spent": "You spent {{amount}} this month",
+      "empty": "This month's cloth is still to be woven",
+      "less": "{{percent}}% less than at this point last month.",
+      "more": "{{percent}}% more than at this point last month.",
+      "more_than_double": "More than double this point last month.",
+      "same": "About the same as at this point last month.",
+      "top": "The most expensive day was {{date}}, with {{amount}}.",
+      "key": "Each diamond is a day. The bigger it is, the more you spent. Gold is today.",
+      "alt": "Cloth of the month: you spent {{amount}}. Days left in the month: {{count}}.",
+      "left": "Left this month",
+      "short": "Short this month"
+    },
+    "pending_debts_one": "{{count}} debt to pay",
+    "pending_debts_other": "{{count}} debts to pay",
+    "pending_housing_one": "{{count}} housing expense to pay",
+    "pending_housing_other": "{{count}} housing expenses to pay",
+    "pending_debts": "{{count}} debts to pay",
+    "pending_housing": "{{count}} housing expenses to pay"
   },
   "transactions": {
     "title": "Transactions",
