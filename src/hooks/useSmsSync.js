@@ -150,7 +150,7 @@ export function useSmsSync(showToast) {
                 }
                 // Only accounts named after the bank get the SMS balance, never a default account.
                 if (matchAccount) {
-                  balanceImports.push({ accountId: matchAccount.id, balance: result.balanceAfter, date: txData.date, time: sms.date });
+                  balanceImports.push({ accountId: matchAccount.id, balance: result.balanceAfter, date: txData.date, time: sms.date, sender: String(sms.address || '').trim().toUpperCase() });
                 }
               } catch (err) {
                 console.error('Failed to sync individual SMS tx:', err);
@@ -159,19 +159,12 @@ export function useSmsSync(showToast) {
         }
       }
 
-      // Set mobile wallet balances to what the newest SMS says is left.
-      for (const { accountId, balance } of planBalanceSyncs(balanceImports, transacoes)) {
-        try {
-          await api.put(`/accounts/${accountId}/balance`, { current_balance: balance });
-        } catch (err) {
-          console.error('Failed to sync account balance from SMS:', err);
-        }
-      }
-
       // Follow each wallet's balance through the SMS: a jump the SMS don't explain is a
-      // movement the app never saw. Saved for the "Conferir o mês" screen; only a toast for now.
+      // movement the app never saw. Saved for the "Conferir o mês" screen.
+      let gapWallets = new Set();
       try {
         const balanceCheck = checkSmsBalances(filteredList);
+        gapWallets = new Set(balanceCheck.gaps.map((gap) => gap.wallet));
         saveBalanceCheck(balanceCheck);
         const biggest = [...balanceCheck.gaps].sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference))[0];
         if (biggest) {
@@ -185,6 +178,18 @@ export function useSmsSync(showToast) {
         }
       } catch (err) {
         console.warn('SMS balance check failed:', err);
+      }
+
+      // Set mobile wallet balances to what the newest SMS says is left, except where money moved
+      // without a record: setting it there would add an "Ajuste de saldo" that hides the gap.
+      // Registering the gap on "Conferir o mês" fixes the balance instead.
+      const syncable = balanceImports.filter((item) => !item.sender || !gapWallets.has(item.sender));
+      for (const { accountId, balance } of planBalanceSyncs(syncable, transacoes)) {
+        try {
+          await api.put(`/accounts/${accountId}/balance`, { current_balance: balance });
+        } catch (err) {
+          console.error('Failed to sync account balance from SMS:', err);
+        }
       }
 
       if (parsedCount > 0) {
