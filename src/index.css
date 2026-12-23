@@ -1405,3 +1405,12 @@ html:not(.dark) .credito-gsap-root {
     }
   }
 }
+
+/* Início on a tablet or computer: balance and month totals on the left, the spending map on the right. */
+@media (min-width: 768px) {
+  .spending-hero {
+    display: grid;
+    grid-template: 'balance map' auto 'rows map' 1fr / minmax(0, 1fr) minmax(0, 22rem);
+    column-gap: 2rem;
+  }
+}
