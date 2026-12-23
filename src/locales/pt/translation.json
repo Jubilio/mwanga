@@ -449,14 +449,6 @@
         "month": "Mês",
         "weeks": "4 meses"
       },
-      "theme": "Tema de cores",
-      "choose_theme": "Escolher tema de cores",
-      "themes": {
-        "ocean": "Oceano",
-        "leaf": "Folha",
-        "coral": "Coral",
-        "moon": "Luar"
-      },
       "last_months": "Últimos 4 meses",
       "spent": "Gastaste {{amount}}",
       "empty": "Ainda sem gastos registados",
@@ -1077,6 +1069,14 @@
         "blocked_title": "Notificações Bloqueadas",
         "blocked_desc": "O navegador bloqueou os alertas. Para ativar, clica no ícone de ajustes (ou cadeado) na barra de endereços acima e altera 'Notificações' para 'Permitir'.",
         "blocked_btn": "Ver Como Desbloquear"
+      },
+      "map_theme_label": "Cores do mapa de gastos",
+      "map_theme_note": "Muda as cores dos dias no Início. Fica guardado neste aparelho.",
+      "map_themes": {
+        "ocean": "Oceano",
+        "leaf": "Folha",
+        "coral": "Coral",
+        "moon": "Luar"
       }
     },
     "sidebar": {

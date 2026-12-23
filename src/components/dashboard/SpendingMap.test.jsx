@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
+import MapThemePicker from '../settings/MapThemePicker';
 import SpendingMap from './SpendingMap';
 
 const tx = (id, data, valor, desc, cat = 'Alimentação', tipo = 'despesa') => ({ id, data, valor, desc, cat, tipo });
@@ -50,15 +51,14 @@ it('goes back a month, and no further than the first record', async () => {
   expect(button('Mês seguinte').disabled).toBe(true);
 });
 
-it('remembers the view and the colour theme', async () => {
+it('remembers the view and uses the colours chosen in the settings', async () => {
   await render();
   await click(button('4 meses'));
-  await click(button('Escolher tema de cores'));
-  await click(button('Folha'));
   expect(host.querySelectorAll('[data-date]')).toHaveLength(119);
-  expect(day('2026-12-12').style.background).toBe('rgb(182, 245, 198)');
-  await act(async () => root.unmount());
-  root = createRoot(host);
+  expect(button('Folha')).toBeUndefined();
+  await act(async () => root.render(<MapThemePicker />));
+  await click(button('Folha'));
+  expect(button('Folha').getAttribute('aria-pressed')).toBe('true');
   await render();
   expect(button('4 meses').getAttribute('aria-pressed')).toBe('true');
   expect(day('2026-12-12').style.background).toBe('rgb(182, 245, 198)');

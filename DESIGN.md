@@ -91,6 +91,6 @@ Um quadrado por dia, ao estilo dos commits do GitHub: quanto mais claro, mais se
 
 - Duas vistas: **Mês** (com o número do dia) e **4 meses** (17 semanas). Tocar num dia mostra a data, o total e os gastos.
 - A cor vem dos quartis dos dias com gastos das últimas 17 semanas, igual nas duas vistas. Assim a renda não apaga os outros dias.
-- Quatro temas de cor (Oceano, Folha, Coral, Luar), escolhidos no próprio cartão e guardados no aparelho. Um tema novo precisa de 4 tons do escuro para o claro e de 4.5:1 com o número: branco nos dois primeiros, `midnight` nos dois últimos.
+- Quatro temas de cor (Oceano, Folha, Coral, Luar), escolhidos em Definições, Idioma e aparência (`MapThemePicker.jsx`) e guardados no aparelho. Um tema novo precisa de 4 tons do escuro para o claro e de 4.5:1 com o número: branco nos dois primeiros, `midnight` nos dois últimos.
 - O contorno dourado é hoje e é o único dourado do cartão; o branco é o dia escolhido.
 - Sem motivos, losangos nem molduras de capulana. O saldo fica sempre em cima, como estava.

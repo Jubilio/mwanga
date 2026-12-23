@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Palette } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { MAP_THEMES, MAP_VIEWS, useMapTheme, useMapView } from '../../hooks/useMapPreferences';
 import { calcMonthlyTotals, fmt, getFinancialMonthKey } from '../../utils/calculations';
 import {
   WEEKS, addDays, compareWithLastMonth, daysWithoutSpending, levelScale, localToday, monthDays, spendingByDay, weekDays,
@@ -9,28 +10,6 @@ import { uiCategory, uiLocale } from '../../utils/uiTranslation';
 const HIDDEN = '••••';
 const EMPTY = 'rgba(255,255,255,0.08)';
 const MAX_ITEMS = 3;
-
-/** Dark to light on the midnight card. No gold: gold is only the ring around today. */
-const THEMES = {
-  ocean: ['#0f4a5f', '#14788f', '#2bb3cf', '#a5f0ff'],
-  leaf: ['#1e4a2b', '#2f7a43', '#5cc17a', '#b6f5c6'],
-  coral: ['#5e2c22', '#a84a35', '#f09e88', '#ffd9ce'],
-  moon: ['#33475a', '#5a7289', '#a9bccd', '#ffffff'],
-};
-const VIEWS = ['month', 'weeks'];
-
-function usePreference(key, allowed) {
-  const [value, setValue] = useState(() => {
-    let saved = null;
-    try { saved = localStorage.getItem(key); } catch { /* storage unavailable */ }
-    return allowed.includes(saved) ? saved : allowed[0];
-  });
-  const save = (next) => {
-    setValue(next);
-    try { localStorage.setItem(key, next); } catch { /* storage unavailable */ }
-  };
-  return [value, save];
-}
 
 const format = (date, options) => new Date(`${date}T12:00:00Z`).toLocaleDateString(uiLocale(), { ...options, timeZone: 'UTC' });
 const short = (date, unit) => format(date, { [unit]: 'short' }).slice(0, 3);
@@ -62,14 +41,13 @@ const ring = (day, selected) => {
 
 /**
  * The spending map: one square per day, brighter when more was spent, as in GitHub's commit
- * graph. Two views (the month, or the last 17 weeks) and a choice of colours, both remembered
- * on this device. Tapping a day shows what was spent.
+ * graph. Two views: the month, or the last 17 weeks. The colours are chosen in the settings.
+ * Tapping a day shows what was spent.
  */
 export default function SpendingMap({ transactions, rentals, startDay, currency, showBalance, t }) {
   const today = localToday();
-  const [view, setView] = usePreference('mwanga-map-view', VIEWS);
-  const [theme, setTheme] = usePreference('mwanga-map-theme', Object.keys(THEMES));
-  const [choosing, setChoosing] = useState(false);
+  const [view, setView] = useMapView();
+  const [theme] = useMapTheme();
   const [selected, setSelected] = useState(today);
   const gridRef = useRef(null);
 
@@ -90,7 +68,7 @@ export default function SpendingMap({ transactions, rentals, startDay, currency,
   const versus = monthly && isCurrentMonth && showBalance ? comparison(compareWithLastMonth(byDay, today, startDay), spent) : null;
   const free = daysWithoutSpending(byDay, days);
 
-  const colours = [EMPTY, ...THEMES[theme]];
+  const colours = [EMPTY, ...MAP_THEMES[theme]];
   const money = (value) => (showBalance ? fmt(value, currency) : HIDDEN);
   const fill = (day) => (day.state === 'future' ? 'transparent' : colours[showBalance ? level(day.amount) : 0]);
   const speak = (day) => `${format(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${day.amount > 0 ? money(day.amount) : t('dashboard.map.no_spending')}`;
@@ -120,49 +98,19 @@ export default function SpendingMap({ transactions, rentals, startDay, currency,
 
   return (
     <section aria-label={t('dashboard.map.title')} className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div role="group" aria-label={t('dashboard.map.view')} className="flex rounded-xl bg-white/5 p-1">
-          {VIEWS.map(id => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={view === id}
-              onClick={() => changeView(id)}
-              className={`min-h-11 rounded-lg px-4 text-sm font-bold ${view === id ? 'bg-white/15 text-white' : 'text-slate-300 hover:text-white'}`}
-            >
-              {t(`dashboard.map.views.${id}`)}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          aria-expanded={choosing}
-          aria-label={t('dashboard.map.choose_theme')}
-          onClick={() => setChoosing(!choosing)}
-          className={`-mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:text-white ${choosing ? 'bg-white/10 text-white' : 'text-slate-300'}`}
-        >
-          <Palette size={18} aria-hidden="true" />
-        </button>
+      <div role="group" aria-label={t('dashboard.map.view')} className="flex w-fit rounded-xl bg-white/5 p-1">
+        {MAP_VIEWS.map(id => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            onClick={() => changeView(id)}
+            className={`min-h-11 rounded-lg px-4 text-sm font-bold ${view === id ? 'bg-white/15 text-white' : 'text-slate-300 hover:text-white'}`}
+          >
+            {t(`dashboard.map.views.${id}`)}
+          </button>
+        ))}
       </div>
-
-      {choosing && (
-        <div role="group" aria-label={t('dashboard.map.theme')} className="flex flex-wrap gap-2">
-          {Object.entries(THEMES).map(([id, palette]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={theme === id}
-              onClick={() => setTheme(id)}
-              className={`flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm ${theme === id ? 'bg-white/15 font-bold text-white' : 'bg-white/5 text-slate-300 hover:text-white'}`}
-            >
-              <span aria-hidden="true" className="flex gap-1">
-                {palette.slice(1).map(colour => <span key={colour} className="h-3 w-3 rounded-[3px]" style={{ background: colour }} />)}
-              </span>
-              {t(`dashboard.map.themes.${id}`)}
-            </button>
-          ))}
-        </div>
-      )}
 
       <div>
         <div className="flex items-center justify-between gap-2">
