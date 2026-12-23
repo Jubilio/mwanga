@@ -2561,7 +2561,9 @@
     "sSplashWaking": "The server is waking up, this can take up to a minute...",
     "sSplashAlmost": "Almost there, finishing loading your data...",
     "sa1c0f0d3e201": "Income",
-    "sa1c0f0d3e202": "Pyramid"
+    "sa1c0f0d3e202": "Pyramid",
+    "sBalanceGapOut": "{{p0}}: {{p1}} MT went out between {{p2}} and {{p3}} with no SMS to explain it ({{p4}} gap(s) in total).",
+    "sBalanceGapIn": "{{p0}}: {{p1}} MT came in between {{p2}} and {{p3}} with no SMS to explain it ({{p4}} gap(s) in total)."
   },
   "journey": {
     "nav": "Financial journey",

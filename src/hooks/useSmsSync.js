@@ -11,6 +11,7 @@ import { SMS_INBOX_ENABLED, getAccountAccessTier } from '../config/features';
 import { getSmsQuota } from '../utils/smsQuota';
 import { planBalanceSyncs } from '../utils/smsBalance';
 import { findSmsDuplicate, smsMarker } from '../utils/smsDedupe';
+import { checkSmsBalances, saveBalanceCheck } from '../utils/balanceSequence';
 import i18n from '../i18n';
 import { useCategorySuggester } from './useCategorySuggester';
 
@@ -165,6 +166,25 @@ export function useSmsSync(showToast) {
         } catch (err) {
           console.error('Failed to sync account balance from SMS:', err);
         }
+      }
+
+      // Follow each wallet's balance through the SMS: a jump the SMS don't explain is a
+      // movement the app never saw. Saved for the "Conferir o mês" screen; only a toast for now.
+      try {
+        const balanceCheck = checkSmsBalances(filteredList);
+        saveBalanceCheck(balanceCheck);
+        const biggest = [...balanceCheck.gaps].sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference))[0];
+        if (biggest) {
+          const fmt = (n) => Math.abs(n).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const day = (t) => new Date(t).toLocaleDateString('pt-MZ', { day: '2-digit', month: '2-digit' });
+          showToast?.(ui(biggest.difference < 0
+            ? "{{p0}}: saíram {{p1}} MT entre {{p2}} e {{p3}} sem SMS que o explique ({{p4}} falha(s) no total)."
+            : "{{p0}}: entraram {{p1}} MT entre {{p2}} e {{p3}} sem SMS que o explique ({{p4}} falha(s) no total).", {
+            p0: biggest.wallet, p1: fmt(biggest.difference), p2: day(biggest.fromTime), p3: day(biggest.toTime), p4: balanceCheck.gaps.length,
+          }), 'info');
+        }
+      } catch (err) {
+        console.warn('SMS balance check failed:', err);
       }
 
       if (parsedCount > 0) {
