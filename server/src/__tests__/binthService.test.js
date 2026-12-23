@@ -265,7 +265,8 @@ test('when the personal key fails, the reason from the provider is shown and Mwa
   process.env.NODE_ENV = 'production'; process.env.GROQ_API_KEY = 'owner-groq';
   delete process.env.GEMINI_API_KEY; delete process.env.OPENROUTER_API_KEY;
   savePersonal('openrouter', 'sk-or-v1-secretsecret');
-  fetch.mockResolvedValueOnce(failing(400, '{"error":{"message":"google/gemini-2.5-flash is not a valid model ID"}}'))
+  fetch.mockResolvedValueOnce(failing(400, '{"error":{"message":"google/gemini-3.5-flash-lite is not a valid model ID"}}'))
+    .mockResolvedValueOnce(failing(400, '{"error":{"message":"google/gemini-3.5-flash is not a valid model ID"}}'))
     .mockResolvedValueOnce(failing(404, '{"error":{"message":"No endpoints found for meta-llama/llama-3.3-70b-instruct:free"}}'))
     .mockResolvedValueOnce(groqOk('{"message":"Resposta","quick_actions":[]}'));
   const result = await callBinth({ messages: [{ role: 'user', content: 'Oi' }], householdId: 7, userId: 3 });
@@ -279,27 +280,59 @@ test('a withdrawn ":free" slug in OPENROUTER_MODEL is ignored for the paid attem
   savePersonal('openrouter');
   fetch.mockResolvedValueOnce(groqOk('{"message":"Ok","quick_actions":[]}'));
   await callBinth({ messages: [{ role: 'user', content: 'Oi' }], householdId: 7, userId: 3 });
-  expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe('google/gemini-2.5-flash');
+  expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe('google/gemini-3.5-flash-lite');
   delete process.env.OPENROUTER_MODEL;
+});
+test('a shut-down model left in an env var is ignored', async () => {
+  process.env.OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+  savePersonal('openrouter');
+  fetch.mockResolvedValueOnce(groqOk('{"message":"Ok","quick_actions":[]}'));
+  await callBinth({ messages: [{ role: 'user', content: 'Oi' }], householdId: 7, userId: 3 });
+  const body = JSON.parse(fetch.mock.calls[0][1].body);
+  expect(body.model).toBe('google/gemini-3.5-flash-lite');
+  expect(body.reasoning).toEqual({ effort: 'low', exclude: true });
+  delete process.env.OPENROUTER_MODEL;
+});
+test('a withdrawn OpenRouter model is retried once with the next model', async () => {
+  process.env.NODE_ENV = 'production';
+  delete process.env.GEMINI_API_KEY; delete process.env.GROQ_API_KEY; delete process.env.OPENROUTER_API_KEY;
+  savePersonal('openrouter');
+  fetch.mockResolvedValueOnce(failing(404, '{"error":{"message":"google/gemini-3.5-flash-lite is no longer available on OpenRouter: no provider serves this model anymore."}}'))
+    .mockResolvedValueOnce(groqOk('{"message":"Ok 3.5","quick_actions":[]}'));
+  const result = await callBinth({ messages: [{ role: 'user', content: 'Oi' }], householdId: 7, userId: 3 });
+  expect(JSON.parse(fetch.mock.calls[1][1].body).model).toBe('google/gemini-3.5-flash');
+  expect(result.message).toBe('Ok 3.5');
+});
+test('Groq uses gpt-oss even if GROQ_MODEL still names the retired Llama', async () => {
+  process.env.GROQ_MODEL = 'llama-3.1-8b-instant';
+  savePersonal('groq');
+  fetch.mockResolvedValueOnce(groqOk('{"message":"Ok","quick_actions":[]}'));
+  await callBinth({ messages: [{ role: 'user', content: 'Oi' }], householdId: 7, userId: 3 });
+  expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe('openai/gpt-oss-20b');
+  delete process.env.GROQ_MODEL;
 });
 test('a missing model is not retried as a tools problem', async () => {
   tools.getToolsSchema.mockReturnValue([{ type: 'function', function: { name: 'x', description: 'x', parameters: { type: 'object', properties: { a: { type: 'string' } } } } }]);
   process.env.NODE_ENV = 'production';
   delete process.env.GEMINI_API_KEY; delete process.env.GROQ_API_KEY; delete process.env.OPENROUTER_API_KEY;
   savePersonal('groq');
-  fetch.mockResolvedValueOnce(failing(404, '{"error":{"message":"The model llama-x does not exist"}}'));
+  fetch.mockResolvedValue(failing(404, '{"error":{"message":"The model llama-x does not exist"}}'));
   const result = await callBinth({ messages: [{ role: 'user', content: 'Oi' }], householdId: 7, userId: 3 });
-  expect(fetch).toHaveBeenCalledTimes(1);
+  // One call per model (gpt-oss-20b, then gpt-oss-120b); never a tools-less retry.
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(fetch.mock.calls[1][1].body).tools).toBeDefined();
+  fetch.mockReset();
   expect(result.data.ai_status.detail).toContain('does not exist');
   tools.getToolsSchema.mockReturnValue([]);
 });
 test('Gemini "high demand" retries once with the fallback model', async () => {
   fetch.mockResolvedValueOnce(failing(503, '{"error":{"message":"The model is overloaded"}}'))
-    .mockResolvedValueOnce(response([{ text: '{"message":"Ok 2.0","quick_actions":[]}' }]));
+    .mockResolvedValueOnce(response([{ text: '{"message":"Ok 3.5","quick_actions":[]}' }]));
   const result = await callBinth({ messages: [{ role: 'user', content: 'Oi' }], householdId: 7, userId: 3, apiKey: 'test-key', provider: 'gemini' });
-  expect(fetch.mock.calls[1][0]).toContain('gemini-2.0-flash');
-  expect(JSON.parse(fetch.mock.calls[1][1].body).generationConfig.thinkingConfig).toBeUndefined();
-  expect(result.message).toBe('Ok 2.0');
+  expect(fetch.mock.calls[0][0]).toContain('gemini-3.5-flash-lite:');
+  expect(fetch.mock.calls[1][0]).toContain('gemini-3.5-flash:');
+  expect(JSON.parse(fetch.mock.calls[1][1].body).generationConfig.thinkingConfig).toEqual({ thinkingLevel: 'low' });
+  expect(result.message).toBe('Ok 3.5');
 });
 
 describe('absolute deadline', () => {

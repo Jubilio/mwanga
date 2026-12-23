@@ -570,27 +570,56 @@ const MIN_CALL_MS = 2500;
 // Local Ollama (development only) is slow and has its own limit.
 const OLLAMA_TIMEOUT_MS = 120000;
 
-function geminiModel(opts = {}) {
-  return opts.model || process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+// Model ids that the providers have shut down. If an env var on the server still
+// names one of these, it is ignored and the current default is used instead.
+const RETIRED_MODELS = new Set([
+  'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash',
+  'llama-3.1-8b-instant', 'llama-3.3-70b-versatile', 'llama3-8b-8192', 'llama3-70b-8192',
+  'google/gemini-2.5-flash', 'google/gemini-2.5-pro', 'google/gemini-2.0-flash-001',
+]);
+function envModel(name) {
+  const value = String(process.env[name] || '').trim();
+  return value && !RETIRED_MODELS.has(value) ? value : '';
 }
-// Used when Gemini is overloaded (503) or rate limited (429).
-const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.0-flash';
 
-// Paid OpenRouter model. A ":free" slug here is ignored: free variants are often
-// withdrawn ("unavailable for free"), which made every personal-key call fail.
-function openRouterPaidModel() {
-  const configured = String(process.env.OPENROUTER_MODEL || '').trim();
-  return configured && !configured.endsWith(':free') ? configured : 'google/gemini-2.5-flash';
+// Each provider has a list of models: the first is asked first, and the next
+// one is tried once if the first is missing (404) or, for Gemini, overloaded.
+const DEFAULT_MODELS = {
+  gemini: ['gemini-3.5-flash-lite', 'gemini-3.5-flash'],
+  groq: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'],
+  openrouter: ['google/gemini-3.5-flash-lite', 'google/gemini-3.5-flash'],
+};
+function modelChain(p) {
+  let primary = '';
+  if (p === 'gemini') primary = envModel('GEMINI_MODEL');
+  if (p === 'groq') primary = envModel('GROQ_MODEL');
+  // A ":free" slug here is ignored: free variants are often withdrawn
+  // ("unavailable for free"), which made every personal-key call fail.
+  if (p === 'openrouter') primary = envModel('OPENROUTER_MODEL').endsWith(':free') ? '' : envModel('OPENROUTER_MODEL');
+  const fallback = p === 'gemini' ? envModel('GEMINI_FALLBACK_MODEL') : '';
+  const defaults = DEFAULT_MODELS[p] || [];
+  return [...new Set([primary || defaults[0], fallback || defaults[1], ...defaults].filter(Boolean))];
+}
+function geminiModel(opts = {}) { return opts.model || modelChain('gemini')[0]; }
+function groqModel(opts = {}) { return opts.model || modelChain('groq')[0]; }
+function openRouterPaidModel(opts = {}) { return opts.model || modelChain('openrouter')[0]; }
+// The next model to try after `current` failed, or null when there is none.
+function nextModel(p, current) {
+  const chain = modelChain(p);
+  const i = chain.indexOf(current);
+  return i >= 0 && i + 1 < chain.length ? chain[i + 1] : null;
 }
 // The model each provider is asked for, used when the response does not say.
 function configuredModel(p, opts = {}) {
   if (p === 'gemini') return geminiModel(opts);
-  if (p === 'groq') return process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
-  if (p === 'openrouter') return openRouterPaidModel();
+  if (p === 'groq') return groqModel(opts);
+  if (p === 'openrouter') return openRouterPaidModel(opts);
   if (p === 'openrouter_free') return 'openrouter/free';
   if (p === 'ollama') return process.env.OLLAMA_MODEL || 'gemma4';
   return null;
 }
+// Gemini 3 models think before answering; keep it short so the answer fits.
+function isGemini3(model) { return /gemini-3/.test(model); }
 function openRouterFreeModels() {
   const configured = String(process.env.OPENROUTER_FREE_MODEL || '').trim();
   return [...new Set([configured, 'openrouter/free'].filter(Boolean))];
@@ -609,12 +638,13 @@ const PROVIDERS = {
       tools: tools.length > 0 ? [{ functionDeclarations: tools.map(t => geminiDeclaration(t.function)) }] : undefined,
       generationConfig: {
         temperature: 0.6,
-        maxOutputTokens: 1024,
+        maxOutputTokens: isGemini3(geminiModel(opts)) ? 2048 : 1024,
         // Gemini cannot combine JSON mode with function calling, so JSON mode is
         // only requested on calls without tools (e.g. the answer after a tool).
         ...(tools.length === 0 ? { responseMimeType: 'application/json' } : {}),
         // No hidden "thinking" tokens: they would eat the output budget.
-        ...(/2\.5-flash/.test(geminiModel(opts)) ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+        ...(/2\.5-flash/.test(geminiModel(opts)) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        ...(isGemini3(geminiModel(opts)) ? { thinkingConfig: { thinkingLevel: 'low' } } : {})
       }
     }),
     extract: (data) => data.candidates?.[0]?.content?.parts?.[0]?.text,
@@ -627,8 +657,8 @@ const PROVIDERS = {
   groq: {
     url: () => 'https://api.groq.com/openai/v1/chat/completions',
     headers: (key) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }),
-    body: (messages, system, tools = []) => ({
-      model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
+    body: (messages, system, tools = [], opts = {}) => ({
+      model: groqModel(opts),
       temperature: 0.6,
       response_format: tools.length === 0 ? { type: 'json_object' } : undefined,
       messages: [{ role: 'system', content: system }, ...messages],
@@ -650,10 +680,11 @@ const PROVIDERS = {
       'HTTP-Referer': 'https://mwanga.app',
       'X-Title': 'Mwanga Binth'
     }),
-    body: (messages, system, tools = []) => ({
-      model: openRouterPaidModel(),
+    body: (messages, system, tools = [], opts = {}) => ({
+      model: openRouterPaidModel(opts),
       temperature: 0.6,
-      max_tokens: 1024,
+      max_tokens: isGemini3(openRouterPaidModel(opts)) ? 2048 : 1024,
+      ...(isGemini3(openRouterPaidModel(opts)) ? { reasoning: { effort: 'low', exclude: true } } : {}),
       messages: [{ role: 'system', content: system }, ...messages],
       tools: tools.length > 0 ? tools : undefined
     }),
@@ -1101,6 +1132,16 @@ function rejectsTools(err) {
   return /tool|function/i.test(String(err.detail || ''));
 }
 
+// A missing or withdrawn model (e.g. "no longer available", "model_not_found"),
+// or Gemini overloaded, is worth one try with the provider's next model.
+function shouldTryNextModel(p, err) {
+  if (!['gemini', 'groq', 'openrouter'].includes(p) || err.kind === 'no_credits' || err.kind === 'rejected') return false;
+  if (p === 'gemini' && [429, 500, 503].includes(err.status)) return true;
+  if (![400, 404].includes(err.status)) return false;
+  const detail = String(err.detail || '');
+  return /model|endpoint/i.test(detail) && !/tool|function/i.test(detail);
+}
+
 // Time left before `deadline`. Throws when there is not enough for another call,
 // so retries and the second call after a tool never run past the deadline.
 function timeLeft(deadline) {
@@ -1124,10 +1165,11 @@ async function callProvider(p, activeKey, messages, activeSystem, householdId, s
   try {
     data = track(await postProvider(config, activeKey, config.body(messages, activeSystem, tools, opts), left(), opts), opts);
   } catch (err) {
-    if (p === 'gemini' && [429, 500, 503].includes(err.status) && err.kind !== 'no_credits' && geminiModel() !== GEMINI_FALLBACK_MODEL) {
-      // Gemini "high demand": try the lighter model once.
-      logger.warn({ provider: p, status: err.status, fallback: GEMINI_FALLBACK_MODEL }, 'Binth Gemini busy; retrying with fallback model');
-      opts = { model: GEMINI_FALLBACK_MODEL };
+    const fallback = shouldTryNextModel(p, err) ? nextModel(p, configuredModel(p, opts)) : null;
+    if (fallback) {
+      // Model withdrawn (404) or Gemini "high demand": try the next model once.
+      logger.warn({ provider: p, status: err.status, from: configuredModel(p, opts), fallback }, 'Binth model failed; retrying with next model');
+      opts = { model: fallback };
       data = track(await postProvider(config, activeKey, config.body(messages, activeSystem, tools, opts), left(), opts), opts);
     } else if (tools.length > 0 && rejectsTools(err)) {
       logger.warn({ provider: p, status: err.status, detail: maskFreeText(err.detail) }, 'Binth provider rejected tools; retrying without tools');
