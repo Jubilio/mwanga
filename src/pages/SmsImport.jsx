@@ -9,11 +9,12 @@ import { Capacitor } from '@capacitor/core';
 import { useSmsSync } from '../hooks/useSmsSync';
 import { SMS_INBOX_ENABLED, getAccountAccessTier } from '../config/features';
 import { useFinance } from '../hooks/useFinance';
-import { useCategorySuggester } from '../hooks/useCategorySuggester';
+import { useCategorySuggester, reportCategorySuggestion } from '../hooks/useCategorySuggester';
 import { getSmsQuota } from '../utils/smsQuota';
 import { TXUNA_TERMS, planTxunaSmsAction } from '../utils/txuna';
 import { FEE_CATEGORY, feeTransaction } from '../utils/fees';
 import { findSmsDuplicate, smsMarker } from '../utils/smsDedupe';
+import { MAIN_CATEGORIES } from '../utils/categories';
 
 const SAMPLE_SMS = [
   'A conta 406659018 foi debitada no valor de 20.00 MZN as 23:17 do dia 24/02/26. Millennium bim',
@@ -65,10 +66,15 @@ function inferCategory(result) {
   return 'other';
 }
 
-// Who received the money says what it was for. The raw SMS text would only add noise.
-function categoryText(result) {
-  return [result.recipient_name, result.merchant_name].filter(Boolean).join(' ');
+// Who received the money, or what was bought ("Compraste 170MB"), says what it was for.
+// The rest of the SMS would only add noise.
+function categoryText(result, rawText) {
+  const bought = String(rawText || '').match(/\bcompraste\s+(.+?)\s+atrav[eé]s\b/i)?.[1];
+  return [result.recipient_name, result.merchant_name, bought].filter(Boolean).join(' ');
 }
+
+// What money coming in can be; everything except salary applies to money going out.
+const INCOME_CATEGORIES = ['salary', 'investments', 'savings', 'xitique', 'other'];
 
 // Plain words for the transaction description, e.g. "BCI - Compra - CENTRO MED".
 const TYPE_WORDS = {
@@ -188,6 +194,8 @@ export default function SmsImport() {
   const [saveError, setSaveError] = useState('');
   const [accountId, setAccountId] = useState('');
   const [syncBalance, setSyncBalance] = useState(false);
+  // The category the person picked; empty means the suggested one.
+  const [categoryChoice, setCategoryChoice] = useState('');
   // Saves from this page are not pushed into the store, so count them here too.
   const [savedHere, setSavedHere] = useState(0);
   // The same SMS already saved (here or by the Android sync); saving again needs a tick.
@@ -222,6 +230,17 @@ export default function SmsImport() {
     [result, smsText, state.dividas, accountId, txunaDays],
   );
 
+  // Shown before saving, so the person sees where the money will be counted.
+  const categorySuggestion = useMemo(() => {
+    if (!result || result.is_financial === false || result.transaction_type === 'fee') return null;
+    const kind = inferTransactionType(result);
+    return kind === 'levantamento' ? null : suggestCategory(categoryText(result, smsText), kind);
+  }, [result, smsText, suggestCategory]);
+  let suggestedCategory = 'other';
+  if (result?.transaction_type === 'fee') suggestedCategory = FEE_CATEGORY;
+  else if (result) suggestedCategory = categorySuggestion?.category || inferCategory(result);
+  const category = categoryChoice || suggestedCategory;
+
   const resultRef = useRef(null);
   // On a phone the result sits below the form: bring it into view once it is ready.
   useEffect(() => {
@@ -252,6 +271,7 @@ export default function SmsImport() {
       const parsedData = res.data.data.parsed_data;
       setResult(parsedData);
       setTxunaDays(null);
+      setCategoryChoice('');
       setSaveError('');
       setAllowDuplicate(false);
       const pickedAccount = parsedData ? String(pickAccountId(parsedData, state.contas, state.settings) ?? '') : '';
@@ -376,19 +396,20 @@ export default function SmsImport() {
     setSaving(true);
     try {
       const txType = inferTransactionType(result);
-      const suggestion = txType === 'levantamento' ? null : suggestCategory(categoryText(result), txType);
       const payload = {
         date: toIsoDate(result.transaction_datetime),
         type: txType,
         amount,
         description: buildDescription(result),
-        category: result.transaction_type === 'fee' ? FEE_CATEGORY : (suggestion?.category || inferCategory(result)),
+        category: txType === 'levantamento' ? inferCategory(result) : category,
         note: buildNote(result, smsText, t),
       };
       if (accountId) payload.account_id = Number(accountId);
 
       await api.post('/transactions', payload);
       setSavedHere((count) => count + 1);
+      // Measures how often suggestions are kept or corrected (no description is sent).
+      reportCategorySuggestion(categorySuggestion, payload.category, 'sms_import');
       // The fee goes in its own line, so the month shows what M-Pesa and the bank cost.
       const feeTx = feeTransaction({ fee: separateFee(result), service: result.bank_name, date: payload.date, accountId: payload.account_id, note: payload.note });
       if (feeTx) {
@@ -449,6 +470,9 @@ export default function SmsImport() {
     const hasTime = /T\d{2}:\d{2}/.test(String(result.transaction_datetime)) && !/T00:00(:00)?/.test(String(result.transaction_datetime));
     return d.toLocaleString(uiLocale(), { day: 'numeric', month: 'short', year: 'numeric', ...(hasTime ? { hour: '2-digit', minute: '2-digit' } : {}) });
   })();
+  const categoryOptions = MAIN_CATEGORIES.filter((c) => (txKind === 'receita' ? INCOME_CATEGORIES.includes(c) : c !== 'salary'));
+  if (!categoryOptions.includes(category)) categoryOptions.unshift(category);
+  const categoryUnknown = txKind === 'despesa' && !categorySuggestion && !categoryChoice && category === 'other';
   const confirmDisabled = saving || quotaReached || (Boolean(duplicate) && !allowDuplicate && !txunaPlan);
 
   function readAnother() {
@@ -619,6 +643,27 @@ export default function SmsImport() {
               </dl>
 
               <div className="mt-4 space-y-4">
+                {txKind !== 'levantamento' && !txunaPlan && (
+                  <div>
+                    <label htmlFor="sms-import-category" className="block mb-2 text-sm font-bold text-(--color-text)">{ui('Categoria')}</label>
+                    <select
+                      id="sms-import-category"
+                      className="form-input w-full"
+                      value={category}
+                      onChange={(e) => setCategoryChoice(e.target.value)}
+                      aria-describedby={categoryUnknown ? 'sms-import-category-hint' : undefined}
+                    >
+                      {categoryOptions.map((c) => (
+                        <option key={c} value={c}>{t(`common.categories.${c}`, { defaultValue: c })}</option>
+                      ))}
+                    </select>
+                    {categoryUnknown && (
+                      <p id="sms-import-category-hint" className="mt-2 text-sm leading-5 text-(--color-gold-text)">
+                        {ui('Não reconhecemos o tipo de gasto. Escolhe a categoria.')}
+                      </p>
+                    )}
+                  </div>
+                )}
                 {state.contas?.length > 0 && (
                   <label className="block">
                     <span className="block mb-2 text-sm font-bold text-(--color-text)">{ui('Conta')}</span>

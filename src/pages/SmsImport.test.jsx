@@ -162,3 +162,41 @@ it('warns and does not save an SMS the Android sync already imported', async () 
   await act(async () => confirm.click());
   expect(api.post.mock.calls[1][0]).toBe('/transactions');
 });
+
+const categorySelect = () => host.querySelector('#sms-import-category');
+const pick = async (select, value) => act(async () => {
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, value);
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+});
+const DATA_BUNDLE_SMS = 'DLQ7P3E89Z confirmado. Compraste 170MB atraves do M-Pesa  no dia 26/12/26 as 8:55 PM no valor de 5.00MT. O novo saldo M-Pesa e de 4.03MT.';
+const DATA_BUNDLE = { ...PARSED, bank_name: 'Vodacom M-Pesa', account_number: null, amount: 5, recipient_name: null, transaction_datetime: '2026-12-26T20:55:00' };
+
+it('shows the category the expense will be saved in', async () => {
+  await analyse();
+  expect(categorySelect().value).toBe('health');
+});
+
+it('saves the category the person picks instead of the suggested one', async () => {
+  await analyse();
+  await pick(categorySelect(), 'food');
+  api.post.mockResolvedValueOnce({ data: { id: 99 } });
+  await act(async () => button('Confirm and Log to Account').click());
+  expect(api.post.mock.calls[1][1]).toMatchObject({ category: 'food' });
+  expect(api.post).toHaveBeenCalledWith('/behavior/category-suggestion', expect.objectContaining({ suggested: 'health', chosen: 'food', channel: 'sms_import' }));
+});
+
+it('puts a data bundle under Internet', async () => {
+  await analyse(DATA_BUNDLE_SMS, DATA_BUNDLE);
+  expect(categorySelect().value).toBe('internet');
+});
+
+it('asks for the category when the SMS does not say what was bought', async () => {
+  await analyse('Caro Cliente, registamos uma compra de 2.580,00 MZN', { ...PARSED, recipient_name: null });
+  expect(categorySelect().value).toBe('other');
+  expect(host.textContent).toContain("We couldn't tell what this was spent on");
+});
+
+it('has no category for a cash withdrawal', async () => {
+  await analyse('Novo saldo: 2,163.16MT', MPESA_AGENT);
+  expect(categorySelect()).toBeNull();
+});
