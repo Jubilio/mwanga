@@ -130,6 +130,14 @@ export function daysUntil(dateStr) {
   return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
 }
 
+// "Ajuste de saldo" lines only move an account to the balance its bank or wallet shows.
+// They are not money earned or spent, so the month's income, spending and balance leave them out.
+export const BALANCE_ADJUSTMENT_CATEGORY = 'ajuste de saldo';
+
+export function isBalanceAdjustment(transaction) {
+  return normalizeCategory(transaction?.cat) === BALANCE_ADJUSTMENT_CATEGORY;
+}
+
 export function calcHousingMonthlyTotal(transactions, monthKey = getMonthKey(), rendas = [], startDay = 1) {
   const linkedHousing = transactions
     .filter(t => t.data && getFinancialMonthKey(t.data, startDay) === monthKey && isHousingTransaction(t))
@@ -143,7 +151,7 @@ export function calcHousingMonthlyTotal(transactions, monthKey = getMonthKey(), 
 }
 
 export function calcMonthlyTotals(transactions, monthKey = getMonthKey(), rendas = [], startDay = 1) {
-  const monthTx = transactions.filter(t => t.data && getFinancialMonthKey(t.data, startDay) === monthKey);
+  const monthTx = transactions.filter(t => t.data && getFinancialMonthKey(t.data, startDay) === monthKey && !isBalanceAdjustment(t));
   const receitas = monthTx.filter(t => t.tipo === 'receita').reduce((sum, t) => sum + Number(t.valor || 0), 0);
   const despesas = monthTx.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + Number(t.valor || 0), 0);
   const txRenda = monthTx.filter(t => t.tipo === 'renda').reduce((sum, t) => sum + Number(t.valor || 0), 0);
@@ -167,7 +175,7 @@ export function calcMonthlyTotals(transactions, monthKey = getMonthKey(), rendas
 }
 
 export function calcCategoryBreakdown(transactions, tipo = 'despesa', monthKey = null, rendas = [], startDay = 1) {
-  let filtered = transactions.filter(t => t.tipo === tipo);
+  let filtered = transactions.filter(t => t.tipo === tipo && !isBalanceAdjustment(t));
   if (monthKey) {
     filtered = filtered.filter(t => t.data && getFinancialMonthKey(t.data, startDay) === monthKey);
   }
@@ -202,7 +210,7 @@ export function calcMonthlyHistory(transactions, rendas = [], startDay = 1) {
 
   transactions.forEach(t => {
     const m = getFinancialMonthKey(t.data, startDay);
-    if (!m || m === '0000-00') return;
+    if (!m || m === '0000-00' || isBalanceAdjustment(t)) return;
     if (!monthly[m]) monthly[m] = { receitas: 0, despesas: 0, renda: 0, poupanca: 0 };
 
     if (t.tipo === 'receita') monthly[m].receitas += Number(t.valor || 0);

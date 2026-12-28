@@ -75,7 +75,7 @@ const getScore = async (req, res) => {
           SELECT 
             SUM(CASE WHEN type = 'receita' THEN amount ELSE 0 END) as receitas,
             SUM(CASE WHEN type IN ('despesa', 'renda') THEN amount ELSE 0 END) as despesas
-          FROM transactions WHERE household_id = ? AND date >= ?
+          FROM transactions WHERE household_id = ? AND date >= ? AND COALESCE(category, '') <> 'Ajuste de Saldo'
         `,
         args: [householdId, monthStart]
       }),

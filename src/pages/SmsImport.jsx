@@ -654,7 +654,7 @@ export default function SmsImport() {
                       <span className="block text-(--color-muted)">
                         {Math.abs(balancePreview.difference) < 0.005
                           ? ui('Bate certo com o saldo no Mwanga depois desta transação.')
-                          : uiFill('No Mwanga ficaria {{p0}}. A diferença de {{p1}} fica registada como ajuste de saldo.', { p0: formatMzn(balancePreview.expected, currency), p1: formatMzn(Math.abs(balancePreview.difference), currency) })}
+                          : uiFill('No Mwanga ficaria {{p0}}. A diferença de {{p1}} fica registada como ajuste de saldo e não conta como gasto nem rendimento do mês.', { p0: formatMzn(balancePreview.expected, currency), p1: formatMzn(Math.abs(balancePreview.difference), currency) })}
                       </span>
                       {!syncBalance && !shouldSyncBalance(result, accountId, state.transacoes) && (
                         <span className="block text-(--color-gold-text)">{ui('Esta conta já tem movimentos mais recentes do que esta mensagem.')}</span>

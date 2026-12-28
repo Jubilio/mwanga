@@ -1,4 +1,4 @@
-import { getFinancialMonthKey } from './calculations';
+import { getFinancialMonthKey, isBalanceAdjustment } from './calculations';
 
 const DAY = 86400000;
 const SPENDING = new Set(['despesa', 'renda']);
@@ -27,7 +27,7 @@ export function financialMonthRange(monthKey, startDay = 1) {
 export function spendingByDay(transactions) {
   const byDay = {};
   for (const tx of transactions || []) {
-    if (!SPENDING.has(tx.tipo) || !tx.data) continue;
+    if (!SPENDING.has(tx.tipo) || !tx.data || isBalanceAdjustment(tx)) continue;
     const date = `${tx.data}`.slice(0, 10);
     if (Number.isNaN(ms(date))) continue;
     const day = (byDay[date] ||= { total: 0, items: [] });

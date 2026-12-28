@@ -3,6 +3,7 @@ import { useMemo, useEffect, useState } from 'react';
 import { useFinance } from './useFinance';
 import { Heart, Shield, Zap, Star } from 'lucide-react';
 import api from '../utils/api';
+import { isBalanceAdjustment } from '../utils/calculations';
 import { db } from '../db/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import confetti from 'canvas-confetti';
@@ -29,13 +30,13 @@ export function useStewardship() {
       .filter(t => t.tipo === 'despesa' && (t.cat?.toLowerCase().includes('dízimo') || t.cat?.toLowerCase().includes('oferta') || t.cat?.toLowerCase().includes('doação')))
       .reduce((acc, t) => acc + Number(t.valor), 0);
     const totalIncome = state.transacoes
-      .filter(t => t.tipo === 'receita')
+      .filter(t => t.tipo === 'receita' && !isBalanceAdjustment(t))
       .reduce((acc, t) => acc + Number(t.valor), 0);
     const generosityScore = Math.min(100, totalIncome > 0 ? (donations / (totalIncome * 0.1)) * 100 : 0);
 
     // 2. Prudência (Savings Rate)
     const totalExpense = state.transacoes
-      .filter(t => t.tipo === 'despesa')
+      .filter(t => t.tipo === 'despesa' && !isBalanceAdjustment(t))
       .reduce((acc, t) => acc + Number(t.valor), 0);
     const savingsRate = totalIncome > 0 ? ((totalIncome - totalExpense) / totalIncome) * 100 : 0;
     const prudenceScore = Math.min(100, Math.max(0, savingsRate * 5)); // 20% savings = 100 score
