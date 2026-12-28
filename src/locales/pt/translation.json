@@ -899,6 +899,10 @@
       "total_contributed": "Total Contribuído",
       "total_to_receive": "Total a Receber"
     },
+    "history": {
+      "title": "Histórico ({{number}})",
+      "summary": "{{from}} a {{to}} · {{amount}}"
+    },
     "table": {
       "cycle": "Ciclo",
       "expected_month": "Mês Esperado",

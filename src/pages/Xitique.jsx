@@ -4,7 +4,8 @@ import { useFinance } from '../hooks/useFinance';
 import { fmt, getMonthKey } from '../utils/calculations';
 import { getPaymentMethodLabel } from '../utils/paymentMethods';
 import { ui } from '../utils/uiTranslation';
-import { Plus, Trash2, CheckCircle2, AlertCircle, RefreshCcw, Wallet, Repeat } from 'lucide-react';
+import { isXitiqueClosed } from '../utils/xitique';
+import { Plus, Trash2, CheckCircle2, AlertCircle, RefreshCcw, Wallet, Repeat, ChevronDown } from 'lucide-react';
 
 export default function Xitique() {
   const { t } = useTranslation();
@@ -110,6 +111,93 @@ export default function Xitique() {
     );
   }
 
+  function renderCycles(x) {
+    return (
+      <>
+        {/* Cycle list: stacked cards on phones, table from sm up.
+            On a phone the 5-column table pushed the pay/receive buttons off screen. */}
+        <div className="flex flex-col gap-3 sm:hidden">
+          {x.cycles.map(c => {
+            const row = getCycleRow(x, c);
+            return (
+              <div key={c.id} className="rounded-xl border border-white/10 p-3" style={row.isYourTurn ? { background: 'rgba(102, 187, 106, 0.05)' } : { background: 'rgba(255,255,255,0.02)' }}>
+                <div className="flex items-center justify-between gap-2">
+                  <strong>{t('xitique.table.month_label', { number: c.cycle_number })}</strong>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--color-muted)' }}>{c.due_date}</span>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {renderPaymentStatus(row)}
+                  {row.isYourTurn && renderReceiptStatus(row)}
+                </div>
+                <div className="mt-3">{renderCycleActions(x, row)}</div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="hidden sm:block" style={{ overflowX: 'auto' }}>
+          <table className="data-table" style={{ fontSize: '0.85rem' }}>
+            <thead>
+              <tr>
+                <th>{t('xitique.table.cycle')}</th>
+                <th>{t('xitique.table.expected_month')}</th>
+                <th>{t('xitique.table.receipt_status')}</th>
+                <th>{t('xitique.table.payment_status')}</th>
+                <th>{t('xitique.table.actions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {x.cycles.map(c => {
+                const row = getCycleRow(x, c);
+                return (
+                  <tr key={c.id} style={row.isYourTurn ? { background: 'rgba(102, 187, 106, 0.05)' } : {}}>
+                    <td><strong>{t('xitique.table.month_label', { number: c.cycle_number })}</strong></td>
+                    <td>{c.due_date}</td>
+                    <td>{row.isYourTurn ? renderReceiptStatus(row) : <span style={{ opacity: 0.3 }}>—</span>}</td>
+                    <td>{renderPaymentStatus(row)}</td>
+                    <td>{renderCycleActions(x, row)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </>
+    );
+  }
+
+  function renderDeleteButton(x, label) {
+    return (
+      <button onClick={() => dispatch({ type: 'DELETE_XITIQUE', payload: x.id })} className="btn btn-danger" aria-label={ui("Eliminar")} style={{ padding: '0.5rem', width: 'auto', flexShrink: 0 }}>
+        <Trash2 size={16} />{label}
+      </button>
+    );
+  }
+
+  // Finished groups fold into one line each, so the running ones stay on top.
+  function renderClosed(x) {
+    const months = x.cycles.map(c => c.due_date).sort();
+    return (
+      <details key={x.id} className="group/item border-t border-slate-500/20">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0 flex-1">
+            <strong className="block break-words">{x.name}</strong>
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-muted)' }}>
+              {t('xitique.history.summary', { from: months[0], to: months[months.length - 1], amount: fmt(x.monthly_amount * x.total_participants, currency) })}
+            </span>
+          </div>
+          <ChevronDown size={18} className="shrink-0 transition-transform group-open/item:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="pb-4">
+          {renderCycles(x)}
+          <div className="mt-3 flex justify-end">{renderDeleteButton(x)}</div>
+        </div>
+      </details>
+    );
+  }
+
+  const active = state.xitiques.filter(x => !isXitiqueClosed(x));
+  const closed = state.xitiques.filter(isXitiqueClosed);
+
   return (
     <div className="animate-fade-in" style={{ paddingBottom: '5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
@@ -152,7 +240,7 @@ export default function Xitique() {
         </div>
       )}
 
-      {state.xitiques.length === 0 ? (
+      {active.length === 0 ? (
         <div className="glass-card" style={{ padding: '3rem', textAlign: 'center' }}>
           <Repeat size={40} className="mx-auto mb-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
           <h3>{t('xitique.empty.title')}</h3>
@@ -160,7 +248,7 @@ export default function Xitique() {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.5rem' }}>
-          {state.xitiques.map(x => (
+          {active.map(x => (
             <div key={x.id} className="glass-card animate-fade-in" style={{ padding: '1.5rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '1.5rem' }}>
                 <div style={{ minWidth: 0 }}>
@@ -171,9 +259,7 @@ export default function Xitique() {
                     <span>{t('xitique.card.your_turn', { position: x.your_position })}</span>
                   </div>
                 </div>
-                <button onClick={() => dispatch({ type: 'DELETE_XITIQUE', payload: x.id })} className="btn btn-danger" aria-label={ui("Eliminar")} style={{ padding: '0.5rem', width: 'auto', flexShrink: 0 }}>
-                  <Trash2 size={16} />
-                </button>
+                {renderDeleteButton(x)}
               </div>
 
               {/* Progress Summary */}
@@ -188,56 +274,20 @@ export default function Xitique() {
                 </div>
               </div>
 
-              {/* Cycle list: stacked cards on phones, table from sm up.
-                  On a phone the 5-column table pushed the pay/receive buttons off screen. */}
-              <div className="flex flex-col gap-3 sm:hidden">
-                {x.cycles.map(c => {
-                  const row = getCycleRow(x, c);
-                  return (
-                    <div key={c.id} className="rounded-xl border border-white/10 p-3" style={row.isYourTurn ? { background: 'rgba(102, 187, 106, 0.05)' } : { background: 'rgba(255,255,255,0.02)' }}>
-                      <div className="flex items-center justify-between gap-2">
-                        <strong>{t('xitique.table.month_label', { number: c.cycle_number })}</strong>
-                        <span style={{ fontSize: '0.8rem', color: 'var(--color-muted)' }}>{c.due_date}</span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        {renderPaymentStatus(row)}
-                        {row.isYourTurn && renderReceiptStatus(row)}
-                      </div>
-                      <div className="mt-3">{renderCycleActions(x, row)}</div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="hidden sm:block" style={{ overflowX: 'auto' }}>
-                <table className="data-table" style={{ fontSize: '0.85rem' }}>
-                  <thead>
-                    <tr>
-                      <th>{t('xitique.table.cycle')}</th>
-                      <th>{t('xitique.table.expected_month')}</th>
-                      <th>{t('xitique.table.receipt_status')}</th>
-                      <th>{t('xitique.table.payment_status')}</th>
-                      <th>{t('xitique.table.actions')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {x.cycles.map(c => {
-                      const row = getCycleRow(x, c);
-                      return (
-                        <tr key={c.id} style={row.isYourTurn ? { background: 'rgba(102, 187, 106, 0.05)' } : {}}>
-                          <td><strong>{t('xitique.table.month_label', { number: c.cycle_number })}</strong></td>
-                          <td>{c.due_date}</td>
-                          <td>{row.isYourTurn ? renderReceiptStatus(row) : <span style={{ opacity: 0.3 }}>—</span>}</td>
-                          <td>{renderPaymentStatus(row)}</td>
-                          <td>{renderCycleActions(x, row)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              {renderCycles(x)}
             </div>
           ))}
         </div>
+      )}
+
+      {closed.length > 0 && (
+        <details className="group glass-card" style={{ padding: '0.5rem 1.5rem', marginTop: '1.5rem' }}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+            <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>{t('xitique.history.title', { number: closed.length })}</h2>
+            <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          {closed.map(renderClosed)}
+        </details>
       )}
     </div>
   );
