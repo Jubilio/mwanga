@@ -101,7 +101,7 @@ export default function Xitique() {
               </button>
             )}
             {canReceive && (
-              <button onClick={() => handleReceive(x.id, receipt.id)} className="btn btn-leaf" style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', width: 'auto' }}>
+              <button onClick={() => handleReceive(x.id, receipt.id)} className="btn btn-secondary" style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', width: 'auto' }}>
                 {t('xitique.table.receive_btn', { amount: fmt(receipt.total_received, currency) })}
               </button>
             )}
