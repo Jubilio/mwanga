@@ -31,7 +31,7 @@ export const CATEGORY_RULES = [
   [/\bxitique|xitiki|chitique\b/, 'xitique'],
   [/\b(chapa|txopela|tchopela|my ?love|machimbombo|autocarro|uber|yango|bolt|taxi|combustivel|gasolina|gasoleo|petromoc|galp|puma|totalenergies|portagem|transporte|boleia|metrobus)\b/, 'transport'],
   [/\b(credelec|edm|energia|eletricidade|electricidade|luz|fipag|aguas? da regiao|agua|adrmm|gas de cozinha)\b/, 'energy_water'],
-  [/\b(recarga|megas|internet|dados|vodacom|movitel|tmcel|mcel|tvcabo|tv cabo|dstv|zap|starlink|fibra|giga)\b/, 'internet'],
+  [/\b(recarga|megas|internet|dados|vodacom|movitel|tmcel|mcel|tvcabo|tv cabo|dstv|zap|starlink|fibra|giga|\d+ ?[mg]b)\b/, 'internet'],
   [/\b(farmacia|hospital|medico|clinica|remedio|medicamento|consulta|analises|dentista|laboratorio|centro med|saude)\b/, 'health'],
   [/\b(escola|propina|propinas|livro|livros|curso|universidade|uem|ucm|isctem|explicacao|explicador|material escolar|uniforme|matricula)\b/, 'education'],
   [/\b(renda|aluguer|arrendamento|senhorio)\b/, 'house_rent'],
