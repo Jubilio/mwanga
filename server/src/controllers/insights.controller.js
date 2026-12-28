@@ -12,7 +12,7 @@ const getOverview = async (req, res) => {
     sql: `
       SELECT category, SUM(amount) as total 
       FROM transactions 
-      WHERE household_id = ? AND date >= ? AND type IN ('despesa', 'renda')
+      WHERE household_id = ? AND date >= ? AND type IN ('despesa', 'renda') AND COALESCE(category, '') <> 'Ajuste de Saldo'
       GROUP BY category
       ORDER BY total DESC
     `,
@@ -27,7 +27,7 @@ const getOverview = async (req, res) => {
              SUM(CASE WHEN type = 'receita' THEN amount ELSE 0 END) as income,
              SUM(CASE WHEN type IN ('despesa', 'renda') THEN amount ELSE 0 END) as expenses
       FROM transactions 
-      WHERE household_id = ?
+      WHERE household_id = ? AND COALESCE(category, '') <> 'Ajuste de Saldo'
       GROUP BY month
       ORDER BY month DESC
       LIMIT 6

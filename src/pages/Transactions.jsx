@@ -4,7 +4,7 @@ import { Link, useOutletContext, useLocation, useSearchParams } from 'react-rout
 import { useTranslation } from 'react-i18next';
 import { useFinance } from '../hooks/useFinance';
 import { Search } from 'lucide-react';
-import { fmt, exportToCSV } from '../utils/calculations';
+import { fmt, exportToCSV, isBalanceAdjustment } from '../utils/calculations';
 import { motion } from 'framer-motion';
 import { MAIN_CATEGORIES, normalizeCategory } from '../utils/categories';
 import { usePageAnimation } from '../hooks/useMwangaAnimations';
@@ -228,6 +228,7 @@ export default function Transactions() {
 
   const totals = filtered.reduce((acc, curr) => {
     const val = Number(curr.valor || 0);
+    if (isBalanceAdjustment(curr)) return acc;
     if (curr.tipo === 'receita') acc.in += val;
     else if (curr.tipo === 'despesa' || curr.tipo === 'renda') acc.out += val;
     else if (curr.tipo === 'poupanca') acc.sav += val;

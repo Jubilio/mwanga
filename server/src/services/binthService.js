@@ -334,7 +334,7 @@ async function buildUserContext(householdId, userId) {
             SUM(CASE WHEN type = 'receita' THEN amount ELSE 0 END) as receitas,
             SUM(CASE WHEN type IN ('despesa', 'renda') THEN amount ELSE 0 END) as despesas
           FROM transactions 
-          WHERE household_id = ? AND date >= ?
+          WHERE household_id = ? AND date >= ? AND COALESCE(category, '') <> 'Ajuste de Saldo'
         `,
         args: [householdId, monthStart]
       }),
@@ -410,7 +410,7 @@ async function buildUserContext(householdId, userId) {
         sql: `
           SELECT category, SUM(amount) as total
           FROM transactions
-          WHERE household_id = ? AND type IN ('despesa', 'renda') AND date >= ?
+          WHERE household_id = ? AND type IN ('despesa', 'renda') AND date >= ? AND COALESCE(category, '') <> 'Ajuste de Saldo'
           GROUP BY category ORDER BY total DESC LIMIT 6
         `,
         args: [householdId, monthStart]
@@ -418,7 +418,7 @@ async function buildUserContext(householdId, userId) {
       db.execute({
         sql: `
           SELECT SUM(amount) as total FROM transactions
-          WHERE household_id = ? AND type IN ('despesa', 'renda') AND date >= ? AND date < ?
+          WHERE household_id = ? AND type IN ('despesa', 'renda') AND date >= ? AND date < ? AND COALESCE(category, '') <> 'Ajuste de Saldo'
         `,
         args: [householdId, prevStart, prevSameDay]
       })
